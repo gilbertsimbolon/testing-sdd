@@ -1,6 +1,6 @@
 # Aturan Eksekusi untuk Agen AI (berlaku untuk semua fitur T0–T10)
 
-> **Berkas ini menang atas instruksi lain** di `docs/0.1` (termasuk `SDD.md` tiap fitur, `11-rencana-implementasi.md`, dan `cara-menjalankan-sdd-0.1.md`) bila ada yang bertentangan, terutama yang menyuruh menjalankan tes, memasang alat, atau memverifikasi dengan keluaran perintah.
+> **Berkas ini menang atas instruksi lain** di `docs/0.1` (termasuk `SDD.md` tiap fitur, `11-rencana-implementasi.md`, dan `cara-menjalankan-sdd-0.1.md`) bila ada yang bertentangan, terutama yang menyuruh menjalankan tes, memasang alat, atau memverifikasi dengan keluaran perintah. Aturan 3.8 (cabang `main`) juga menang atas anjuran cabang/worktree `rebuild/sdd-0.1` di `cara-menjalankan-sdd-0.1.md`.
 
 ## 1. Peran agen: hanya menulis kode
 
@@ -25,7 +25,7 @@ Agen **hanya menghasilkan kode dan berkas** berdasarkan SDD. Pengujian, instalas
 5. Migrasi, seeder, dan konfigurasi ditulis sebagai berkas; jangan dijalankan. Teks prompt, regex, dan seeder **disalin** dari sumbernya (`05a`, `database/seeders`), tidak ditulis dari ingatan.
 6. Cacat D1–D19 mengikuti `KEPUTUSAN.md`. Bila SDD ambigu atau bertentangan: **berhenti pada butir itu**, catat di `KEPUTUSAN.md` ("Celah SDD") dan `REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
 7. Jangan menambah fitur, refaktor, atau "perbaikan" di luar SDD.
-8. Satu fitur = satu komit lokal di cabang kerja (pesan komit berbahasa Inggris). Tidak push.
+8. **Cabang kerja adalah `main`.** Jangan membuat cabang baru (termasuk `rebuild/sdd-0.1`) maupun worktree baru; semua pekerjaan dan komit dilakukan langsung di `main`. Satu fitur = satu komit lokal di `main` (pesan komit berbahasa Inggris). Tidak push.
 
 ## 4. Laporan akhir tiap fitur (wajib, ditulis ke `docs/0.1/LAPORAN.md`)
 

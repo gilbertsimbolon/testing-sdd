@@ -9,7 +9,7 @@
 |---|---|
 | Tanggal mulai / selesai | |
 | Model / versi Claude Code | |
-| Cabang kerja | `rebuild/sdd-0.1` |
+| Cabang kerja | `main` (tanpa cabang baru) |
 | Commit SDD yang dipakai | |
 | Pilihan `KEPUTUSAN.md` (ringkas) | |
 
