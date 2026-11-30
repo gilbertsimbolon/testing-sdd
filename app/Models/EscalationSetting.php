@@ -10,4 +10,5 @@ use Illuminate\Database\Eloquent\Model;
 ])]
 class EscalationSetting extends Model
 {
+    //
 }
