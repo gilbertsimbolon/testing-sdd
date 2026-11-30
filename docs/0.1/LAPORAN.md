@@ -24,3 +24,31 @@
 **Asumsi dan butir ambigu:** lihat `KEPUTUSAN.md` G1–G6 dan `REVISI.md`. Khususnya `ExampleTest` bawaan (G4) dapat membuat `composer test` merah sampai pemilik memutuskan.
 
 **Belum dijalankan/diuji.**
+
+## T1 — Model data
+
+**Berkas dibuat/diubah**
+- Migrasi (13 berkas baru): `2026_07_01_000000_add_is_admin_to_users_table`, `2026_07_30_000000_create_permission_tables`, `2026_08_01_000001…000008` (gmail, konten AI Center, konfigurasi AI, conversations+messages, ai_logs+drafts, analyses+conversation_cases, workflow executions, eskalasi).
+- Enum (40 berkas) di `app/Enums`, `app/Enums/AiCenter`, `app/Enums/Escalation`.
+- Model (30 berkas) di `app/Models` (`User` diubah: `HasRoles`, `is_admin`, `isDeveloper`, `isAdmin`; `Conversation::resolveRouteBinding`; cast `encrypted` pada `AiModel`, `AiSetting`, `GmailAccount`, `GmailSetting`).
+- Tes: `tests/Feature/ModelData/{SchemaTest,EnumValuesTest,EncryptedCastsTest,ConversationRouteBindingTest}.php`.
+- Dokumen: `KEPUTUSAN.md` (G7–G12), `REVISI.md` (R4–R5), `JOURNEY.md`.
+
+**Tes dan kriteria penerimaan**
+- `SchemaTest`: kolom tiap tabel persis sesuai 01; tabel `sop*` tidak ada; indeks unik `conversations.ghl_conversation_id`, `messages.gmail_message_id`, `messages.ghl_message_id`, `analyses.conversation_id`, `conversation_cases.conversation_id`, `workflow_executions.conversation_id` (+ unik lain); kolom Gmail/GHL nullable.
+- `EnumValuesTest`: nilai enum persis 01.9 (+ 04.1, 04.4, 07.5).
+- `EncryptedCastsTest`: `api_key`, token Gmail, `client_secret` terenkripsi di DB dan terbaca kembali, tersembunyi dari `toArray()`.
+- `ConversationRouteBindingTest`: aturan 05.2 (id lokal → `ghl_conversation_id` → null/404).
+
+**Perintah untuk pemilik (tidak dijalankan agen)**
+- `composer update spatie/laravel-permission` (bila belum)
+- `php artisan migrate:fresh`
+- `php artisan test --filter=ModelData`
+- `vendor/bin/pint --test`
+- Bandingkan skema dengan dump: `php artisan db:show --tables` / `SHOW CREATE TABLE` (lihat G8, G9).
+
+**Paket baru:** tidak ada.
+
+**Butir ambigu/asumsi:** `KEPUTUSAN.md` G7–G12.
+
+**Belum dijalankan/diuji.**

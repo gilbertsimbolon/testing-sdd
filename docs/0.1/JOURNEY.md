@@ -20,7 +20,7 @@
 | 1 | Pemeriksaan awal | 13.1 | |
 | 2 | Persetujuan desain + worktree + rencana | 13.2 | |
 | 3 | T0 fondasi-deployment | 13.3 `<FITUR>=T0-fondasi-deployment` | [x] kode ditulis, belum diuji |
-| 4 | T1 model-data | 13.3 | |
+| 4 | T1 model-data | 13.3 | [x] kode ditulis, belum diuji |
 | 5 | T2 autentikasi | 13.3 | |
 | 6 | T3 ai-provider | 13.3 | |
 | 7 | T4 gmail | 13.3 | |
@@ -67,6 +67,21 @@
 - **Prompt perbaikan yang diperlukan:** (diisi pemilik)
 - **Keputusan baru:** Dockerfile/entrypoint.sh ditunda ke T11 (KEPUTUSAN G1).
 - **Revisi SDD yang diusulkan:** `REVISI.md` R1–R3.
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 4 — T1 model-data
+- **Tanggal:** 2026-11-30
+- **Prompt yang dikirim (verbatim):**
+  ```
+  oke sudah. lanjut
+  ```
+- **Beda dari prompt baku (dan alasannya):** (tidak tercatat di sesi ini)
+- **Keluaran agen (ringkas):** 13 migrasi terkonsolidasi, 40 enum, 30 model, 4 berkas tes di `tests/Feature/ModelData`. Tidak ada commit (aturan 3.9). Asumsi/celah: `KEPUTUSAN.md` G7–G12; rincian di `LAPORAN.md`.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Prompt perbaikan yang diperlukan:** (diisi pemilik)
+- **Keputusan baru:** (diisi pemilik)
+- **Revisi SDD yang diusulkan:** `REVISI.md` R4–R5.
 - **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt
