@@ -1,7 +1,9 @@
 # Cara Menjalankan SDD 0.1 (panduan + prompt siap tempel)
 
 > **Bukan bagian SDD.** Berkas ini acuan alur kerja untuk membangun ulang sistem dari `docs/0.1`. Bagian I menjelaskan fase dan alasannya (skill Superpowers); Bagian II berisi prompt: 13.A satu prompt otomatis, atau 13.1–13.4 ditempel manual bertahap. Berkas ini ikut disalin ke folder bangun ulang supaya agen bisa membacanya; jangan dianggap spesifikasi perilaku sistem.
-> Urutan tugas T0–T12 dan kriteria selesai ada di `docs/0.1/11-rencana-implementasi.md`.
+> Spesifikasi dipecah per fitur: folder `T0-…` sampai `T10-…` di `docs/0.1/`, masing-masing berisi `SDD.md` (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Urutan tugas, batasan global, dan T12 ada di `docs/0.1/11-rencana-implementasi.md`.
+>
+> **Mode eksekusi saat ini: agen hanya menulis kode; pengujian dan peninjauan dilakukan pemilik secara manual di lokal. Aturannya ada di `docs/0.1/ATURAN-EKSEKUSI.md` dan menang atas semua instruksi menjalankan tes/instalasi di berkas ini (mis. `php -v`, `php artisan test`, `pint`, `composer create-project`, "verification dengan bukti keluaran").**
 
 # Bagian I — Panduan eksekusi
 
@@ -119,7 +121,7 @@ Gunakan skill finishing-a-development-branch. Semua tugas T0–T12 lolos verifik
 
 ```
 Tugas: T<n> — <judul> (docs/0.1/11-rencana-implementasi.md).
-Baca: docs/0.1/<bagian>.md (+ 05a bila menyangkut prompt/regex). Jangan baca/ubah di luar itu.
+Baca: docs/0.1/<folder fitur>/SDD.md + spesifikasi di folder itu. Jangan baca/ubah di luar itu.
 Keputusan cacat terkait: lihat docs/0.1/KEPUTUSAN.md (D<x>: reproduksi|perbaiki).
 Langkah: TDD dari "Kriteria penerimaan" bagian itu → implementasi → pint → php artisan test.
 Keluaran wajib: daftar berkas, hasil tes (tempel keluaran), daftar butir SDD yang ambigu/bertentangan.
@@ -138,21 +140,21 @@ Sama seperti `00-pendahuluan.md` 0.6: UI hanya setingkat kontrak (hasil visual d
 
 ## 13.A Prompt otomatis (satu prompt, dijalankan agen sampai selesai)
 
-Dipakai bila Anda ingin agen menjalankan seluruh alur sendiri. Syarat: persiapan 13.0 sudah selesai (termasuk `KEPUTUSAN.md` terisi dan berkas ini ikut tersalin di `docs/0.1/`). Tempel ini sekali di folder Laravel baru:
+Dipakai bila Anda ingin agen menjalankan seluruh alur sendiri, fitur demi fitur. Syarat: persiapan 13.0 sudah selesai (termasuk `KEPUTUSAN.md` terisi dan berkas ini ikut tersalin di `docs/0.1/`). Tempel ini sekali di folder Laravel baru:
 
 ```
-Baca docs/0.1/cara-menjalankan-sdd-0.1.md. Itu acuan alur kerjamu; spesifikasi sistem ada di docs/0.1/00 s.d. 11 (+ 05a) dan docs/0.1/KEPUTUSAN.md.
-Jalankan seluruh alur secara otomatis dari awal sampai selesai tanpa menunggu saya:
-1. Lakukan Prompt 1 (13.1), lalu Prompt 2 (13.2) — anggap persetujuan desain sudah saya berikan, jangan menunggu jawaban "setuju".
-2. Lakukan Prompt 3 (13.3) untuk kelompok A, B, C, D, E, F berurutan. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
-3. Lakukan verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
-Semua aturan di bagian I (12.4, 12.5) dan 13.3 tetap berlaku, termasuk TDD, verifikasi dengan bukti keluaran, tinjauan kode, dan satu tugas satu komit.
-Berhenti dan lapor kepada saya HANYA bila: PHP/Composer/Node tidak memenuhi syarat; KEPUTUSAN.md kosong; SDD ambigu/bertentangan dan tidak bisa diputuskan dari KEPUTUSAN.md (catat di bagian "Celah SDD" lalu lanjutkan tugas lain yang tidak bergantung padanya, bila ada); tes gagal setelah systematic-debugging; atau perlu menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml.
-Revisi spesifikasi: JANGAN ubah berkas 00–11/05a. Semua temuan (celah, kesalahan, perbedaan SDD vs hasil) dicatat di docs/0.1/KEPUTUSAN.md bagian "Celah SDD" dan di docs/0.1/REVISI.md (bagian SDD, temuan, usulan teks koreksi). Saya yang akan memindahkan revisi final ke docs.
-Di akhir tiap kelompok tulis ringkasan satu paragraf ke docs/0.1/LAPORAN.md (berkas dibuat, hasil tes, celah, yang belum lolos), lalu langsung lanjut ke kelompok berikutnya.
+Baca docs/0.1/ATURAN-EKSEKUSI.md (menang atas semua yang lain), lalu docs/0.1/cara-menjalankan-sdd-0.1.md sebagai acuan alur. Spesifikasi sistem dipecah per fitur: tiap folder docs/0.1/T0-… sampai T10-… berisi SDD.md (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Aturan global ada di docs/0.1/11-rencana-implementasi.md dan keputusan cacat di docs/0.1/KEPUTUSAN.md.
+Jalankan seluruh alur secara otomatis, satu fitur demi satu, tanpa menunggu saya:
+1. Lakukan Prompt 1 (13.1), lalu Prompt 2 (13.2) — anggap persetujuan desain sudah saya berikan.
+2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10: lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
+3. Setelah T10, kerjakan tahap T11 (deployment & CI; ada di docs/0.1/T0-fondasi-deployment/SDD.md), lalu verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
+Semua aturan di bagian I (12.4, 12.5) dan 13.3 tetap berlaku: TDD, verifikasi dengan bukti keluaran, tinjauan kode, satu fitur satu komit (atau lebih kecil).
+Berhenti dan lapor kepada saya HANYA bila: PHP/Composer/Node tidak memenuhi syarat; KEPUTUSAN.md kosong; SDD ambigu/bertentangan dan tidak bisa diputuskan dari KEPUTUSAN.md (catat di "Celah SDD" lalu lanjutkan fitur lain yang tidak bergantung padanya, bila ada); tes gagal setelah systematic-debugging; atau perlu menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml.
+Revisi spesifikasi: JANGAN ubah berkas spesifikasi di folder fitur. Semua temuan (celah, kesalahan, perbedaan SDD vs hasil) dicatat di docs/0.1/KEPUTUSAN.md bagian "Celah SDD" dan di docs/0.1/REVISI.md (folder fitur, bagian SDD, temuan, usulan teks koreksi). Saya yang akan memindahkan revisi final ke docs.
+Di akhir tiap fitur tulis ringkasan satu paragraf ke docs/0.1/LAPORAN.md (berkas dibuat, hasil tes, celah, yang belum lolos), lalu langsung lanjut ke fitur berikutnya.
 ```
 
-Hasil akhir yang Anda cek: kode di cabang `rebuild/sdd-0.1`, `LAPORAN.md`, `REVISI.md`, dan `KEPUTUSAN.md`. Revisi docs dipindahkan manual ke repo asli setelah Anda memeriksa sistemnya.
+Hasil akhir yang Anda cek: kode di cabang `rebuild/sdd-0.1`, `LAPORAN.md`, `REVISI.md`, dan `KEPUTUSAN.md`. Revisi docs dipindahkan manual ke repo asli setelah Anda memeriksa sistemnya. Bila ingin mengecek hasil tiap fitur sebelum lanjut, jangan pakai 13.A: pakai 13.3 satu fitur per tempel.
 
 ## 13.0 Persiapan manual (dikerjakan Anda, bukan Claude)
 
@@ -179,27 +181,28 @@ Opsional tetapi disarankan: **jangan** menyalin kode aplikasi asli (`app/`, `res
 ## 13.1 Prompt 1 — Pemeriksaan awal (tempel pertama)
 
 ```
+Baca docs/0.1/ATURAN-EKSEKUSI.md dulu; aturannya menang atas langkah di bawah. Kamu hanya menulis kode; saya yang menjalankan dan menguji secara lokal. Jangan menjalankan php, composer, node, npm, artisan, atau tes.
 Kita akan membangun ulang sebuah aplikasi Laravel 13 (PHP 8.3) HANYA dari spesifikasi di docs/0.1/.
 Ini folder baru; tidak ada kode aplikasi lama di sini.
 
 Sebelum apa pun, lakukan pemeriksaan (tanpa menulis kode produk):
-1. Jalankan php -v, composer -V, node -v dan laporkan hasilnya. Jika PHP < 8.3 atau tidak ada, berhenti dan beri tahu saya.
+1. Periksa isi folder kerja ini (hanya baca berkas, tanpa menjalankan perintah PHP/Composer/Node): pastikan kerangka Laravel sudah ada (artisan, composer.json, app/, routes/, bootstrap/app.php) dan catat versi laravel/framework di composer.json. Jika kerangka belum ada, berhenti dan beri tahu saya.
 2. Baca docs/0.1/00-pendahuluan.md dan docs/0.1/11-rencana-implementasi.md, lalu cek apakah berkas ini ada:
-   docs/0.1/01 s.d. 11 (termasuk 05a), docs/0.1/KEPUTUSAN.md, database/seeders/*.php. Laporkan yang tidak ada.
+   folder docs/0.1/T0-… s.d. T10-… (tiap folder berisi SDD.md + spesifikasi), docs/0.1/KEPUTUSAN.md, database/seeders/*.php. Laporkan yang tidak ada.
 3. Baca docs/0.1/KEPUTUSAN.md dan pastikan setiap cacat D1–D19 punya pilihan "reproduksi" atau "perbaiki".
    Laporkan yang masih kosong.
 4. Rangkum dalam maksimal 15 baris: ruang lingkup, 5 risiko terbesar, dan apa saja yang belum jelas.
-Jangan membuat proyek Laravel, jangan install apa pun. Tunggu instruksi saya.
+Jangan membuat proyek Laravel, jangan install apa pun, jangan menulis kode produk. Tunggu instruksi saya.
 ```
 
 ## 13.2 Prompt 2 — Persetujuan desain + isolasi + rencana (tempel setelah Prompt 1 beres)
 
 ```
 Gunakan skill superpowers:brainstorming dalam mode penegasan, bukan perancangan ulang.
-Desain sistem sudah final dan tertulis di docs/0.1/ (00 sampai 11, termasuk 05a) plus docs/0.1/KEPUTUSAN.md.
+Desain sistem sudah final dan tertulis di docs/0.1/ (00, 11, dan folder T0 sampai T10 beserta SDD.md-nya) plus docs/0.1/KEPUTUSAN.md.
 Jangan mengusulkan arsitektur, framework, atau pendekatan baru. Tugasmu hanya: menegaskan pemahamanmu,
 menyebut celah/ambiguitas yang kamu temukan di SDD (kutip bagiannya), lalu meminta persetujuan saya.
-Aturan yang berlaku: frontend memakai Bootstrap 5.3 CDN saja tanpa template (docs/0.1/08 bagian 8.1a);
+Aturan yang berlaku: frontend memakai Bootstrap 5.3 CDN saja tanpa template (docs/0.1/T6-inbox-antarmuka/08-antarmuka-dan-operasional.md, bagian 8.1a);
 bila SDD dan perilaku yang tertulis bertentangan, laporkan, jangan menebak.
 
 Setelah saya menjawab "setuju":
@@ -213,31 +216,33 @@ Berhenti setelah rencana jadi dan tunjukkan ringkasannya.
 
 ## 13.3 Prompt 3 — Eksekusi bertahap (tempel setelah rencana Anda setujui)
 
-Kerjakan **per kelompok**, bukan sekaligus. Mulai dari kelompok A.
+Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
 
 ```
+Aturan: docs/0.1/ATURAN-EKSEKUSI.md menang (hanya tulis kode+tes; jangan menjalankan tes/composer/artisan/pint; akhiri dengan laporan di LAPORAN.md lalu berhenti).
 Gunakan skill superpowers:subagent-driven-development untuk rencana di docs/superpowers/plans/.
-Kerjakan HANYA tugas: <KELOMPOK>.   (A: T0–T3 | B: T4–T5 | C: T6 | D: T7 | E: T8–T9 | F: T10–T12)
+Kerjakan HANYA fitur: <FITUR>.   (nama folder di docs/0.1, mis. T2-autentikasi)
+Mulai dengan membaca docs/0.1/<FITUR>/SDD.md, lalu berkas spesifikasi di folder itu dan rujukan silangnya (bagian bernomor di folder lain). Pastikan prasyarat di SDD.md sudah selesai.
 
 Aturan untuk setiap subagen:
-- Baca hanya bagian SDD yang dirujuk tugasnya (dan docs/0.1/05a bila menyangkut prompt/regex). Jangan membaca atau meniru kode lain.
-- Pakai superpowers:test-driven-development: tulis tes Pest dari "Kriteria penerimaan" bagian itu, lihat gagal, implementasi minimum, lulus, lalu vendor/bin/pint.
-- Teks prompt dan pola regex: SALIN dari docs/0.1/05a; buat tes snapshot yang membandingkan keluarannya dengan lampiran.
+- Baca hanya folder fitur ini dan rujukan silangnya. Jangan membaca atau meniru kode lain.
+- Pakai superpowers:test-driven-development: tulis tes Pest dari bagian "Tes yang harus ada" di SDD.md dan "Kriteria penerimaan" spesifikasinya, lihat gagal, implementasi minimum, lulus, lalu vendor/bin/pint.
+- Teks prompt dan pola regex: SALIN dari docs/0.1/T7-pipeline-generate-reply/05a-lampiran-teks-prompt-dan-pola.md; buat tes snapshot yang membandingkan keluarannya dengan lampiran.
 - Teks seeder: SALIN dari database/seeders; jangan menulis ulang dari ingatan.
-- Perilaku yang tercantum di register cacat D1–D19 mengikuti docs/0.1/KEPUTUSAN.md.
+- Perilaku yang tercantum di register cacat D1–D19 mengikuti docs/0.1/KEPUTUSAN.md (cacat terkait fitur ada di tabel SDD.md).
 - Jaringan di tes selalu di-fake (Http::fake / fake client). Jangan memakai kunci API nyata.
 - Jangan menambah fitur atau refaktor di luar SDD. Jangan menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml tanpa izin saya.
 - Jangan menjalankan db:seed pada database berisi data, jangan key:generate pada database berisi data.
 - Jika SDD ambigu, kosong, atau bertentangan: BERHENTI dan laporkan (kutip bagiannya). Jangan menebak.
 
-Setelah tiap tugas selesai: gunakan superpowers:verification-before-completion. Jalankan php artisan test,
-vendor/bin/pint --test, dan cocokkan SETIAP "Kriteria penerimaan" bagiannya; tempel keluaran perintahnya.
-Jangan menyatakan selesai tanpa bukti. Lalu superpowers:requesting-code-review membandingkan hasil dengan bagian SDD-nya.
-Satu tugas = satu komit (pesan komit berbahasa Inggris). Berhenti di akhir kelompok dan laporkan:
+Setelah fitur selesai: gunakan superpowers:verification-before-completion. Jalankan php artisan test,
+vendor/bin/pint --test, dan cocokkan bagian "Selesai bila" di SDD.md serta SETIAP "Kriteria penerimaan"-nya; tempel keluaran perintahnya.
+Jangan menyatakan selesai tanpa bukti. Lalu superpowers:requesting-code-review membandingkan hasil dengan spesifikasi fitur.
+Satu fitur = satu komit (pesan komit berbahasa Inggris). Berhenti dan laporkan:
 berkas yang dibuat, hasil tes, butir SDD yang ambigu, dan apa yang belum lolos.
 ```
 
-Untuk kelompok A, tambahkan satu kalimat: `Kerangka proyek dibuat dengan composer create-project laravel/laravel versi ^13; ikuti docs/0.1/10 dan 11 (T0).`
+Untuk T0, tambahkan satu kalimat: `Proyek Laravel sudah dibuat di folder ini; lanjutkan dari kerangka yang ada, jangan buat ulang; ikuti SDD.md tahap T0.` (Bila belum ada proyek: `composer create-project laravel/laravel` versi ^13.)
 
 ## 13.4 Prompt pendukung
 

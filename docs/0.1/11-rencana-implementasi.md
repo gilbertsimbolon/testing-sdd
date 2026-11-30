@@ -1,6 +1,6 @@
 # 11 — Rencana Implementasi (membangun ulang dari SDD 0.1)
 
-> Urutan tugas agar sistem dapat dibangun ulang secara bertahap dan setiap tahap dapat diverifikasi. Tiap tugas merujuk bagian SDD dan menyebut **bukti selesai**.
+> Urutan tugas agar sistem dapat dibangun ulang secara bertahap dan setiap tahap dapat diverifikasi. **Tiap tugas T0–T10 punya folder sendiri** (`T<n>-<fitur>/`) berisi `SDD.md` (lingkup, prasyarat, tes, selesai bila) dan spesifikasinya; berkas ini menyimpan batasan global, urutan, dan T12. Tiap tugas merujuk bagian SDD dan menyebut **bukti selesai**.
 > Aturan global: ikuti konvensi Laravel + Pint (`laravel` preset); UI berbahasa Indonesia; identifier/komentar/commit berbahasa Inggris; tes Pest, `tests/Feature` memakai `RefreshDatabase`, sqlite in-memory (tanpa SQL khusus MySQL pada jalur yang diuji).
 
 ## Batasan global (tidak boleh dilanggar)
@@ -66,9 +66,9 @@
 - **Keputusan sebelum membangun:** D3, D4, D8.
 - **Selesai bila:** kriteria 07.6 lolos, termasuk uji konkurensi dua konfirmasi bersamaan pada MySQL.
 
-### T10 — Dashboard, Reports, Pengguna
-- `DashboardStatsService`, `ResponseTimeCalculator`, `ReportsController`, `UserController` + view (08.8, 09.3).
-- **Selesai bila:** kriteria 08.12 butir 7–8 dan 09.6 lolos.
+### T10 — Dashboard dan Reports
+- `DashboardStatsService`, `ResponseTimeCalculator`, `ReportsController` + view (08.8). `UserController` dibangun di T2 (09.3).
+- **Selesai bila:** kriteria 08.12 butir 7 lolos (butir 8 sidebar ada di T6; 09.6 di T2).
 
 ### T11 — Deployment dan CI
 - `docker-compose.prod.yml` (app/queue/scheduler), vhost nginx, `DEPLOY.md`, `.github/workflows/ci.yml`, `CODEOWNERS` (10).

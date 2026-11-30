@@ -1,0 +1,60 @@
+# Journey Pembangunan Ulang dari SDD 0.1
+
+> **Diisi oleh agen (berdasarkan prompt dan tindakan di sesi), dilengkapi pemilik.** Aturannya di `ATURAN-EKSEKUSI.md` bagian 5: agen menambah satu blok per fitur; hasil pengujian lokal dan review manual dikosongkan untuk pemilik, `(diisi pemilik)`.
+> Tujuan: merekam *prompt apa saja yang benar-benar dipakai*, apa hasilnya, dan apa yang direvisi, supaya proses ini bisa diulang dan dipelajari — bukan hanya SDD mentahnya.
+> Prompt ditulis **persis seperti yang dikirim** (termasuk perubahan), jangan hanya menulis "Prompt 3".
+
+## Ringkasan lingkungan
+| | |
+|---|---|
+| Tanggal mulai / selesai | |
+| Model / versi Claude Code | |
+| Cabang kerja | `rebuild/sdd-0.1` |
+| Commit SDD yang dipakai | |
+| Pilihan `KEPUTUSAN.md` (ringkas) | |
+
+## Alur prompt (urutan yang direncanakan)
+| # | Langkah | Sumber prompt | Status |
+|---|---|---|---|
+| 0 | Persiapan manual (folder, salin docs & seeder, isi `KEPUTUSAN.md`) | 13.0 | |
+| 1 | Pemeriksaan awal | 13.1 | |
+| 2 | Persetujuan desain + worktree + rencana | 13.2 | |
+| 3 | T0 fondasi-deployment | 13.3 `<FITUR>=T0-fondasi-deployment` | |
+| 4 | T1 model-data | 13.3 | |
+| 5 | T2 autentikasi | 13.3 | |
+| 6 | T3 ai-provider | 13.3 | |
+| 7 | T4 gmail | 13.3 | |
+| 8 | T5 ghl | 13.3 | |
+| 9 | T6 inbox-antarmuka | 13.3 | |
+| 10 | T7 pipeline-generate-reply | 13.3 | |
+| 11 | T8 ai-center | 13.3 | |
+| 12 | T9 eskalasi | 13.3 | |
+| 13 | T10 dashboard-reports | 13.3 | |
+| 14 | T11 deployment & CI (tahap di folder T0) | 13.3 | |
+| 15 | Verifikasi menyeluruh | 13.4 | |
+| 16 | Penutupan | 13.4 | |
+
+## Catatan langkah (salin satu blok per tempelan prompt, termasuk prompt tambahan/perbaikan)
+
+### Langkah <nomor> — <fitur / tujuan>
+- **Tanggal:**
+- **Prompt yang dikirim (verbatim):**
+  ```
+  <tempel di sini>
+  ```
+- **Beda dari prompt baku (dan alasannya):**
+- **Keluaran agen (ringkas):** berkas dibuat, asumsi, butir SDD ambigu (`LAPORAN.md`).
+- **Pengujian lokal (oleh saya):** perintah yang dijalankan → hasil (lolos/gagal + potongan galat).
+- **Review manual:** yang sesuai SDD / yang menyimpang / yang kurang.
+- **Prompt perbaikan yang diperlukan:** (tempel verbatim) → hasilnya.
+- **Keputusan baru:** (salin juga ke `KEPUTUSAN.md`).
+- **Revisi SDD yang diusulkan:** bagian, masalah, teks koreksi (salin juga ke `REVISI.md`).
+- **Waktu / catatan lain:**
+
+## Pelajaran dan perubahan prompt
+Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
+
+## Hasil akhir
+- Fitur lolos penuh / sebagian:
+- Daftar revisi SDD final yang dipindahkan ke `docs/`:
+- Hal yang ingin dilakukan berbeda pada percobaan berikutnya:

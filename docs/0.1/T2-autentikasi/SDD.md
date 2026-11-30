@@ -1,0 +1,31 @@
+# T2 — Autentikasi, Peran, Izin, Pengguna
+
+> **Baca dulu `../ATURAN-EKSEKUSI.md` (agen hanya menulis kode; tidak menjalankan tes/instalasi; menang atas instruksi di bawah).**
+>
+> SDD fitur. Dikerjakan **sendirian**: baca berkas ini, spesifikasi di folder ini, dan rujukan silang yang tercantum. Aturan global (batasan 1–8) ada di `../11-rencana-implementasi.md`; keputusan cacat ada di `../KEPUTUSAN.md`.
+
+| | |
+|---|---|
+| **Tugas** | T2 |
+| **Prasyarat (harus selesai dulu)** | T0, T1 |
+| **Spesifikasi di folder ini** | `09-autentikasi-dan-izin.md` |
+| **Rujukan silang (bagian di folder lain)** | 08.1a (layout/sidebar tempat menu), 01.1 (tabel pengguna & izin) |
+| **Cacat terkait (lihat KEPUTUSAN.md)** | D1 (view `lupa-password`), D9 (UserSeeder), D10 (throttle & kedaluwarsa token), D4 (izin `manage escalations` dipakai agent) |
+
+## Yang dibangun
+Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta rute→izin (9.2), `Gate::before` (`manage everything`), `UserController` + `StoreUserRequest`/`UpdateUserRequest` (9.3), akun bawaan seeder (9.4), aturan rahasia (9.5). Manajemen pengguna dibangun di sini, bukan di T10.
+
+## Selesai bila
+kriteria 09.6 lolos.
+
+## Tes yang harus ada (Pest, ditulis lebih dulu)
+- agent 403 di `/ai-center/*`, `/settings/ai-config`, `/users`, `/settings/gmail-config`, `POST /escalations/types` (09.6 #1).
+- developer lolos semua rute (#2); tidak dapat menghapus diri sendiri (#3).
+- Login gagal: pesan persis `Email atau password yang Anda masukkan salah.` + input email dipertahankan (#4).
+- Token reset salah → pesan Indonesia; token dihapus setelah dipakai (#5).
+- Gmail milik pengguna B → 403 untuk pengguna A (#6).
+
+## Aturan
+- Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
+- SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan `../REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
+- Di luar lingkup fitur ini: jangan diubah.

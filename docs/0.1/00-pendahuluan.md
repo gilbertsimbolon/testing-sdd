@@ -27,19 +27,24 @@ Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun u
 | Berkas | Isi | Sumber utama |
 |---|---|---|
 | `00-pendahuluan.md` | tujuan, peta, cacat, koreksi, batas audit | seluruh audit |
-| `01-model-data.md` | skema akhir 76 migrasi, enum, relasi | `database/migrations`, `app/Models`, `app/Enums`, dump SQL |
-| `02-gmail-integration.md` | OAuth, sinkronisasi incremental, kirim, lampiran | `app/Services/Gmail`, `app/Jobs`, `routes/console.php` |
-| `03-ghl-integration.md` | API GHL, thread, kontak, **pembayaran & nomor receipt**, kirim per kanal, anchor | `app/Services/Ghl`, `config/ghl.php` |
-| `04-ai-provider-layer.md` | 5 provider, adapter, konfigurasi aktif, galat, embedding, biaya | `app/Services/AI`, `config/ai*.php` |
-| `05-pipeline-generate-reply.md` | pipeline dua-LLM, memori kasus, validator, draf, kirim, AI tools | `app/Services/Case`, `DraftController`, `InboxToolsService` |
-| `05a-lampiran-teks-prompt-dan-pola.md` | prompt & regex verbatim | `CasePromptFactory`, `ReplyValidator`, dll. |
-| `06-ai-center.md` | KB, instruksi, template, variabel, workflow builder, AI logs, seeder | `app/Http/Controllers/AiCenter`, seeders |
-| `07-escalation.md` | tipe, teks AI, konfirmasi, kasus, linimasa, email ke customer | `EscalationCaseController`, `app/Services/Escalation` |
-| `08-antarmuka-dan-operasional.md` | inbox, composer, polling, render email, image proxy, dashboard, reports | `resources/views`, `public/js`, `EmailBodyRenderer` |
-| `09-autentikasi-dan-izin.md` | login, peran, izin, otorisasi data, rahasia | `routes/web.php`, seeders |
-| `10-konfigurasi-dan-deployment.md` | Docker, compose, nginx, env, antrian, CI | `Dockerfile`, `docker-compose*.yml`, `DEPLOY.md` |
-| `11-rencana-implementasi.md` | urutan pembangunan, tugas, verifikasi | — |
+| `11-rencana-implementasi.md` | batasan global 1–8, urutan tugas, peta dependensi, T12 | — |
+| `ATURAN-EKSEKUSI.md` | **aturan untuk agen**: hanya menulis kode, tanpa instalasi/tes; pemilik menguji manual; format laporan | — |
+| `JOURNEY.md` | catatan manual pemilik: prompt yang dipakai tiap langkah, hasil uji lokal, review, revisi (agen menambah blok per fitur; pengujian lokal & review diisi pemilik) | — |
 | `KEPUTUSAN.md` | keputusan pemilik atas D1–D19 + celah SDD (diisi sebelum eksekusi; templatnya di `cara-menjalankan-sdd-0.1.md`, bagian 13.5) | — |
+| `T0-fondasi-deployment/` | `SDD.md` + `10-konfigurasi-dan-deployment.md` — kerangka, Docker, nginx, env, CI (T0 dan T11) | `Dockerfile`, `docker-compose*.yml`, `DEPLOY.md` |
+| `T1-model-data/` | `SDD.md` + `01-model-data.md` — skema 76 migrasi, enum, relasi | `database/migrations`, `app/Models`, `app/Enums`, dump SQL |
+| `T2-autentikasi/` | `SDD.md` + `09-autentikasi-dan-izin.md` — login, peran, izin, pengguna, rahasia | `routes/web.php`, seeders |
+| `T3-ai-provider/` | `SDD.md` + `04-ai-provider-layer.md` — 5 provider, adapter, konfigurasi, embedding, biaya | `app/Services/AI`, `config/ai*.php` |
+| `T4-gmail/` | `SDD.md` + `02-gmail-integration.md` — OAuth, sinkronisasi, kirim, lampiran | `app/Services/Gmail`, `app/Jobs` |
+| `T5-ghl/` | `SDD.md` + `03-ghl-integration.md` — API GHL, thread, kontak, pembayaran & receipt | `app/Services/Ghl`, `config/ghl.php` |
+| `T6-inbox-antarmuka/` | `SDD.md` + `08-antarmuka-dan-operasional.md` — layout, inbox, composer, polling, render email, image proxy, tabel | `resources/views`, `public/js`, `EmailBodyRenderer` |
+| `T7-pipeline-generate-reply/` | `SDD.md` + `05-pipeline-generate-reply.md` + `05a-lampiran-teks-prompt-dan-pola.md` — pipeline dua-LLM, validator, draf, AI tools; prompt & regex verbatim | `app/Services/Case`, `DraftController`, `CasePromptFactory` |
+| `T8-ai-center/` | `SDD.md` + `06-ai-center.md` — KB, instruksi, template, workflow builder, AI logs, seeder | `app/Http/Controllers/AiCenter`, seeders |
+| `T9-eskalasi/` | `SDD.md` + `07-escalation.md` — tipe, konfirmasi, kasus, linimasa, email ke customer | `app/Services/Escalation` |
+| `T10-dashboard-reports/` | `SDD.md` + `08-dashboard-reports.md` (bagian 8.8 yang dipisah dari 08) | `DashboardStatsService`, `ReportsController` |
+| `cara-menjalankan-sdd-0.1.md` | panduan + prompt eksekusi (acuan alur, bukan spesifikasi) | — |
+
+> Nomor bagian di dalam berkas (mis. 03.9, 05.17) **tidak berubah**; rujukan silang antarfitur memakai nomor itu dan lokasinya lewat peta ini. Tiap folder fitur berdiri sendiri: `SDD.md` memuat lingkup, prasyarat, rujukan silang, cacat terkait, tes, dan kriteria selesai.
 
 > `cara-menjalankan-sdd-0.1.md` adalah acuan alur kerja membangun ulang (bagian I panduan, bagian II prompt), **bukan spesifikasi perilaku sistem**. Agen membacanya hanya untuk alur, bukan untuk perilaku. Revisi spesifikasi selama build dicatat di `REVISI.md` dan `KEPUTUSAN.md`, lalu dipindahkan manual ke docs.
 
@@ -87,4 +92,4 @@ Agar "sama" tidak diklaim berlebihan:
 
 ## 0.7 Cara memakai SDD ini untuk membangun ulang
 
-Ikuti `11-rencana-implementasi.md` (urutan tugas dan verifikasinya). Untuk setiap tugas: baca bagian rujukannya, bangun, lalu cocokkan **Kriteria penerimaan** di akhir bagian itu. Di mana SDD dan kode berbeda, **kode pada commit yang diaudit yang menang** (lampiran 05a secara khusus).
+Ikuti `11-rencana-implementasi.md` (urutan) dan kerjakan satu folder fitur `T0…T10` per tahap, mulai dari `SDD.md` di folder itu. Untuk setiap tugas: baca bagian rujukannya, bangun, lalu cocokkan **Kriteria penerimaan** di akhir bagian itu. Di mana SDD dan kode berbeda, **kode pada commit yang diaudit yang menang** (lampiran 05a secara khusus).

@@ -1,0 +1,29 @@
+# T5 — Integrasi GoHighLevel
+
+> **Baca dulu `../ATURAN-EKSEKUSI.md` (agen hanya menulis kode; tidak menjalankan tes/instalasi; menang atas instruksi di bawah).**
+>
+> SDD fitur. Dikerjakan **sendirian**: baca berkas ini, spesifikasi di folder ini, dan rujukan silang yang tercantum. Aturan global (batasan 1–8) ada di `../11-rencana-implementasi.md`; keputusan cacat ada di `../KEPUTUSAN.md`.
+
+| | |
+|---|---|
+| **Tugas** | T5 |
+| **Prasyarat (harus selesai dulu)** | T0, T1 |
+| **Spesifikasi di folder ini** | `03-ghl-integration.md` |
+| **Rujukan silang (bagian di folder lain)** | 01.3 (percakapan/anchor), 08.7 (image proxy memakai host `ghl.base_url`) |
+| **Cacat terkait (lihat KEPUTUSAN.md)** | D12 (versi API), D15 (prefiks REC) |
+
+## Yang dibangun
+`GoHighLevelApiService` (header, versi per keluarga, retry, pool), `GhlParserService`, DTO, `GhlThreadLoader` (paginasi `lastMessageId`, batas 50×100), `GhlConversationAnchorService`, `GhlSendService` (per kanal), `GhlPaymentService` + rantai receipt (03.7). GHL tidak dicerminkan ke DB kecuali anchor percakapan.
+
+## Selesai bila
+kriteria 03.9 lolos, terutama: transaksi `pending` tersembunyi; `failed` tanpa panggilan receipt; `receipt_display="REC67342"` untuk `succeeded`; `chargeSnapshot.receipt_number`/`receipt_url` tak pernah dipakai.
+
+## Tes yang harus ada (Pest, ditulis lebih dulu)
+- `receipt_display="REC67342"` untuk transaksi `succeeded` (03.9 #6); `pending` tidak tampil.
+- Paginasi thread dan batas 50×100.
+- Header/versi per keluarga API; semua dengan `Http::fake`.
+
+## Aturan
+- Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
+- SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan `../REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
+- Di luar lingkup fitur ini: jangan diubah.

@@ -131,31 +131,6 @@ Dipakai thread (`message-bubble.blade.php`), `ConversationThreadFormatter`, dan 
 Didaftarkan **sebelum** `/{conversation}`. `EmailImageProxy::proxiedSrc(url)` menghasilkan `route('inbox.image-proxy', {url, sig})` dengan `sig = hash_hmac('sha256', url, config('app.key'))`; hanya URL `http(s)` (atau `//host` → `https:`) yang diproksikan, `cid:`/`data:`/relatif dibiarkan.
 `InboxImageProxyController::show`: `verify(url, sig)` gagal → PNG 1×1 placeholder (cache 300 s). Lulus → cache `email_image_proxy:{sha256(url)}` **7 hari** (gagal: 300 detik); `fetch`: tolak bila bukan http/https atau hostname tidak resolve ke **IPv4 publik non-reserved** saja (`FILTER_FLAG_NO_PRIV_RANGE|NO_RES_RANGE`; satu A-record privat = tolak); koneksi dipin ke IP tervalidasi (`CURLOPT_RESOLVE`); timeout 10 s; header `User-Agent` Chrome 128 dan `Accept: image/*,*/*;q=0.8`; **Bearer GHL hanya ditambahkan bila host sama dengan host `ghl.base_url`**; respons harus 2xx, `Content-Type` diawali `image/`, ≤ 8 MiB. Respons: isi + `Content-Type`, `Cache-Control: public, max-age=604800`, `X-Content-Type-Options: nosniff`.
 
-## 8.8 Dashboard (`/dashboard`) dan Reports (`/reports`)
-
-`DashboardController::index`: `stats = DashboardStatsService::compute()`, `recentConversations` = 8 percakapan terbaru milik akun Gmail user (`latest last_message_at`, dengan `analysis`).
-`DashboardStatsService::compute()` (semua agregat SQL; "hari ini" = hari kalender lokal, "bulan ini" = bulan kalender berjalan):
-
-| Kunci | Definisi |
-|---|---|
-| `ai_provider`, `active_model` | `AiModel::default()` → `provider.label()`, `model` |
-| `ai_requests_today`, `ai_errors_today`, `ai_healthy` | jumlah `ai_logs` hari ini; yang `status=failed`; `healthy = errors==0` |
-| `incoming_today`, `outgoing_today` | `messages` `sender_type` customer/agent dengan `sent_at` hari ini (**hanya Gmail**, karena pesan GHL tidak disimpan) |
-| `pending_reply` | `conversations.status=pending_review` |
-| `drafts_generated_today` | `drafts` ber-`ai_log_id` dibuat hari ini |
-| `avg_response_minutes`, `response_sample_count` | `ResponseTimeCalculator::stats(bulan)` |
-| `tokens_month`, `cost_month` | jumlah `total_tokens`, `cost` bulan ini |
-| `human_approval_rate` | `% draft ber-ai_log_id berstatus approved/sent` dari semua draft ber-ai_log_id (1 desimal) atau `null` |
-| `total_knowledge_bases`, `total_templates`, `total_workflows`, `total_escalations` | hitung baris tabel |
-| `email_chart` | per hari bulan ini: `labels (j M)`, `incoming`, `outgoing` (messages), `pending`, `replied` (conversations menurut `last_message_at`) |
-| `ai_usage` | `prompt_tokens, completion_tokens, total_tokens, requests, estimated_cost` bulan ini |
-| `model_usage` | per `AiModel` dengan ≥1 request bulan ini: `name, provider, model, requests, tokens, cost` urut `requests` menurun |
-| `period_label` | `translatedFormat('F Y')` |
-
-`ResponseTimeCalculator`: per percakapan yang punya pesan agen (dan, bila rentang diberikan, punya pesan customer dalam rentang): selisih menit antara **pesan customer pertama** dan **pesan agen pertama setelahnya**; `stats` = `average` (1 desimal), `median`, `fastest`, `slowest`, `count`; kosong → semua 0.
-`ReportsController::overview` (satu-satunya halaman laporan; hanya baca): bulan ini: `ai` (`requests, errors, prompt/completion/total tokens, avg_tokens, estimated_cost`), `response`, `drafts` (`generated`, `approved` = approved|sent, `rejected` = discarded; hanya draft ber-`ai_log_id`), plus `stats`. Ekspor PDF/Excel/CSV dihapus; paket `barryvdh/laravel-dompdf` dan `maatwebsite/excel` masih ada di `composer.json` tanpa pemakai di kode aplikasi (**[diverifikasi]** tidak ada `use` terkait di `app/`).
-> Fakta: kartu "incoming/outgoing" dan grafik harian tidak mencerminkan lalu lintas GHL.
-
 ## 8.9 Komponen tabel (`<x-table-filter>`, `table-filter.js`)
 
 Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=&status=…`; debounce 300 ms) dan **server** (form GET; select submit otomatis; pencarian debounce 500 ms; pagination Laravel + `withQueryString`). Tidak berefek pada halaman tanpa toolbar. Komponen lain: `x-alert`, `x-empty-state`, `x-table-no-results`.
@@ -176,6 +151,6 @@ Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=
 4. Body email berisi `<script>`, `<iframe>`, `onerror=`, `javascript:` tidak mengeksekusi apa pun dan tidak muncul sebagai teks kode.
 5. `GET /inbox/image-proxy?url=http://169.254.169.254/…` (dengan atau tanpa tanda tangan valid) tidak pernah menghasilkan respons dari host internal; tanda tangan salah → PNG 1×1.
 6. Bearer GHL tidak pernah dikirim ke host selain host `ghl.base_url`.
-7. Dashboard dan Reports menampilkan angka dari agregat SQL yang sama (kartu bulanan identik di kedua halaman).
+7. (dipindah ke `../T10-dashboard-reports/08-dashboard-reports.md`: Dashboard dan Reports menampilkan angka dari agregat SQL yang sama.)
 8. Menu sidebar hanya menampilkan grup yang diizinkan izin pengguna; mengakses URL tanpa izin → 403.
 9. **Front-end tanpa template:** `grep -rni sneat resources public/js public/css` kosong; tidak ada folder `public/sneat`; semua kelas pada tabel 8.1a (`bg-label-*`, `avatar*`, `btn-icon`, `layout-*`, `menu-*`, `app-brand*`) terdefinisi di `public/css/app.css`; sidebar dapat dilipat di ≥1200 px (tersimpan di `localStorage.sidebarCollapsed`, pulih tanpa berkedip) dan menjadi panel geser di <1200 px; grafik dashboard tampil lewat Chart.js; dialog memakai SweetAlert2; tidak ada galat konsol akibat objek `bootstrap`/`Swal` tidak terdefinisi pada halaman Inbox, Escalations, dan Dashboard.
