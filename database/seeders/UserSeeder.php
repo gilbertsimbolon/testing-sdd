@@ -14,8 +14,8 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         $accounts = [
-            ['email' => 'batordev@katalis.app', 'name' => 'Bator', 'password' => 'batordev', 'role' => 'developer'],
-            ['email' => 'agent@katalis.app', 'name' => 'Agent Demo', 'password' => 'agentdemo', 'role' => 'agent'],
+            ['email' => 'administrator@katalis.app', 'name' => 'Administrator', 'password' => 'password', 'role' => 'developer'],
+            ['email' => 'agent@katalis.app', 'name' => 'Agent', 'password' => 'password', 'role' => 'agent'],
         ];
 
         foreach ($accounts as $account) {

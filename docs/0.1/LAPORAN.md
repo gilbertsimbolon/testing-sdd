@@ -73,7 +73,7 @@
 - Tambahan: seeder idempoten, D9 (password tidak di-reset), profil/password (09.1).
 
 **Perintah untuk pemilik**
-- `php artisan migrate:fresh --seed` (membuat 2 akun bawaan: `batordev@katalis.app`, `agent@katalis.app`)
+- `php artisan migrate:fresh --seed` (membuat 2 akun bawaan: `administrator@katalis.app`, `agent@katalis.app` (password keduanya `password`))
 - `php artisan test --filter=Auth`
 - `vendor/bin/pint --test`
 

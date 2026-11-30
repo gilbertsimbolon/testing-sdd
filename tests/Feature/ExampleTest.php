@@ -1,7 +1,7 @@
 <?php
 
-test('the application returns a successful response', function () {
-    $response = $this->get('/');
+test('the root url redirects guests to the login page', function () {
+    $this->get('/')->assertRedirect('/dashboard');
 
-    $response->assertStatus(200);
+    $this->followingRedirects()->get('/')->assertOk()->assertSee('Lupa password?');
 });

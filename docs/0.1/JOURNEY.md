@@ -99,6 +99,20 @@
 - **Revisi SDD yang diusulkan:** `REVISI.md` R6–R7.
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 5b — T2 autentikasi (revisi pemilik)
+- **Tanggal:** 2026-11-30
+- **Prompt yang dikirim (verbatim):**
+  ```
+  saya ingin merevisi beberapa bagian. ketika website dibuka langsung menampilkan halaman login; 2. ketika berhasil login akan menampilkan sebuah teks berdasarkan role nya misalnya "Anda berhasil login sebagai Admin"; 3. buat hanya 2 akun seed yaitu administrator@katalis.app dan agent@katalis.app. jangan gunakan batordev lagi. dan password nya masing-masing adalah "password"
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** `/` dialihkan ke `/dashboard` (tamu → login); placeholder dashboard menampilkan teks sesuai role; `UserSeeder` hanya `administrator@katalis.app` dan `agent@katalis.app` (password `password`); `ExampleTest` disesuaikan; tes baru `tests/Feature/Auth/DashboardTest.php`. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V1–V3.
+- **Revisi SDD yang diusulkan:** SDD 09.4 perlu diperbarui bila V3 dipertahankan.
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

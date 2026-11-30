@@ -76,16 +76,16 @@ test('developer still passes when a permission is removed from the role because 
 test('default accounts are created with their roles', function () {
     $this->seed(UserSeeder::class);
 
-    expect(User::where('email', 'batordev@katalis.app')->first()->hasRole('developer'))->toBeTrue()
+    expect(User::where('email', 'administrator@katalis.app')->first()->hasRole('developer'))->toBeTrue()
         ->and(User::where('email', 'agent@katalis.app')->first()->hasRole('agent'))->toBeTrue();
 });
 
 test('re-running the user seeder never resets an existing password (D9 fixed)', function () {
     $this->seed(UserSeeder::class);
 
-    User::where('email', 'batordev@katalis.app')->update(['password' => Hash::make('changed-password')]);
+    User::where('email', 'administrator@katalis.app')->update(['password' => Hash::make('changed-password')]);
 
     $this->seed(UserSeeder::class);
 
-    expect(Hash::check('changed-password', User::where('email', 'batordev@katalis.app')->first()->password))->toBeTrue();
+    expect(Hash::check('changed-password', User::where('email', 'administrator@katalis.app')->first()->password))->toBeTrue();
 });

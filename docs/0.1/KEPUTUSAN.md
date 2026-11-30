@@ -32,3 +32,11 @@
 | D1 | reproduksi | view `emails.lupa-password` tidak dibuat; `POST /lupa-password` tetap 500 setelah token ditulis (ada tes yang mendokumentasikannya). |
 | D9 | perbaiki | `UserSeeder` memakai `firstOrCreate`; password akun yang sudah ada tidak pernah di-reset. |
 | D10 | perbaiki | throttle login dan token reset kedaluwarsa 60 menit. |
+
+## Revisi pemilik setelah T2 (menyimpang dari SDD 09)
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V1 | `/` langsung menuju halaman login (tamu) atau dashboard (sudah login) | menggantikan view `welcome`; `tests/Feature/ExampleTest.php` bawaan diubah mengikutinya. |
+| V2 | Setelah login, dashboard (placeholder) menampilkan "Anda berhasil login sebagai Admin" (role `developer`) atau "… sebagai Agent" | nama peran di sistem tetap `developer`/`agent`; "Admin" hanya label tampilan. T10 mengganti placeholder dashboard. |
+| V3 | Seeder hanya membuat 2 akun: `administrator@katalis.app` (role `developer`) dan `agent@katalis.app` (role `agent`), password keduanya `password`; akun `batordev` dihapus | menyimpang dari SDD 09.4 (`batordev@katalis.app`/`batordev`, `agentdemo`). Password lemah hanya layak untuk dev/lokal; jangan di-seed ke produksi. |
