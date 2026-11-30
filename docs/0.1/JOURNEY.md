@@ -19,7 +19,7 @@
 | 0 | Persiapan manual (folder, salin docs & seeder, isi `KEPUTUSAN.md`) | 13.0 | |
 | 1 | Pemeriksaan awal | 13.1 | |
 | 2 | Persetujuan desain + worktree + rencana | 13.2 | |
-| 3 | T0 fondasi-deployment | 13.3 `<FITUR>=T0-fondasi-deployment` | |
+| 3 | T0 fondasi-deployment | 13.3 `<FITUR>=T0-fondasi-deployment` | [x] kode ditulis, belum diuji |
 | 4 | T1 model-data | 13.3 | |
 | 5 | T2 autentikasi | 13.3 | |
 | 6 | T3 ai-provider | 13.3 | |
@@ -50,6 +50,24 @@
 - **Keputusan baru:** (salin juga ke `KEPUTUSAN.md`).
 - **Revisi SDD yang diusulkan:** bagian, masalah, teks koreksi (salin juga ke `REVISI.md`).
 - **Waktu / catatan lain:**
+
+### Langkah 3 — T0 fondasi-deployment
+- **Tanggal:** 2026-11-30
+- **Prompt yang dikirim (verbatim):**
+  ```
+  Silahkan baca dan pahami file aturan-eksekusi pada folder docs/0.1 terlebih dahulu.
+  ```
+  ```
+  Baca 11-rencana-implementasi.md dan JOURNEY.md, lalu mulai fitur T0
+  ```
+- **Beda dari prompt baku (dan alasannya):** (tidak tercatat di sesi ini)
+- **Keluaran agen (ringkas):** config `ghl/gmail/ai/ai_pricing`, `bootstrap/app.php` (alias middleware, `trustProxies('*')`, `routes/api.php`), `.env.example`, `docker-compose.yml` dev, `public/css/app.css` berstruktur, `spatie/laravel-permission` di `composer.json`, `tests/Feature/FoundationTest.php`. `Dockerfile` dan `entrypoint.sh` ditunda ke T11 atas jawaban pemilik. Asumsi/celah: `KEPUTUSAN.md` G1–G6; rincian di `LAPORAN.md`.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Prompt perbaikan yang diperlukan:** (diisi pemilik)
+- **Keputusan baru:** Dockerfile/entrypoint.sh ditunda ke T11 (KEPUTUSAN G1).
+- **Revisi SDD yang diusulkan:** `REVISI.md` R1–R3.
+- **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
