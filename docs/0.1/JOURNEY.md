@@ -21,7 +21,7 @@
 | 2 | Persetujuan desain + worktree + rencana | 13.2 | |
 | 3 | T0 fondasi-deployment | 13.3 `<FITUR>=T0-fondasi-deployment` | [x] kode ditulis, belum diuji |
 | 4 | T1 model-data | 13.3 | [x] kode ditulis, belum diuji |
-| 5 | T2 autentikasi | 13.3 | |
+| 5 | T2 autentikasi | 13.3 | [x] kode ditulis, belum diuji |
 | 6 | T3 ai-provider | 13.3 | |
 | 7 | T4 gmail | 13.3 | |
 | 8 | T5 ghl | 13.3 | |
@@ -82,6 +82,21 @@
 - **Prompt perbaikan yang diperlukan:** (diisi pemilik)
 - **Keputusan baru:** (diisi pemilik)
 - **Revisi SDD yang diusulkan:** `REVISI.md` R4–R5.
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 5 — T2 autentikasi
+- **Tanggal:** 2026-11-30
+- **Prompt yang dikirim (verbatim):**
+  ```
+  lanjut ke T2
+  ```
+- **Beda dari prompt baku (dan alasannya):** (tidak tercatat di sesi ini)
+- **Keluaran agen (ringkas):** controller auth/profil/pengguna, request, middleware `EnsureUserIsAdmin`, `Gate::before`, seeder peran dan akun, view tamu, 5 berkas tes di `tests/Feature/Auth`. Tidak ada commit (aturan 3.9). Celah: `KEPUTUSAN.md` G13–G18; rincian di `LAPORAN.md`.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Prompt perbaikan yang diperlukan:** (diisi pemilik)
+- **Keputusan baru:** jawaban pemilik atas pertanyaan agen: D1 = Reproduksi, D9 = Perbaiki, D10 = Perbaiki (juga di `KEPUTUSAN.md`).
+- **Revisi SDD yang diusulkan:** `REVISI.md` R6–R7.
 - **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt

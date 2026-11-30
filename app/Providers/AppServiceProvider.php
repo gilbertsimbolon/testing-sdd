@@ -2,8 +2,10 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,5 +25,13 @@ class AppServiceProvider extends ServiceProvider
         if ($this->app->environment('production') || request()->server('HTTP_X_FORWARDED_PROTO') === 'https') {
             URL::forceScheme('https');
         }
+
+        Gate::before(function ($user, string $ability) {
+            try {
+                return $user->hasPermissionTo('manage everything') ? true : null;
+            } catch (Throwable) {
+                return null;
+            }
+        });
     }
 }

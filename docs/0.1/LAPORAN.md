@@ -52,3 +52,31 @@
 **Butir ambigu/asumsi:** `KEPUTUSAN.md` G7–G12.
 
 **Belum dijalankan/diuji.**
+
+## T2 — Autentikasi, peran, izin, pengguna
+
+**Keputusan cacat dari pemilik:** D1 reproduksi, D9 perbaiki, D10 perbaiki (lihat `KEPUTUSAN.md`).
+
+**Berkas dibuat/diubah**
+- Diubah: `bootstrap/app.php` (`redirectGuestsTo`/`redirectUsersTo`), `app/Providers/AppServiceProvider.php` (`Gate::before` untuk `manage everything`), `routes/web.php`, `database/seeders/DatabaseSeeder.php`.
+- Dibuat: `app/Http/Controllers/{Auth/LoginController,Auth/PasswordResetController,ProfilController,UserController,DashboardController}.php`; `app/Http/Middleware/EnsureUserIsAdmin.php`; `app/Http/Requests/{Login,ForgotPassword,ResetPassword,UpdateProfile,UpdatePassword,StoreUser,UpdateUser}Request.php`; `database/seeders/{RolePermissionSeeder,UserSeeder}.php`; `resources/views/layouts/guest.blade.php`, `resources/views/auth/{login,lupa-password,reset-password}.blade.php`.
+- Tes: `tests/Feature/Auth/{LoginTest,PasswordResetTest,ProfileTest,PermissionTest,UserManagementTest}.php`.
+- Dokumen: `KEPUTUSAN.md` (G13–G18, D1/D9/D10), `REVISI.md` (R6–R7), `JOURNEY.md`.
+
+**Tes dan kriteria 09.6**
+- #1 agent 403 (`PermissionTest`, rute probe + `/users` nyata); agent dapat membuka inbox/escalations/reports (probe).
+- #2 developer lolos semua, termasuk saat izin dicabut dari role (`Gate::before`).
+- #3 tidak dapat menghapus diri sendiri; email unik (`UserManagementTest`).
+- #4 pesan login gagal persis + input email dipertahankan; throttle (D10) (`LoginTest`).
+- #5 token salah/tidak ada → pesan Indonesia; token dihapus setelah dipakai; token >60 menit ditolak (`PasswordResetTest`); D1 terdokumentasi (500).
+- #6 **belum dicakup** (G14; butuh T4/T6).
+- Tambahan: seeder idempoten, D9 (password tidak di-reset), profil/password (09.1).
+
+**Perintah untuk pemilik**
+- `php artisan migrate:fresh --seed` (membuat 2 akun bawaan: `batordev@katalis.app`, `agent@katalis.app`)
+- `php artisan test --filter=Auth`
+- `vendor/bin/pint --test`
+
+**Paket baru:** tidak ada.
+
+**Belum dijalankan/diuji.**

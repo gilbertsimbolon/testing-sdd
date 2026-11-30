@@ -19,6 +19,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        $middleware->redirectGuestsTo(fn () => route('login.index'));
+        $middleware->redirectUsersTo(fn () => route('dashboard'));
+
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'role' => RoleMiddleware::class,

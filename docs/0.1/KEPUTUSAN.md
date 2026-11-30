@@ -18,3 +18,17 @@
 | G10 | T1 | 01.9 | `RecommendedActionType` tidak punya daftar nilai lengkap di docs (hanya sebagian di 05.11) sehingga enum itu tidak dibuat; ditunda ke T7. Tabel alias `coerce` enum kasus (05.13) juga ditunda ke T7. Enum lain dibuat sesuai 01.9/04.1/07.5. |
 | G11 | T1 | Model | Namespace model tidak ditentukan; semua di `App\Models` (datar). Perilaku non-relasi (mis. `AiModel::default()`, `Escalation` aksesor, `Draft::wasEditedByAgent`, `activeEscalation()`, SLA kasus) milik T3/T7/T9 dan tidak dibuat. Factory/seeder tidak dibuat (di luar SDD; `CLAUDE.md` menyarankannya). |
 | G12 | T1 | 01.1 | Migrasi Spatie (`2026_07_30_000000_create_permission_tables`) ditulis tangan mengikuti skema bawaan v6 dengan nama tabel dari `config('permission.*')` + nilai bawaan. **Jangan** `vendor:publish` migrasi Spatie (akan menggandakan tabel). `users.is_admin` ditambah lewat migrasi tersendiri karena migrasi `users` kerangka milik pemilik. |
+| G13 | T2 | `T2/SDD.md` vs `11-rencana` | View `users/*` dan form profil memakai `layouts/app` yang dibangun di T6. Di T2 hanya view tamu (`layouts/guest`, `auth/login`, `auth/lupa-password`, `auth/reset-password`) yang dibuat. `UserController@index/create/edit` merujuk view yang baru ada di T6 (tes T2 hanya mencakup `store/update/destroy`). |
+| G14 | T2 | 09.2 / 09.6 | Peta rute→izin mencakup rute fitur lain (`/ai-center`, `/settings/*`, `/inbox`, `/escalations`, `/reports`) yang belum ada. T2 hanya membangun rute auth, profil, `users`, dan `dashboard`; tes 09.6 #1–#2 memakai rute *probe* bermiddleware yang sama. Butir 09.6 #6 (Gmail antar-pengguna → 403) membutuhkan `AuthorizesConversationAccess` (T6) dan rute Gmail (T4); ditunda. |
+| G15 | T2 | 09.1 | Redirect login memakai rute `dashboard` yang baru dibangun di T10; T2 membuat `DashboardController` placeholder (`response('Dashboard')`) agar login berfungsi. T10 menggantinya. |
+| G16 | T2 | 09.1 | Nama rute tidak ditentukan selain `login.index`/`dashboard`; dipilih `login.store`, `logout`, `lupa-password.{index,store}`, `reset-password.{index,store}`, `profil.{update,password}`, `users.*`. `bootstrap/app.php` (berkas T0) ditambah `redirectGuestsTo(login.index)` dan `redirectUsersTo(dashboard)`. Kunci flash diasumsikan `success`. |
+| G17 | T2 | D10 | Pesan throttle tidak ditentukan SDD; dipakai "Terlalu banyak percobaan login. Silakan coba lagi dalam {n} detik." (5 percobaan/60 dtk per email+IP). Umur token 60 menit (mengikuti `config/auth.php passwords.users.expire`). |
+| G18 | T2 | 09.4 | `DatabaseSeeder` bawaan kerangka (membuat "Test User") diganti: memanggil `RolePermissionSeeder` lalu `UserSeeder` (SDD hanya menyebut `UserSeeder`; urutan ini perlu karena `UserSeeder` memberi peran). |
+
+## Keputusan cacat (dijawab pemilik pada sesi T2)
+
+| # | Keputusan | Catatan |
+|---|---|---|
+| D1 | reproduksi | view `emails.lupa-password` tidak dibuat; `POST /lupa-password` tetap 500 setelah token ditulis (ada tes yang mendokumentasikannya). |
+| D9 | perbaiki | `UserSeeder` memakai `firstOrCreate`; password akun yang sudah ada tidak pernah di-reset. |
+| D10 | perbaiki | throttle login dan token reset kedaluwarsa 60 menit. |

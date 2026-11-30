@@ -7,3 +7,5 @@
 | R3 | 04.9 | Bentuk `config/ai_pricing.php` tidak ditulis | Tulis contoh array. |
 | R4 | 01 / T1 SDD | Tipe kolom banyak tabel tidak ditulis; jumlah 76 migrasi tak bisa direproduksi | Sertakan dump skema (`SHOW CREATE TABLE`) sebagai lampiran; ganti "76 migrasi" dengan "migrasi yang menghasilkan skema akhir". |
 | R5 | 01.9 | `RecommendedActionType` dan alias `coerce` tak tertulis lengkap | Tulis daftar nilai enum dan tabel alias. |
+| R6 | 09.1 / T2 | Redirect login ke `dashboard` (T10) dan view `users/*` (layout T6) mendahului tahapnya | Pindahkan view/halaman ke T6/T10 atau tulis stub tahap T2 di SDD. |
+| R7 | 09.2 | Peta rute→izin mencakup rute yang belum ada di T2; 09.6 #6 butuh T4/T6 | Pisahkan kriteria 09.6 per tahap. |
