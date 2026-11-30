@@ -6,12 +6,14 @@
 ## 9.1 Autentikasi
 
 - Guard `web` (session, tabel `sessions`, `SESSION_DRIVER=database`, `SESSION_LIFETIME=120` menit), provider `users` (Eloquent `App\Models\User`).
-- **Login** `POST /login` (`LoginRequest`: `email` required|email, `password` required|string): `Auth::attempt($credentials, $request->remember)`; sukses → `session()->regenerate()` dan redirect `dashboard`; gagal → kembali dengan error `email`: `Email atau password yang Anda masukkan salah.` (`onlyInput('email')`). **Tidak ada rate limiting/throttle** pada login (tidak ada `throttle` middleware atau `RateLimiter` di aplikasi; diverifikasi `grep`).
+- **Login** `POST /login` (`LoginRequest`: `email` required|email, `password` required|string): `Auth::attempt($credentials, $request->remember)`; sukses → `session()->regenerate()` dan redirect `dashboard`; gagal → kembali dengan error `email`: `Email atau password yang Anda masukkan salah.` (`onlyInput('email')`). **Throttle (keputusan D10: diperbaiki; kode asli tidak punya):** `RateLimiter` per kunci `email|ip` (huruf kecil), maksimal 5 kegagalan per 60 detik; lewat batas → error `email`: `Terlalu banyak percobaan login. Silakan coba lagi dalam {n} detik.`; login sukses menghapus hitungan.
+- **Halaman awal dan dashboard (revisi pemilik):** `GET /` dialihkan ke `/dashboard`; tamu diteruskan oleh middleware `auth` ke `login.index`, pengguna yang sudah login langsung ke dashboard (`guest` → redirect ke `dashboard`). Sebelum T10, `dashboard` adalah halaman sementara (view `dashboard`) berisi teks `Anda berhasil login sebagai Admin` (role `developer`) atau `Anda berhasil login sebagai Agent`, nama dan email pengguna, serta tombol **Logout** (form `POST /logout`); T10 menggantinya.
+- **Halaman tamu (revisi pemilik):** `layouts/guest` dipakai login, lupa password, dan reset password: latar gradien, kartu tengah, logo `public/img/logo.png`, judul kartu dan `<title>` memakai `config('app.name')` (`APP_NAME`), ikon pada input, tombol tampil/sembunyikan password, tautan "Lupa password?" dan "Ingat saya".
 - **Logout** `POST /logout`: `Auth::logout()`, `session()->invalidate()`, `regenerateToken()`, redirect `login.index` dengan flash `Anda berhasil Logout!`.
 - **Lupa password** `POST /lupa-password` (`ForgotPasswordRequest`: `email` required|email|`exists:users,email`, pesan `Email tidak terdaftar di sistem kami.`): token acak 64 karakter; `password_reset_tokens` `updateOrInsert` per email dengan `token = bcrypt(token)` dan `created_at=now()`; email dikirim `Mail::send('emails.lupa-password', ['token','email'])` dengan subjek `Notifikasi Reset Password` ke alamat yang dimasukkan; flash `Kami telah mengirimkan link reset password ke email Anda.` (hanya tercapai bila email terdaftar; lihat cacat di bawah untuk pengiriman email).
 - **Reset** `GET /reset-password/{token}/{email}` (form) dan `POST /reset-password` (`ResetPasswordRequest`: `email` required|email|exists:users,email; `token` required; `password` required|string|min:8|confirmed): ambil baris token per email; tidak ada atau `Hash::check(token, row.token)` gagal → error `email`: `Token reset password tidak valid atau sudah kadaluarsa.`; sukses → `User::where(email)->update(password: Hash::make(...))`, hapus baris token, redirect login dengan flash `Password Anda berhasil diperbarui.`
-  **Fakta:** kode tidak memeriksa umur token pada `created_at` (hanya kecocokan hash); `config/auth.php` `passwords.users.expire=60` tidak digunakan oleh alur kustom ini.
-  **CACAT TERVERIFIKASI:** `Mail::send('emails.lupa-password', …)` memanggil view `resources/views/emails/lupa-password.blade.php` yang **tidak ada** — direktori `resources/views/emails` tidak ada di working tree, tidak pernah ada di riwayat git (`git log --all`), dan tidak di-ignore. Akibatnya `POST /lupa-password` melempar `View [emails.lupa-password] not found` (HTTP 500) setelah token ditulis ke `password_reset_tokens`; tautan reset tidak pernah terkirim. Alur ini **tidak dapat berfungsi pada kode saat ini**. Dicatat di register cacat (00.4); keputusan memperbaiki atau mereproduksi ada pada pemilik SDD.
+  **Kedaluwarsa (keputusan D10: diperbaiki):** token yang `created_at`-nya lebih dari 60 menit (mengikuti `config/auth.php` `passwords.users.expire=60`) ditolak dengan pesan yang sama. (Kode asli hanya memeriksa kecocokan hash.)
+  **CACAT TERVERIFIKASI (keputusan D1: direproduksi, view tidak dibuat):** `Mail::send('emails.lupa-password', …)` memanggil view `resources/views/emails/lupa-password.blade.php` yang **tidak ada** — direktori `resources/views/emails` tidak ada di working tree, tidak pernah ada di riwayat git (`git log --all`), dan tidak di-ignore. Akibatnya `POST /lupa-password` melempar `View [emails.lupa-password] not found` (HTTP 500) setelah token ditulis ke `password_reset_tokens`; tautan reset tidak pernah terkirim. Alur ini **tidak dapat berfungsi pada kode saat ini**. Dicatat di register cacat (00.4); keputusan memperbaiki atau mereproduksi ada pada pemilik SDD.
 - Mail default `MAIL_MAILER=log` pada `.env.example` (email reset hanya masuk log kecuali dikonfigurasi).
 - **Profil** `POST /profil/update` (`UpdateProfileRequest`: `name` nullable string ≤255; `email` nullable email ≤255 unik kecuali diri sendiri): `name` (bila ada), `email` (bila terisi) diperbarui; flash `Profil berhasil diperbarui.` `POST /profil/password` (`UpdatePasswordRequest`: `current_password` required; `password` required|string|min:8|confirmed): `current_password` harus cocok (`Password lama tidak sesuai.`), password baru tidak boleh sama dengan lama (`Password baru tidak boleh sama dengan password lama.`), flash `Password berhasil diubah.`
 - Seluruh rute selain login/lupa/reset berada dalam grup `Route::middleware('auth')` (tamu → redirect ke rute `login` / `login.index`).
@@ -54,7 +56,7 @@ Developer memegang gabungan seluruh 20 izin.
 | `manage users` | `/users` (resource kecuali `show`) |
 | *(hanya `auth`)* | `/dashboard`, `/profil/*`, `/settings` (index), `/settings/gmail/{connect,callback}` dan `DELETE /settings/gmail/{gmailAccount}` |
 
-Alias middleware (`bootstrap/app.php`): `admin` → `EnsureUserIsAdmin` (`abort_unless($user?->isAdmin(), 403)`; **tidak dipakai** di rute), `role` → Spatie `RoleMiddleware`, `permission` → Spatie `PermissionMiddleware`, `nostore.json` → `PreventJsonResponseCaching`.
+Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureUserIsAdmin` (`abort_unless($user?->isAdmin(), 403)`; **tidak dipakai** di rute), `role` → Spatie `RoleMiddleware`, `permission` → Spatie `PermissionMiddleware`, `nostore.json` → `App\Http\Middleware\PreventJsonResponseCaching` (dibuat di T6).
 
 ## 9.3 Otorisasi data
 
@@ -67,8 +69,8 @@ Alias middleware (`bootstrap/app.php`): `admin` → `EnsureUserIsAdmin` (`abort_
 
 ## 9.4 Akun bawaan (seeder) — catatan keamanan
 
-`UserSeeder` (idempoten `updateOrCreate` per email, **menegaskan ulang password dev tiap dijalankan**): `batordev@katalis.app` (nama `Bator`, role developer, password `batordev`) dan `agent@katalis.app` (`Agent Demo`, role agent, password `agentdemo`). `DatabaseSeeder` memanggil `UserSeeder`.
-> Risiko yang harus dicatat: menjalankan `php artisan db:seed` pada lingkungan berisi data akan **mengatur ulang password dua akun tersebut ke nilai yang diketahui**. `DEPLOY.md` melarang seeding pada database produksi (lihat 10).
+`UserSeeder` hanya membuat **dua akun** dan hanya bila belum ada (`firstOrCreate` per email; keputusan D9: diperbaiki, password akun yang sudah ada tidak pernah di-reset): `administrator@katalis.app` (nama `Administrator`, role `developer`, `is_admin=true`) dan `agent@katalis.app` (nama `Agent`, role `agent`), **password keduanya `password`** (revisi pemilik; menggantikan `batordev@katalis.app`/`batordev` dan `agentdemo` pada kode asli). `DatabaseSeeder` memanggil `RolePermissionSeeder` lalu `UserSeeder`.
+> Catatan keamanan: password `password` hanya layak untuk dev/lokal. `DEPLOY.md` melarang seeding pada database produksi (lihat 10).
 
 ## 9.5 Rahasia dan data sensitif
 
@@ -89,5 +91,9 @@ AI Logs menampilkan `prompt/response` dengan `SecretRedactor` (06.9); prompt mem
 2. Pengguna `developer` lolos semua rute (termasuk bila izin tertentu dihapus dari role, karena `manage everything` + `Gate::before`).
 3. Developer tidak dapat menghapus akunnya sendiri; email pengguna unik.
 4. Login gagal menampilkan tepat pesan `Email atau password yang Anda masukkan salah.` dan mempertahankan input email.
-5. Reset password dengan token salah/tidak ada gagal dengan pesan Indonesia di atas; token dihapus setelah dipakai.
-6. Pengguna A tidak dapat membaca/mengunduh lampiran percakapan Gmail milik pengguna B (403); percakapan GHL tidak dibatasi per pengguna.
+5. Reset password dengan token salah/tidak ada/kedaluwarsa (>60 menit) gagal dengan pesan Indonesia di atas; token dihapus setelah dipakai.
+6. Pengguna A tidak dapat membaca/mengunduh lampiran percakapan Gmail milik pengguna B (403); percakapan GHL tidak dibatasi per pengguna. *(Diuji setelah T4/T6: butuh `AuthorizesConversationAccess` dan rute Gmail.)*
+7. Membuka `/` sebagai tamu menampilkan halaman login; login sebagai developer/agent menampilkan "Anda berhasil login sebagai Admin"/"…Agent"; tombol Logout mengembalikan ke login; judul kartu login mengikuti `APP_NAME`; `db:seed` hanya membuat `administrator@katalis.app` dan `agent@katalis.app` (password `password`).
+8. Login dibatasi 5 kegagalan/menit per email+IP.
+
+> **Pembagian tahap:** T2 membangun rute auth, profil, `users`, dan `dashboard` sementara. Rute/izin area lain (`/ai-center`, `/settings/*`, `/inbox`, `/escalations`, `/reports`) dipasang oleh tahap masing-masing; di T2 butir 1–2 diuji dengan rute uji (*probe*) bermiddleware yang sama. View `users/*` dan form profil memakai `layouts/app` sehingga dibuat di T6.

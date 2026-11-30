@@ -126,6 +126,19 @@
 - **Keputusan baru:** `KEPUTUSAN.md` V4–V5.
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 5d — T2 autentikasi (revisi pemilik: logo dan aturan revisi SDD)
+- **Tanggal:** 2026-11-30
+- **Prompt yang dikirim (verbatim):**
+  ```
+  saya sudah menambahkan logo pada folder public/img tolong dicantumkan. 2; ubah aturannya boleh melakukan revisi terhadap file sdd nya jangan jadi buat di file revisi, karena jika saya sudah setuju maka file sdd tersebut sudah fix
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** logo di halaman tamu dan dashboard; aturan 3.10 baru; revisi diterapkan langsung ke SDD (09, T2/SDD, 04.9, T0/SDD); `REVISI.md` dipangkas. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V6 dan tabel "Revisi SDD yang diterapkan langsung".
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

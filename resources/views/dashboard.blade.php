@@ -10,7 +10,9 @@
 <body class="bg-light">
     <nav class="navbar bg-white border-bottom">
         <div class="container">
-            <span class="navbar-brand mb-0 h1">{{ config('app.name') }}</span>
+            <a class="navbar-brand" href="{{ route('dashboard') }}">
+                <img src="{{ asset('img/logo.png') }}" alt="{{ config('app.name') }}" height="36">
+            </a>
             <form method="POST" action="{{ route('logout') }}" class="mb-0">
                 @csrf
                 <button type="submit" class="btn btn-outline-danger btn-sm">

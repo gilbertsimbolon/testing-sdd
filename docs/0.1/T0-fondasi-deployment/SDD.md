@@ -13,6 +13,8 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D11, D12 |
 
 ## Yang dibangun
+> **Revisi (G1):** `Dockerfile`, `entrypoint.sh`, compose prod, dan vhost nginx dibangun di **T11**; T0 hanya `docker-compose.yml` (dev) dan sisanya di bawah.
+
 **Tahap T0:** proyek Laravel 13/PHP 8.3 dengan paket `spatie/laravel-permission ^6`, `pestphp/pest ^4.7`, `pest-plugin-laravel ^4.1`, `laravel/pint`, `laravel/tinker` (`dompdf`/`excel` opsional — tanpa pemakai); `bootstrap/app.php` (rute web/api/console/health `/up`, alias middleware `admin`, `role`, `permission`, `nostore.json`, `trustProxies('*')`, `shouldRenderJsonWhen`); `Dockerfile`, `entrypoint.sh`, compose dev/prod, nginx; `config/{ghl,gmail,ai,ai_pricing}.php`; `.env.example`; `public/css/app.css` kosong-berstruktur (isinya dibangun di T6).
 **Tahap T11 (terakhir):** `docker-compose.prod.yml` (app/queue/scheduler), vhost nginx, `DEPLOY.md`, `.github/workflows/ci.yml`, `CODEOWNERS`.
 

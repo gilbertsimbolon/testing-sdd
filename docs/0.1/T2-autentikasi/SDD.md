@@ -13,6 +13,8 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D1 (view `lupa-password`), D9 (UserSeeder), D10 (throttle & kedaluwarsa token), D4 (izin `manage escalations` dipakai agent) |
 
 ## Yang dibangun
+> **Revisi (disetujui pemilik):** `GET /` → `/dashboard`; dashboard sementara dengan teks per role + tombol Logout; seeder hanya `administrator@katalis.app` dan `agent@katalis.app` (password `password`); halaman tamu bergaya dengan logo `public/img/logo.png` dan judul dari `APP_NAME`; keputusan D1 reproduksi, D9 dan D10 diperbaiki. Rincian di 09.1, 09.4, 09.6. View `users/*` dan form profil dibuat di T6.
+
 Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta rute→izin (9.2), `Gate::before` (`manage everything`), `UserController` + `StoreUserRequest`/`UpdateUserRequest` (9.3), akun bawaan seeder (9.4), aturan rahasia (9.5). Manajemen pengguna dibangun di sini, bukan di T10.
 
 ## Selesai bila
@@ -23,7 +25,8 @@ kriteria 09.6 lolos.
 - developer lolos semua rute (#2); tidak dapat menghapus diri sendiri (#3).
 - Login gagal: pesan persis `Email atau password yang Anda masukkan salah.` + input email dipertahankan (#4).
 - Token reset salah → pesan Indonesia; token dihapus setelah dipakai (#5).
-- Gmail milik pengguna B → 403 untuk pengguna A (#6).
+- Gmail milik pengguna B → 403 untuk pengguna A (#6; diuji setelah T4/T6).
+- `GET /` tamu → login; teks per role + tombol Logout; seeder hanya dua akun (password `password`); judul kartu dari `APP_NAME`; throttle login 5/menit; token reset >60 menit ditolak (#7–#8, #5).
 
 ## Aturan
 - Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.

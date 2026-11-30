@@ -1,6 +1,6 @@
 # Aturan Eksekusi untuk Agen AI (berlaku untuk semua fitur T0–T10)
 
-> **Berkas ini menang atas instruksi lain** di `docs/0.1` (termasuk `SDD.md` tiap fitur, `11-rencana-implementasi.md`, dan `cara-menjalankan-sdd-0.1.md`) bila ada yang bertentangan, terutama yang menyuruh menjalankan tes, memasang alat, atau memverifikasi dengan keluaran perintah. Aturan 3.8 (cabang `main`) juga menang atas anjuran cabang/worktree `rebuild/sdd-0.1` di `cara-menjalankan-sdd-0.1.md`.
+> **Berkas ini menang atas instruksi lain** di `docs/0.1` (termasuk `SDD.md` tiap fitur, `11-rencana-implementasi.md`, dan `cara-menjalankan-sdd-0.1.md`) bila ada yang bertentangan, terutama yang menyuruh menjalankan tes, memasang alat, atau memverifikasi dengan keluaran perintah. Aturan 3.10 (agen boleh merevisi berkas SDD langsung) juga menang atas larangan mengubah spesifikasi di `SDD.md` tiap fitur. Aturan 3.8 (cabang `main`) juga menang atas anjuran cabang/worktree `rebuild/sdd-0.1` di `cara-menjalankan-sdd-0.1.md`.
 
 ## 1. Peran agen: hanya menulis kode
 
@@ -23,10 +23,11 @@ Agen **hanya menghasilkan kode dan berkas** berdasarkan SDD. Pengujian, instalas
 3. Karena `pint` tidak dijalankan, tulis kode mengikuti preset `laravel` (PSR-12, impor terurut, trailing comma di array multibaris, `declare` dan namespace benar) agar `pint --test` minim temuan.
 4. Dependensi: bila fitur butuh paket baru, **ubah `composer.json`/`package.json` secara teks** dan catat di laporan agar pemilik menjalankan `composer update`/`npm install`. Jangan membuat/mengubah `composer.lock`.
 5. Migrasi, seeder, dan konfigurasi ditulis sebagai berkas; jangan dijalankan. Teks prompt, regex, dan seeder **disalin** dari sumbernya (`05a`, `database/seeders`), tidak ditulis dari ingatan.
-6. Cacat D1–D19 mengikuti `KEPUTUSAN.md`. Bila SDD ambigu atau bertentangan: **berhenti pada butir itu**, catat di `KEPUTUSAN.md` ("Celah SDD") dan `REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
+6. Cacat D1–D19 mengikuti `KEPUTUSAN.md`. Bila SDD ambigu atau bertentangan: **berhenti pada butir itu**, jangan menebak diam-diam: catat di `KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (lihat butir 10).
 7. Jangan menambah fitur, refaktor, atau "perbaikan" di luar SDD.
 8. **Cabang kerja adalah `main`.** Jangan membuat cabang baru (termasuk `rebuild/sdd-0.1`) maupun worktree baru; semua pekerjaan dilakukan langsung di `main`.
 9. **Jangan commit dan jangan push.** Agen hanya menulis/mengubah berkas di working tree; `git add`, `git commit`, dan `git push` dilakukan pemilik sendiri. Agen boleh mengusulkan pesan komit berbahasa Inggris (satu fitur = satu komit) di `LAPORAN.md`.
+10. **Revisi SDD dilakukan langsung di berkas SDD/spesifikasi, bukan di `REVISI.md`.** Bila ada celah, pertentangan, atau revisi dari pemilik, agen boleh mengubah `SDD.md` fitur dan berkas spesifikasinya (`01`–`10`, dst.) agar sesuai keputusan/revisi itu. Setelah pemilik menyetujui (lewat review/komit), berkas SDD tersebut dianggap final. Tiap perubahan SDD wajib dicatat di `KEPUTUSAN.md` dan disebut di `LAPORAN.md` (berkas + bagian yang diubah). `REVISI.md` tidak lagi diisi untuk butir baru; butir lama yang belum bisa diselesaikan agen tetap di sana sampai pemilik memberi informasinya. Pengecualian: jangan mengubah isi `ATURAN-EKSEKUSI.md` kecuali diminta pemilik.
 
 ## 4. Laporan akhir tiap fitur (wajib, ditulis ke `docs/0.1/LAPORAN.md`)
 

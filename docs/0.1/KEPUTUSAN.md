@@ -42,3 +42,13 @@
 | V3 | Seeder hanya membuat 2 akun: `administrator@katalis.app` (role `developer`) dan `agent@katalis.app` (role `agent`), password keduanya `password`; akun `batordev` dihapus | menyimpang dari SDD 09.4 (`batordev@katalis.app`/`batordev`, `agentdemo`). Password lemah hanya layak untuk dev/lokal; jangan di-seed ke produksi. |
 | V4 | Halaman login dipercantik (latar gradien, logo, ikon input, tombol tampil/sembunyikan password); judul card dan `<title>` memakai `config('app.name')` (dari `APP_NAME`) | gaya ada di `layouts/guest.blade.php` (CSS inline), bukan di `public/css/app.css` yang milik T6. |
 | V5 | Dashboard placeholder kini view `dashboard.blade.php` dengan tombol Logout (form `POST /logout`) agar kedua role dapat dites penuh | T10 mengganti halaman ini; layout navbar sebenarnya dibangun di T6. |
+| V6 | Logo `public/img/logo.png` dipasang di halaman tamu (menggantikan ikon) dan navbar dashboard sementara | judul card tetap dari `APP_NAME`. |
+
+## Revisi SDD yang diterapkan langsung (aturan 3.10)
+
+| Berkas | Bagian yang diubah | Asal |
+|---|---|---|
+| `T2-autentikasi/09-autentikasi-dan-izin.md` | 09.1 (throttle, `/`, dashboard sementara, halaman tamu + logo, token kedaluwarsa, keputusan D1), 09.2 (FQCN middleware), 09.4 (dua akun seed, `firstOrCreate`), 09.6 (butir 5–8 + pembagian tahap) | V1–V6, D1/D9/D10, R2, R6–R9 |
+| `T2-autentikasi/SDD.md` | catatan revisi + daftar tes | V1–V6 |
+| `T3-ai-provider/04-ai-provider-layer.md` | 04.9 bentuk `config/ai_pricing.php` | G3/R3 |
+| `T0-fondasi-deployment/SDD.md` | catatan pembagian T0/T11 | G1/R1 |

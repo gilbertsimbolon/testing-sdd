@@ -237,6 +237,8 @@ Tarif dipilih dengan mencocokkan `strtolower(modelName)` mengandung kunci tabel 
 | `gemini` | 0.00025 | 0.00100 |
 | *(default)* | 0.00100 | 0.00300 |
 
+Bentuk `config/ai_pricing.php`: array berurutan `kunci => ['prompt' => float, 'completion' => float]` dengan kunci terakhir `default`.
+
 Urutan array dipertahankan agar `gpt-5.5-mini` diperiksa sebelum `gpt-5.5`, dan `gpt-4o-mini` sebelum `gpt-4o`.
 
 ---

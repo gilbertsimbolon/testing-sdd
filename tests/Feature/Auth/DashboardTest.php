@@ -83,3 +83,11 @@ test('the login card header is taken from APP_NAME', function () {
         ->assertSee('Nama Aplikasi Uji')
         ->assertSee('<title>Masuk - Nama Aplikasi Uji</title>', false);
 });
+
+test('the logo is shown on the login page and the dashboard', function () {
+    $this->get('/login')->assertSee('img/logo.png');
+
+    $this->actingAs(User::factory()->create()->assignRole('agent'))
+        ->get('/dashboard')
+        ->assertSee('img/logo.png');
+});

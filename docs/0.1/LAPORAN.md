@@ -95,3 +95,8 @@
 - Tes ditambah di `tests/Feature/Auth/DashboardTest.php` (tombol logout, alur logout kedua akun seed, header dari `APP_NAME`).
 - Perintah uji: `php artisan test --filter=Auth`, `vendor/bin/pint --test`. Pastikan `APP_NAME` di `.env` Anda berisi nama yang diinginkan.
 - **Belum dijalankan/diuji.**
+
+### T2 — Revisi pemilik (V6) dan aturan 3.10
+- Logo `public/img/logo.png` dipasang di `layouts/guest.blade.php` dan navbar `dashboard.blade.php`; tes logo ditambah di `DashboardTest`.
+- Aturan 3.10 di `ATURAN-EKSEKUSI.md`: revisi SDD langsung di berkas SDD. SDD yang diubah: `T2/09-autentikasi-dan-izin.md` (09.1, 09.2, 09.4, 09.6), `T2/SDD.md`, `T3/04-ai-provider-layer.md` (04.9), `T0/SDD.md`. `REVISI.md` kini hanya memuat R4–R5.
+- **Belum dijalankan/diuji.**

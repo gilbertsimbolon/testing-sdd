@@ -19,12 +19,12 @@
             box-shadow: 0 1.25rem 3rem rgba(15, 23, 42, .3);
         }
         .auth-logo {
-            width: 64px;
-            height: 64px;
-            border-radius: 1rem;
-            font-size: 2rem;
-            background: rgba(79, 70, 229, .12);
-            color: #4f46e5;
+            display: block;
+            max-width: 220px;
+            width: 100%;
+            height: auto;
+            margin-left: auto;
+            margin-right: auto;
         }
         .auth-card .input-group-text {
             background: #f8fafc;
@@ -43,9 +43,7 @@
         <div class="card auth-card w-100">
             <div class="card-body p-4 p-md-5">
                 <div class="text-center mb-4">
-                    <div class="auth-logo d-inline-flex align-items-center justify-content-center mb-3">
-                        <i class="bx bx-envelope"></i>
-                    </div>
+                    <img src="{{ asset('img/logo.png') }}" alt="{{ config('app.name') }}" class="auth-logo mb-3">
                     <h4 class="mb-1 fw-bold">{{ config('app.name') }}</h4>
                     <p class="text-muted mb-0">@yield('subtitle', 'Silakan masuk untuk melanjutkan')</p>
                 </div>
