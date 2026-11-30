@@ -13,7 +13,7 @@ Agen **hanya menghasilkan kode dan berkas** berdasarkan SDD. Pengujian, instalas
 - Membuat proyek Laravel (`composer create-project`). **Kerangka Laravel sudah dibuat pemilik** di folder kerja; agen melanjutkan dari kerangka itu.
 - Menyatakan "tes lolos", "sudah terverifikasi", atau "selesai dan teruji". Yang boleh dinyatakan hanya: "kode dan tes ditulis, **belum dijalankan**".
 - Melakukan panggilan jaringan nyata atau memakai kunci API/rahasia apa pun.
-- Push, merge, atau menyentuh cabang `deploy`.
+- Commit, push, merge, atau menyentuh cabang `deploy` (commit dan push hanya dilakukan pemilik; lihat 3.9).
 - Menyentuh `Dockerfile`, `entrypoint.sh`, `CLAUDE.md`, `.github/workflows/ci.yml` tanpa izin eksplisit (tahap T0/T11 yang memang membuatnya tetap perlu konfirmasi pemilik).
 
 ## 3. Yang HARUS dilakukan agen
@@ -25,7 +25,8 @@ Agen **hanya menghasilkan kode dan berkas** berdasarkan SDD. Pengujian, instalas
 5. Migrasi, seeder, dan konfigurasi ditulis sebagai berkas; jangan dijalankan. Teks prompt, regex, dan seeder **disalin** dari sumbernya (`05a`, `database/seeders`), tidak ditulis dari ingatan.
 6. Cacat D1–D19 mengikuti `KEPUTUSAN.md`. Bila SDD ambigu atau bertentangan: **berhenti pada butir itu**, catat di `KEPUTUSAN.md` ("Celah SDD") dan `REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
 7. Jangan menambah fitur, refaktor, atau "perbaikan" di luar SDD.
-8. **Cabang kerja adalah `main`.** Jangan membuat cabang baru (termasuk `rebuild/sdd-0.1`) maupun worktree baru; semua pekerjaan dan komit dilakukan langsung di `main`. Satu fitur = satu komit lokal di `main` (pesan komit berbahasa Inggris). Tidak push.
+8. **Cabang kerja adalah `main`.** Jangan membuat cabang baru (termasuk `rebuild/sdd-0.1`) maupun worktree baru; semua pekerjaan dilakukan langsung di `main`.
+9. **Jangan commit dan jangan push.** Agen hanya menulis/mengubah berkas di working tree; `git add`, `git commit`, dan `git push` dilakukan pemilik sendiri. Agen boleh mengusulkan pesan komit berbahasa Inggris (satu fitur = satu komit) di `LAPORAN.md`.
 
 ## 4. Laporan akhir tiap fitur (wajib, ditulis ke `docs/0.1/LAPORAN.md`)
 
