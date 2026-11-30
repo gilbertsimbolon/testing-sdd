@@ -113,6 +113,19 @@
 - **Revisi SDD yang diusulkan:** SDD 09.4 perlu diperbarui bila V3 dipertahankan.
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 5c — T2 autentikasi (revisi pemilik: tampilan login dan logout)
+- **Tanggal:** 2026-11-30
+- **Prompt yang dikirim (verbatim):**
+  ```
+  ada beberapa bagian yang saya rasa perlu dimasukkan ke bagian autentikasi ini. 1; buatkan halaman masuknya itu jangan terlalu polos dan pastikan teks header pada card itu dinamis diambil dari APP_NAME. 2; kemudian tambahkan tombol logout agar saya bisa melakukan pengecekan secara total untuk kedua role yang ada.
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** `layouts/guest` dan `auth/login` dipercantik, header dari `config('app.name')`; view `dashboard` dengan tombol Logout; tes tambahan di `DashboardTest`. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V4–V5.
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

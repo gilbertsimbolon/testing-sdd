@@ -9,3 +9,4 @@
 | R5 | 01.9 | `RecommendedActionType` dan alias `coerce` tak tertulis lengkap | Tulis daftar nilai enum dan tabel alias. |
 | R6 | 09.1 / T2 | Redirect login ke `dashboard` (T10) dan view `users/*` (layout T6) mendahului tahapnya | Pindahkan view/halaman ke T6/T10 atau tulis stub tahap T2 di SDD. |
 | R7 | 09.2 | Peta rute→izin mencakup rute yang belum ada di T2; 09.6 #6 butuh T4/T6 | Pisahkan kriteria 09.6 per tahap. |
+| R8 | 09.4 / 08.2 | Setelah revisi pemilik V1–V3: akun bawaan menjadi `administrator@katalis.app` dan `agent@katalis.app` (password `password`); `/` menuju login/dashboard | Perbarui 09.4 (dan 00.4 D9 bila perlu) agar sesuai; berkas spesifikasi tidak diubah agen. |

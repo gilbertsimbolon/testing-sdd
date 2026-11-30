@@ -54,3 +54,32 @@ test('only the two seeded accounts exist', function () {
     expect(User::orderBy('email')->pluck('email')->all())
         ->toBe(['administrator@katalis.app', 'agent@katalis.app']);
 });
+
+test('the dashboard has a logout button that posts to the logout route', function (string $role) {
+    $this->actingAs(User::factory()->create()->assignRole($role))
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertSee('action="'.route('logout').'"', false)
+        ->assertSee('Logout');
+})->with(['developer', 'agent']);
+
+test('logging out from the dashboard returns to the login page for both seeded roles', function (string $email) {
+    $this->seed(UserSeeder::class);
+
+    $this->post('/login', ['email' => $email, 'password' => 'password']);
+    $this->assertAuthenticated();
+
+    $this->post('/logout')->assertRedirect(route('login.index'));
+    $this->assertGuest();
+
+    $this->get('/dashboard')->assertRedirect(route('login.index'));
+})->with(['administrator@katalis.app', 'agent@katalis.app']);
+
+test('the login card header is taken from APP_NAME', function () {
+    config(['app.name' => 'Nama Aplikasi Uji']);
+
+    $this->get('/login')
+        ->assertOk()
+        ->assertSee('Nama Aplikasi Uji')
+        ->assertSee('<title>Masuk - Nama Aplikasi Uji</title>', false);
+});

@@ -80,3 +80,18 @@
 **Paket baru:** tidak ada.
 
 **Belum dijalankan/diuji.**
+
+### T2 — Revisi pemilik (V1–V3)
+- `/` dialihkan ke `/dashboard`; tamu berakhir di halaman login. View `welcome` tidak dipakai lagi; `tests/Feature/ExampleTest.php` diubah.
+- Dashboard placeholder menampilkan "Anda berhasil login sebagai Admin" (role `developer`) atau "… sebagai Agent".
+- `UserSeeder` hanya membuat `administrator@katalis.app` (developer) dan `agent@katalis.app` (agent), password keduanya `password`.
+- Berkas diubah: `routes/web.php`, `app/Http/Controllers/DashboardController.php`, `database/seeders/UserSeeder.php`, `tests/Feature/ExampleTest.php`, `tests/Feature/Auth/PermissionTest.php`. Dibuat: `tests/Feature/Auth/DashboardTest.php`.
+- Perintah uji: `php artisan migrate:fresh --seed`, `php artisan test --filter=Auth`, `php artisan test tests/Feature/ExampleTest.php`, `vendor/bin/pint --test`.
+- **Belum dijalankan/diuji.**
+
+### T2 — Revisi pemilik (V4–V5)
+- Halaman login (`layouts/guest`, `auth/login`) dipercantik; header card dan `<title>` dinamis dari `APP_NAME`.
+- `DashboardController` kini mengembalikan view `dashboard` berisi teks per role dan tombol Logout.
+- Tes ditambah di `tests/Feature/Auth/DashboardTest.php` (tombol logout, alur logout kedua akun seed, header dari `APP_NAME`).
+- Perintah uji: `php artisan test --filter=Auth`, `vendor/bin/pint --test`. Pastikan `APP_NAME` di `.env` Anda berisi nama yang diinginkan.
+- **Belum dijalankan/diuji.**

@@ -3,18 +3,21 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Http\Response;
+use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
     /**
      * Placeholder until the dashboard is built in T10: shows the role of the
-     * logged-in user.
+     * logged-in user and a logout button.
      */
-    public function __invoke(Request $request): Response
+    public function __invoke(Request $request): View
     {
-        $roleLabel = $request->user()->isDeveloper() ? 'Admin' : 'Agent';
+        $user = $request->user();
 
-        return response("Anda berhasil login sebagai {$roleLabel}");
+        return view('dashboard', [
+            'user' => $user,
+            'roleLabel' => $user->isDeveloper() ? 'Admin' : 'Agent',
+        ]);
     }
 }
