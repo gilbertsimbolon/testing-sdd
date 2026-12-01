@@ -346,6 +346,16 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9h — T6 revisi pemilik (mode pencarian menggantikan daftar)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  nah ketika search diklik itu yang saya mau bukan ada tab lagi jadi seperti terpisah dengan iconnya. dia itu gabung dengan iconnya sesuai dengan bagian yang kanan di sebelah ikon terbuka. kalau ga itu saja buat karena tampilannya sesuai
+  ```
+- **Keluaran agen (ringkas):** panel pencarian menggantikan kolom daftar dan menyatu dengan strip ikon; tes dan SDD direvisi. Tidak ada commit.
+- **Keputusan baru:** `KEPUTUSAN.md` V20, G57.
+- **Pengujian lokal / review manual:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

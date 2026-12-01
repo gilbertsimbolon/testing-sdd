@@ -184,5 +184,5 @@ test('the results look like clean rows below the input', function () {
 test('the search through the URL still filters the conversation list', function () {
     fakeSearchGhl([searchRow('c7', ['contactName' => 'Budi Hasil Cari'])]);
 
-    $this->actingAs($this->agent)->get(route('inbox.index', ['q' => 'budi']))->assertOk()->assertSee('Budi Hasil Cari')->assertSee('data-rail="open"', false);
+    $this->actingAs($this->agent)->get(route('inbox.index', ['q' => 'budi']))->assertOk()->assertSee('Budi Hasil Cari')->assertSee('data-rail="closed"', false)->assertSee('inbox-rail-btn is-active', false);
 });

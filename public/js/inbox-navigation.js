@@ -87,32 +87,15 @@
     }
 
     /*
-     * The icon rail is a collapsible sidebar: the search icon and the arrow handle
-     * both open and close its panel (data-rail on #inboxApp). The choice is remembered.
+     * Search mode: the search icon (or the arrow) swaps the list column for the search panel,
+     * joined to the icon strip; clicking again returns to the list (data-rail on #inboxApp).
      */
-    var RAIL_KEY = 'inbox:rail-open';
-
-    function setRail(open, remember) {
+    function setRail(open) {
         app.setAttribute('data-rail', open ? 'open' : 'closed');
 
         document.querySelectorAll('[data-inbox-toggle="rail"]').forEach(function (button) {
             button.setAttribute('aria-expanded', String(open));
         });
-
-        if (remember) {
-            try {
-                localStorage.setItem(RAIL_KEY, open ? '1' : '0');
-            } catch (e) { /* storage unavailable */ }
-        }
-    }
-
-    function restoreRail() {
-        // A search in the URL keeps the panel open; otherwise the last choice comes back.
-        try {
-            if (app.getAttribute('data-rail') !== 'open' && localStorage.getItem(RAIL_KEY) === '1') {
-                setRail(true, false);
-            }
-        } catch (e) { /* storage unavailable */ }
     }
 
     function skeleton() {
@@ -190,7 +173,7 @@
         if (railToggle) {
             var willOpen = app.getAttribute('data-rail') !== 'open';
 
-            setRail(willOpen, true);
+            setRail(willOpen);
             setView('list');
 
             if (willOpen) {
@@ -282,7 +265,6 @@
         fitFrames(event.detail.container);
     });
 
-    restoreRail();
     window.history.replaceState({ conversation: activeId() || null }, '', window.location.href);
     fitFrames(threadPanel);
     scrollThreadToBottom();

@@ -538,14 +538,29 @@ test('the arrow handle sits in the middle of the rail edge and points to the sid
         ->and($css)->toMatch('/@media \(max-width: 1199\.98px\) \{\s*\.conversations\[data-rail="open"\] \{[^}]*\}[^@]*\.inbox-rail-handle \{[^}]*left: 50%;[^}]*translateX\(-50%\)/s');
 });
 
-test('opening the sidebar widens its column instead of floating over the list', function () {
+test('opening search replaces the list column with the search panel, joined to the icon strip', function () {
     $css = file_get_contents(public_path('css/app.css'));
 
     expect($css)->toContain('grid-template-columns: var(--inbox-rail-width) 320px minmax(0, 1fr) 340px')
         ->and($css)->toContain('--inbox-rail-width: 56px')
-        ->and($css)->toContain('--inbox-rail-width: 300px')
+        ->and($css)->toContain('--inbox-rail-width: 376px')
+        ->and($css)->not->toContain('--inbox-rail-width: 300px')
+        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \{\s*--inbox-rail-width: 376px;\s*grid-template-columns: var\(--inbox-rail-width\) minmax\(0, 1fr\) 340px;/')
+        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] > #conversationListPanel \{\s*display: none;/')
         ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \.inbox-rail-panel \{\s*display: block;/')
         ->and($css)->not->toContain('inbox-flyout');
+});
+
+test('the tabs and select all belong to the list column that search mode hides', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    $list = substr($content, strpos($content, 'id="conversationListPanel"'), strpos($content, 'id="threadPanel"') - strpos($content, 'id="conversationListPanel"'));
+    $panel = substr($content, strpos($content, 'id="inboxSearchBox"'), strpos($content, 'id="inboxRailHandle"') - strpos($content, 'id="inboxSearchBox"'));
+
+    expect($list)->toContain('conversation-tabs')->toContain('id="selectAllConversations"')
+        ->and($panel)->not->toContain('conversation-tabs')->not->toContain('selectAllConversations')->not->toContain('conversation-row');
 });
 
 test('the search bar has gently rounded corners, not a pill and not square', function () {
@@ -556,15 +571,17 @@ test('the search bar has gently rounded corners, not a pill and not square', fun
         ->and($css)->toContain('.conversation-search-bar')->toContain('padding: .5rem 2rem .5rem 2.35rem');
 });
 
-test('an active search keeps the sidebar open and highlights its icon', function () {
+test('a search in the URL keeps the list visible, highlights the icon and does not open the search mode', function () {
     fakeInboxGhl();
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi', 'filter' => 'starred']))->getContent();
 
     expect($content)
-        ->toContain('data-rail="open"')
+        ->toContain('data-rail="closed"')
         ->toMatch('/id="inboxSearchToggle" class="inbox-rail-btn is-active"/')
-        ->toMatch('/id="inboxRailHandle"[^>]*aria-expanded="true"/');
+        ->toMatch('/id="inboxRailHandle"[^>]*aria-expanded="false"/')
+        ->toContain('name="q" value="budi"')
+        ->toContain('conversation-tabs');
 });
 
 test('pressing Enter in the search bar shows the matches in the conversation column', function () {
@@ -899,9 +916,9 @@ test('the browser re-renders the time in the local time zone and the poll ignore
         ->and($polling)->toContain('<time')->toContain('title=');
 });
 
-test('the rail script opens and closes the sidebar from the icon and the arrow and remembers the choice', function () {
+test('the rail script swaps the list for the search panel from the icon and the arrow and starts closed every time', function () {
     $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
 
-    expect($navigation)->toContain('data-inbox-toggle="rail"')->toContain('setRail')->toContain("'inbox:rail-open'")->toContain('data-rail')->toContain('restoreRail')
-        ->and($navigation)->not->toContain('closeSearchFlyout');
+    expect($navigation)->toContain('data-inbox-toggle="rail"')->toContain('setRail')->toContain('data-rail')
+        ->and($navigation)->not->toContain('inbox:rail-open')->not->toContain('restoreRail')->not->toContain('closeSearchFlyout');
 });

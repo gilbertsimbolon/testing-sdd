@@ -17,7 +17,7 @@
 @endphp
 
 @section('content')
-    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="{{ $search !== '' ? 'open' : 'closed' }}"
+    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="closed"
          data-star-url-template="{{ route('inbox.star', '__ID__') }}"
          data-read-url-template="{{ route('inbox.read.toggle', '__ID__') }}"
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
@@ -28,7 +28,7 @@
         <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
             <div class="inbox-rail-icons">
                 <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
-                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="false"
                         aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
                     <i class="bx bx-search"></i>
                 </button>
@@ -56,7 +56,7 @@
             </div>
 
             <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"
-                    aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                    aria-controls="inboxSearchBox" aria-expanded="false"
                     aria-label="Buka atau tutup panel pencarian" title="Buka/tutup panel">
                 <i class="bx bx-chevron-right"></i>
             </button>

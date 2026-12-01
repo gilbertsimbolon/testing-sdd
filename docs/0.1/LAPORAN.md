@@ -455,3 +455,7 @@ Keputusan: `KEPUTUSAN.md` V17, G54.
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`.
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V20): mode pencarian menggantikan kolom daftar
+
+Klik ikon search: tab dan kolom daftar hilang, panel pencarian menyatu dengan strip ikon (376 px), hasil di bawah input; klik ikon/panah/Esc mengembalikan daftar. Selalu mulai tertutup. Berkas: `public/css/app.css`, `public/js/inbox-navigation.js`, `public/js/inbox-search.js`, `resources/views/inbox/index.blade.php`, tes Inbox, SDD T6/08. **Belum dijalankan/diuji.** Perintah: `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.

@@ -329,3 +329,13 @@
 | Berkas | Bagian yang diubah |
 |---|---|
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (placeholder, hasil di dalam panel, keadaan kosong, `inbox.search`, cara kembali) |
+
+## Revisi pemilik setelah V19 (V20): mode pencarian menggantikan kolom daftar
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V20 | Pemilik: saat search diklik, **tab hilang** dan panel pencarian **menyatu dengan strip ikon** (satu blok di kiri), bukan kolom terpisah di samping daftar | Menggantikan V18 (sidebar melebar 300 px sementara daftar tetap tampil). |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G57 | T6 | 08.3 | (1) Mode pencarian menyembunyikan seluruh kolom daftar (tab, Select all, baris) dan melebarkan rail menjadi 376 px (56 px ikon + panel); grid menjadi rail, thread, profil. (2) Sidebar selalu mulai tertutup; penyimpanan `localStorage` dihapus. (3) Pencarian lewat URL `?q=` tetap menyaring daftar saat mode tertutup. (4) Lebar 376 px tebakan agen karena screenshot tidak terlihat. |

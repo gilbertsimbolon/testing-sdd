@@ -152,8 +152,14 @@
         }
     });
 
-    // A search already in the URL is searched again when the panel is shown.
-    if (input.value.trim().length >= MIN_LENGTH) {
-        search(input.value);
+    // A search text already in the field (from the URL) is searched when the panel opens.
+    var app = document.getElementById('inboxApp');
+
+    if (app) {
+        new MutationObserver(function () {
+            if (app.getAttribute('data-rail') === 'open' && results.childElementCount === 0) {
+                search(input.value);
+            }
+        }).observe(app, { attributes: true, attributeFilter: ['data-rail'] });
     }
 })();
