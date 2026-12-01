@@ -375,3 +375,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9k — T4 revisi pemilik (V24)
 - **Prompt (verbatim):** nah saya ada ide kalau untuk halaman daftar eskalasi kayanya dibuat dibawah itu saja. jadi yang di sidebar hanya Eskalasi tanpa dropdown yang didalamnya untuk mengonfigurasi Eskalasinya
 - **Keluaran:** menu tunggal Eskalasi; konfigurasi lewat tombol di halaman. Keputusan: V24.
+
+### Langkah 9l — T6 revisi pemilik (V25)
+- **Prompt (verbatim):** buatkan dong untuk menu daftar eskalasinya di sidebar sama seperti search itu.
+- **Keluaran:** entri Eskalasi di sidebar kiri Conversations (ikon/baris). Keputusan: V25.

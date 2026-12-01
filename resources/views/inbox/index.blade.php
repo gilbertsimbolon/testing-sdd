@@ -32,6 +32,12 @@
                         aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
                     <i class="bx bx-search"></i>
                 </button>
+                @can('manage escalations')
+                    <a href="{{ route('escalations.index') }}" id="inboxEscalationIcon" class="inbox-rail-btn"
+                       aria-label="Eskalasi" title="Eskalasi">
+                        <i class="bx bx-error-circle"></i>
+                    </a>
+                @endcan
             </div>
 
             <div id="inboxSearchBox" class="inbox-rail-panel" role="search">
@@ -51,6 +57,15 @@
                         @endif
                     </div>
                 </form>
+
+                @can('manage escalations')
+                    <nav class="inbox-rail-links" aria-label="Menu percakapan">
+                        <a href="{{ route('escalations.index') }}" id="inboxEscalationLink" class="inbox-rail-link">
+                            <i class="bx bx-error-circle" aria-hidden="true"></i>
+                            <span>Eskalasi</span>
+                        </a>
+                    </nav>
+                @endcan
             </div>
 
             <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"

@@ -1169,3 +1169,33 @@ body {
         transform: rotate(-90deg);
     }
 }
+
+/* Menu rows under the search bar of the left sidebar (open state), like the rows of the GHL sidebar. */
+
+.inbox-rail-links {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+    margin-top: .75rem;
+}
+
+.inbox-rail-link {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .5rem .6rem;
+    border-radius: .5rem;
+    color: inherit;
+    font-weight: 500;
+    text-decoration: none;
+}
+
+.inbox-rail-link:hover,
+.inbox-rail-link:focus-visible {
+    background-color: rgba(var(--bs-primary-rgb), .08);
+    color: var(--bs-primary);
+}
+
+.inbox-rail-link .bx {
+    font-size: 1.15rem;
+}

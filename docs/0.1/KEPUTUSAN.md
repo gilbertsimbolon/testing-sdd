@@ -359,3 +359,9 @@
 | # | Perubahan | Catatan |
 |---|---|---|
 | V24 | Pemilik: di sidebar hanya **Eskalasi** tanpa dropdown; konfigurasi template eskalasi dibuka dari dalam halaman Eskalasi | Menggantikan sebagian V11 (submenu Kasus/Template). Rute tidak berubah. Tombol "Template Eskalasi" di halaman Eskalasi (hanya dengan `manage ai center`) dan "Kembali ke Eskalasi" di halaman template. Tafsiran agen atas "dibuat dibawah itu saja": halaman daftar eskalasi menjadi tujuan menu tunggal itu; bila yang dimaksud posisi lain di sidebar, beri tahu. SDD T4 (02.5, 02.6, 02.8, SDD.md) dan T9 (07) disesuaikan. |
+
+## Revisi pemilik setelah V24 (V25): Eskalasi di sidebar kiri Conversations
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V25 | Pemilik: menu daftar eskalasi di sidebar kiri halaman Conversations, sama seperti Search | Tertutup: ikon `bx-error-circle` di bawah ikon search; terbuka: baris "Eskalasi" (ikon + teks) di bawah bar pencarian, keduanya menautkan ke `escalations.index`; hanya terlihat dengan izin `manage escalations`. Tafsiran agen: entri berupa **tautan ke halaman daftar eskalasi**, bukan daftar yang dimuat di dalam panel (belum ada data kasus sebelum T9). Menu "Eskalasi" di sidebar utama (V24) **tetap ada**; hapus bila hanya ingin lewat sidebar Conversations. |

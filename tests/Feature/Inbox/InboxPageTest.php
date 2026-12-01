@@ -910,3 +910,29 @@ test('the rail script opens and closes the sidebar from the icon and the arrow',
     expect($navigation)->toContain('data-inbox-toggle="rail"')->toContain('setRail')->toContain('data-rail')
         ->and($navigation)->not->toContain('inbox:rail-open')->not->toContain('restoreRail')->not->toContain('closeSearchFlyout');
 });
+
+test('the left sidebar has an Eskalasi entry under the search, an icon when closed and a row when open', function () {
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertOk()
+        ->assertSeeInOrder(['id="inboxSearchToggle"', 'id="inboxEscalationIcon"', 'id="inboxSearchForm"', 'id="inboxEscalationLink"', 'id="inboxRailHandle"'], false);
+
+    expect(substr_count($response->getContent(), 'href="'.route('escalations.index').'"'))->toBeGreaterThanOrEqual(2)
+        ->and($response->getContent())->toMatch('/id="inboxEscalationLink"[^>]*>\s*<i class="bx bx-error-circle"[^>]*><\/i>\s*<span>Eskalasi<\/span>/');
+
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toContain('.inbox-rail-link')->toContain('.inbox-rail-links');
+});
+
+test('the Eskalasi entry is hidden from users without the escalation permission', function () {
+    fakeInboxGhl();
+
+    $user = User::factory()->create()->givePermissionTo('inbox');
+
+    $this->actingAs($user)->get(route('inbox.index'))->assertOk()
+        ->assertDontSee('id="inboxEscalationIcon"', false)
+        ->assertDontSee('id="inboxEscalationLink"', false);
+});

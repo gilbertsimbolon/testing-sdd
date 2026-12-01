@@ -471,3 +471,7 @@ Sidebar kiri terbuka default dengan bar Search; panah di tengah tepi kanan menut
 ### T4 — Revisi pemilik (V24): menu Eskalasi tanpa dropdown
 
 Sidebar: satu tautan "Eskalasi"; tombol "Template Eskalasi" di halaman Eskalasi (izin `manage ai center`), tautan kembali di halaman template. Berkas: `partials/sidebar.blade.php`, `escalations/index.blade.php`, `escalations/types.blade.php`, `AppLayoutTest`. **Belum dijalankan/diuji.** Jalankan `php artisan test --filter=Layout`.
+
+### T6 — Revisi pemilik (V25): Eskalasi di sidebar kiri Conversations
+
+Ikon (tertutup) dan baris "Eskalasi" (terbuka) di bawah Search, menaut ke `escalations.index`, izin `manage escalations`. Berkas: `inbox/index.blade.php`, `app.css`, `InboxPageTest`. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
