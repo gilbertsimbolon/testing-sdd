@@ -5,6 +5,8 @@
 > SDD fitur. Dikerjakan **sendirian**: baca berkas ini, spesifikasi di folder ini, dan rujukan silang yang tercantum. Aturan global (batasan 1–8) ada di `../11-rencana-implementasi.md`; keputusan cacat ada di `../KEPUTUSAN.md`.
 >
 > **Revisi pemilik (V9):** kerangka tampilan (layout, sidebar, navbar, CSS, responsif) dipindah ke T4. Inbox Gmail dihapus: percakapan hanya dari GHL.
+>
+> **Revisi pemilik (V13–V28, rinci di 08.3):** halaman Conversations memakai sidebar kiri ala GHL (terbuka default 220 px: bar pencarian, menu Inbox, dropdown Daftar Eskalasi; tertutup 56 px: ikon; panah di tengah tepi kanan), lalu daftar dengan 4 tab ikon, thread, dan profil. Pencarian lewat Enter (`?q=`) memfilter kolom daftar. Dropdown hasil dan endpoint pencarian terpisah dibatalkan (V22).
 
 | | |
 |---|---|

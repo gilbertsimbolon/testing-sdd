@@ -487,3 +487,11 @@ Search, **Inbox**, Daftar Eskalasi (ikon saat tertutup, baris saat terbuka); jar
 ### T6 — Revisi pemilik (V28): ukuran teks dan jarak menu
 
 Teks lebih kecil, tinggi dan jarak semua baris seragam, aturan CSS ganda digabung. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
+
+### SDD diselaraskan sampai V28
+
+Uraian sidebar kiri di T6 08.3 ditulis ulang utuh; T4 02.2/02.5/02.7, T6 SDD.md, tabel menu, dan T9 07 disesuaikan. Rincian: `KEPUTUSAN.md` ("Penyelarasan SDD sampai V28").
+
+### T6 — Revisi pemilik (V29): tanpa huruf tebal
+
+Tab, nama percakapan, subjek, label profil, badge tab, dan tag `strong` di halaman Conversations tidak lagi 600/700. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.

@@ -391,3 +391,11 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9o — T6 revisi pemilik (V28)
 - **Prompt (verbatim):** jangan terlalu besar teks nya. kemudian jaraknya juga ga stabil.
 - **Keluaran:** ukuran teks diperkecil; jarak diseragamkan. Keputusan: V28.
+
+### Langkah 9p — penyelarasan SDD sampai V28
+- **Prompt (verbatim):** perbaiki sdd sampai di tahap ini.
+- **Keluaran:** 8.3 ditulis ulang; T4/T6/T9 disesuaikan. Tidak ada perubahan kode.
+
+### Langkah 9q — T6 revisi pemilik (V29)
+- **Prompt (verbatim):** jangan menggunakan font bold. terlalu tebal yang biasa saja.
+- **Keluaran:** berat huruf diturunkan di halaman Conversations. Keputusan: V29.

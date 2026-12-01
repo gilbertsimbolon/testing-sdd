@@ -597,11 +597,17 @@ test('the search text stays in the bar after searching and can be cleared', func
         ->toContain(e(route('inbox.index', ['filter' => 'starred'])));
 });
 
-test('the tab names are bold and a little bigger', function () {
+test('the Conversations page uses no bold: tab names, rows, subjects and strong tags stay regular or medium', function () {
     $css = file_get_contents(public_path('css/app.css'));
 
-    expect($css)->toMatch('/\.conversation-tab-label \{[^}]*font-size: \.8rem;[^}]*font-weight: 700;/s');
+    expect($css)->toMatch('/\.conversation-tab-label \{[^}]*font-size: \.8rem;[^}]*font-weight: 400;/s')
+        ->and($css)->toMatch('/\.conversation-item-name \{\s*font-weight: 400;/')
+        ->and($css)->toMatch('/\.conversation-row\.is-unread \.conversation-item-name \{\s*font-weight: 500;/')
+        ->and($css)->toMatch('/\.message-bubble-subject \{[^}]*font-weight: 500;/s')
+        ->and($css)->toMatch('/\.conversations strong,\s*\.conversations b \{\s*font-weight: 500;/')
+        ->and($css)->not->toMatch('/\.(conversation-tab-label|conversation-item-name|conversation-tab-badge|message-bubble-subject) \{[^}]*font-weight: (600|700|bold)/s');
 });
+
 
 
 test('without a search there is no clear link', function () {

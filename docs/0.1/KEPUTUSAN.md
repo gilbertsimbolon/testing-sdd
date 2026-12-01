@@ -379,3 +379,18 @@
 | V27 | Pemilik: (1) jarak atas-bawah antar menu sidebar kiri lebih lega; (2) menu ketiga **Inbox** di antara Search dan Daftar Eskalasi, isinya conversation (daftar percakapan) yang sekarang | Urutan: Search, Inbox, Daftar Eskalasi. Inbox = halaman ini sendiri (menaut ke `inbox.index`, tersorot aktif; kolom daftar dengan tab adalah isinya); ikon `bx-envelope` saat tertutup. Terlihat untuk semua pengguna inbox (tanpa izin eskalasi). Tafsiran agen: karena daftar percakapan sudah tampil di kolom sebelahnya, Inbox belum mengganti isi kolom; bila ingin Daftar Eskalasi mengganti isi kolom daftar saat dipilih (Inbox ↔ Eskalasi), itu revisi berikutnya. Jarak: gap menu .4rem, padding baris .65rem, jarak dari bar 1.25rem. |
 
 | V28 | Pemilik: teks menu sidebar kiri jangan terlalu besar; jarak tidak stabil | Teks `.875rem` (sub-menu `.8125rem`), tinggi baris sama (`min-height 2.25rem`, sub `2rem`), jarak antar baris tetap `.25rem`, jarak dari bar `1rem`. Penyebab jarak tidak stabil: aturan jarak ganda yang saling menimpa (`.inbox-rail-sub`, `.inbox-rail-icons`) dan ukuran huruf yang mengikuti induk; semuanya digabung jadi satu blok. |
+
+### Penyelarasan SDD sampai V28 (aturan 3.10)
+
+Pemilik meminta SDD disempurnakan sampai tahap ini. Tambalan bertahap V16–V28 sempat meninggalkan teks yang saling bertentangan, jadi bagian sidebar ditulis ulang sebagai satu uraian bersih.
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 ditulis ulang utuh (sidebar kiri terbuka/tertutup, bar pencarian, menu Inbox, dropdown Daftar Eskalasi, panah, ukuran dan jarak, perilaku < 1200 px); tabel menu (baris Eskalasi) dan catatan V11 (diganti V24) |
+| `T6-inbox-antarmuka/SDD.md` | catatan ringkas revisi V13–V28 |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas rail: 220/56 px, `inbox-rail-links/link/group/sub`), 02.5 (menu Eskalasi tunggal), 02.7 (rail dan kolom daftar tanpa kolom pencarian) |
+| `T4-kerangka-antarmuka/SDD.md`, `T9-eskalasi/07-escalation.md` | Eskalasi tanpa submenu; template lewat tombol (V24) |
+
+Belum tercermin di SDD karena belum diputuskan: isi kolom daftar saat "Daftar Eskalasi" dipilih (T9), penyaringan `?type=` (T9), tombol New conversation/Import/My inbox/Views GHL (G56 butir 2), dan tampilan < 1200 px yang belum diuji di peramban.
+
+| V29 | Pemilik: jangan memakai font bold, yang biasa saja | **Membatalkan "tebal" dari V17.** Nama tab 400, nama percakapan 400 (belum dibaca 500), subjek pesan, label profil, dan badge tab 500, tag `strong`/`b` di halaman 500. Tafsiran agen: "bold" berlaku untuk seluruh halaman Conversations, bukan hanya sidebar kiri; menu sidebar utama (judul grup, menu aktif) belum diubah. Perbedaan baris belum dibaca kini tinggal berat 500, titik/badge jumlah. |
