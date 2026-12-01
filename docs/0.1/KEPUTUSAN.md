@@ -296,3 +296,20 @@
 |---|---|
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (bar pencarian di atas daftar menggantikan rail; teks tab tebal dan lebih besar) |
 | `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas rail dihapus), 02.7 (bingkai tiga kolom lagi) |
+
+## Revisi pemilik setelah V17 (V18): sidebar ikon kembali, isinya langsung search bar
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V18 | Pemilik meluruskan V17: pencarian **tetap di sidebar sebelah kiri** (kolom tersendiri, tidak digabung ke kolom conversations). Bedanya dengan V16: **saat sidebar dibuka isinya langsung search bar** (placeholder, tanpa tombol Cari, Enter mencari, hasil di kolom conversations), dan **sudut bar tidak terlalu bulat, asal tidak siku** | Mengembalikan sidebar buka/tutup + tombol panah di tengah (V16) dan membatalkan penggabungan bar ke kolom daftar (V17 butir 1). Teks tab tebal dan lebih besar (V17 butir 2) tetap berlaku. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G55 | T6 | 08.3 | (1) Seluruh mekanisme V16 kembali: strip ikon 56 px, ikon search dan tombol panah (bulat, tengah vertikal tepi kanan) membuka/menutup, melebar ke 300 px, diingat di `localStorage`, terbuka bila ada `q`, di < 1200 px baris ikon dengan panel di bawahnya. (2) Panel sekarang **hanya berisi bar pencarian** (judul "Cari", tombol Cari, dan tautan "Hapus pencarian" dihapus); penghapus pencarian diganti "×" kecil di dalam bar. (3) Radius bar `.5rem` (±8 px): "tidak terlalu bulat, asal tidak siku" ditafsirkan sebagai sudut membulat sedang; angka tepatnya tebakan agen dan mudah diubah di satu aturan CSS. (4) Daftar (kolom conversations) tidak lagi memuat form pencarian; headernya hanya tab dan Select all. |
+
+### Revisi SDD yang diterapkan langsung (V18, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (sidebar ikon kolom tersendiri berisi bar pencarian, radius sedang) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas `inbox-rail*` kembali), 02.7 |

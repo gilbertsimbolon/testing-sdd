@@ -17,7 +17,7 @@
 @endphp
 
 @section('content')
-    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}"
+    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="{{ $search !== '' ? 'open' : 'closed' }}"
          data-star-url-template="{{ route('inbox.star', '__ID__') }}"
          data-read-url-template="{{ route('inbox.read.toggle', '__ID__') }}"
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
@@ -25,9 +25,17 @@
          data-messages-poll-url-template="{{ route('inbox.messages', '__ID__') }}"
          data-active-conversation-id="{{ $activeId }}">
 
-        <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
-            <div class="conversations-panel-header conversation-list-header">
-                <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm" class="conversation-search" role="search">
+        <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
+            <div class="inbox-rail-icons">
+                <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
+                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                        aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
+                    <i class="bx bx-search"></i>
+                </button>
+            </div>
+
+            <div id="inboxSearchBox" class="inbox-rail-panel" role="search">
+                <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm" class="conversation-search">
                     @if ($filter !== 'all')
                         <input type="hidden" name="filter" value="{{ $filter }}">
                     @endif
@@ -43,8 +51,19 @@
                         @endif
                     </div>
                 </form>
+            </div>
 
+            <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"
+                    aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                    aria-label="Buka atau tutup panel pencarian" title="Buka/tutup panel">
+                <i class="bx bx-chevron-right"></i>
+            </button>
+        </nav>
+
+        <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
+            <div class="conversations-panel-header conversation-list-header">
                 <ul class="conversation-tabs" role="tablist">
+
                     @foreach ($tabs as $value => $tab)
                         <li class="conversation-tab-item">
                             <a class="conversation-tab {{ $filter === $value ? 'active' : '' }}"

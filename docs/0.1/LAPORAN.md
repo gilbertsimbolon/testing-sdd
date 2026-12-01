@@ -411,3 +411,22 @@ Keputusan: `KEPUTUSAN.md` V17, G54.
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V18): sidebar ikon dengan search bar di dalamnya
+
+**Perubahan:** koreksi atas V17. Kolom **sidebar ikon di kiri kembali menjadi kolom tersendiri** (tidak digabung ke kolom conversations). Mengeklik ikon search **membuka sidebar** (melebar ke 300 px, bisa ditutup lagi, dengan **tombol panah bulat tepat di tengah tepi kanannya**) dan yang tampil di dalamnya **langsung search bar**: ikon di dalam bar, placeholder "Cari nama, email, atau telepon", **tanpa tombol Cari dan tanpa judul**; Enter mencari dan hasil tampil di kolom conversations. **Sudut bar membulat sedang** (`.5rem`), bukan pil dan bukan siku. Teks tab tebal dan lebih besar tetap. Keputusan: `KEPUTUSAN.md` V18, G55.
+
+**Berkas diubah:** `resources/views/inbox/index.blade.php` (nav sidebar: strip ikon, panel berisi bar, tombol panah; header daftar hanya tab dan Select all), `public/css/app.css` (kembalikan aturan sidebar/grid/handle/mobile, radius bar `.5rem`), `public/js/inbox-navigation.js` (kembalikan logika buka/tutup), `tests/Feature/Inbox/InboxPageTest.php`, `tests/Feature/Layout/AppLayoutTest.php`, SDD `T6/08` (8.3) dan `T4/02` (02.2, 02.7).
+
+**Tes:** urutan sidebar (ikon, panel, panah, daftar) dan `data-rail`; panel hanya berisi bar (ikon di dalam, placeholder, tanpa tombol/judul/submit, satu isian) dan kolom daftar tanpa form cari; panah di tengah tepi (CSS) dan arah panah; membuka sidebar melebarkan kolom (tidak mengambang); radius `.5rem` (bukan 999px/0); pencarian aktif membuka sidebar dan menyorot ikon; skrip buka/tutup; label tab tebal.
+
+**Cek manual di peramban**
+1. Kolom sempit berisi ikon search di kiri daftar; klik → kolom itu melebar dan di dalamnya langsung bar pencarian (tanpa tombol), daftar menyempit.
+2. Tombol panah bulat pas di tengah tinggi tepi kanan sidebar; klik membuka/menutup, panah berputar.
+3. Ketik nama/email lalu Enter: hasil muncul di kolom conversations; "×" menghapus.
+4. Sudut bar membulat sedang (bukan pil, bukan siku).
+5. 375 px: baris ikon di atas daftar, bar terbuka di bawahnya.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
+
+**Belum dijalankan/diuji.**

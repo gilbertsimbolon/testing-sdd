@@ -321,6 +321,20 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9f — T6 revisi pemilik (sidebar ikon dengan search bar di dalamnya)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  maksud saya itu bukan menyatukan kolom search barnya dengan kolom conversatoion dia tetap di sidebar sebelah kiri yang membedakan ketika diklik sidebar itu akan terbuka dan border radiusnya tidak terlalu bulat asal tidak siku saja.
+  ```
+- **Beda dari prompt baku (dan alasannya):** koreksi atas salah tafsir agen pada revisi sebelumnya (V17).
+- **Keluaran agen (ringkas):** sidebar ikon kembali sebagai kolom tersendiri, saat dibuka langsung berisi search bar tanpa tombol dengan sudut membulat sedang; tombol panah di tengah; tes dan SDD (T6, T4) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V18, G55.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 
