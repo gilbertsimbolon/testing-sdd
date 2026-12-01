@@ -73,6 +73,13 @@
 
                     if (existing) {
                         if (normalized(existing) !== normalized(fresh)) {
+                            var oldBox = existing.querySelector('[data-select-conversation]');
+                            var newBox = fresh.querySelector('[data-select-conversation]');
+
+                            if (oldBox && newBox) {
+                                newBox.checked = oldBox.checked;
+                            }
+
                             if (item.id === activeId) {
                                 fresh.classList.add('bg-label-primary');
                             }

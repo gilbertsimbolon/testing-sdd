@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\DataTransferObjects\GhlConversationListItem;
 use App\Enums\ConversationStatus;
 use App\Http\Controllers\Concerns\AuthorizesConversationAccess;
+use App\Http\Requests\BulkConversationActionRequest;
 use App\Http\Requests\UpdateConversationStatusRequest;
 use App\Models\Conversation;
 use App\Models\Message;
@@ -64,7 +65,7 @@ class InboxController extends Controller
             'ghlConfigured' => $this->ghlConfigured(),
             'ghlError' => $result['error'],
             'unreadCount' => $this->ghlConfigured() ? $this->list->unreadCount() : null,
-            'filters' => $this->filterLabels(),
+            'tabs' => $this->tabLabels(),
             'active' => $conversationId !== '' ? $this->activeConversationData($conversationId) : null,
         ]));
     }
@@ -118,6 +119,29 @@ class InboxController extends Controller
         }
 
         return back()->with('success', 'Status percakapan berhasil diperbarui.');
+    }
+
+    /**
+     * Select-all actions of the list: mark several conversations read, unread,
+     * starred or unstarred in one request.
+     */
+    public function bulk(BulkConversationActionRequest $request): JsonResponse
+    {
+        ['anchors' => $anchors, 'failed' => $failed] = $this->conversations->anchorsFor($request->validated('ids'));
+
+        $changes = match ($request->validated('action')) {
+            'read' => ['is_read' => true],
+            'unread' => ['is_read' => false],
+            'star' => ['is_starred' => true],
+            'unstar' => ['is_starred' => false],
+        };
+
+        foreach ($anchors as $anchor) {
+            $this->authorizeConversation($anchor);
+            $anchor->update($changes);
+        }
+
+        return response()->json(['updated' => $anchors->count(), 'failed' => $failed]);
     }
 
     public function toggleStar(string $conversation): JsonResponse
@@ -208,17 +232,13 @@ class InboxController extends Controller
     /**
      * @return array<string, string>
      */
-    private function filterLabels(): array
+    private function tabLabels(): array
     {
         return [
-            'all' => 'Semua',
-            'unread' => 'Belum dibaca',
-            'starred' => 'Berbintang',
-            'recent' => 'Terbaru (24 jam)',
-            'waiting_agent' => 'Menunggu agent',
-            'waiting_customer' => 'Menunggu customer',
-            'ai_draft' => 'Ada draf AI',
-            'closed' => 'Selesai',
+            'unread' => 'Unread',
+            'all' => 'All',
+            'recent' => 'Recent',
+            'starred' => 'Starred',
         ];
     }
 }

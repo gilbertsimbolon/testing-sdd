@@ -224,3 +224,21 @@
 | G44 | T6 | 08.7 | Image proxy: `PublicHostResolver` (dapat diganti pada tes) menolak host tanpa IPv4 atau dengan satu pun IP privat/reserved; koneksi dipin ke IP pertama (`CURLOPT_RESOLVE`); **redirect tidak diikuti** (agar tidak lompat ke host internal); skema selain http/https ditolak; respons diberi `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox` (SVG tidak dapat menjalankan skrip). Rute proxy memakai izin `inbox` dan tidak diberi `nostore.json` (agar cache publik 7 hari berlaku). `PreventJsonResponseCaching` memberi `Vary` pada semua respons inbox, bukan hanya JSON. |
 | G45 | T0/T6 | tes | `tests/TestCase.php` kini menjalankan `Http::preventStrayRequests()` dan mengosongkan `ghl.api_key`/`ghl.location_id` pada setiap tes, sehingga suite tidak pernah memanggil jaringan nyata maupun memakai key GHL asli dari `.env`. Tes GHL memanggil `configureGhl()` sendiri. |
 | G46 | T6/T4 | 02.7 | `InboxController` T4 (bingkai) diganti implementasi sebenarnya; rute `inbox.*` kini grup `permission:inbox` + `nostore.json`. Kerangka panel T4 dipertahankan (`#inboxApp`, `#conversationListPanel`, `#threadPanel`, `#infoPanel`, `#aiPanelBody`); CSS < 1200 px berubah dari menumpuk menjadi **satu panel per layar** (`data-view`). `Paginator::useBootstrapFive()` dipasang di `AppServiceProvider` (paginasi filter lokal). |
+
+## Revisi pemilik setelah T6 tahap 1 (V14): kolom kiri Conversations
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V14 | (1) Tambah **rail ikon** di paling kiri halaman Conversations seperti sidebar ikon GHL; ikon pertama = **pencarian**, dan kolom pencarian dipindahkan ke sana. (2) **4 tab** di atas daftar: Unread, All, Recent, Starred; di bawahnya fitur **Select all**. (3) **Badge kanal/email dihapus** dari baris percakapan | Menggantikan dropdown filter (8 filter) dan pencarian yang selalu tampak di header daftar. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G47 | T6 | 08.3 | (1) Ikon rail selain pencarian belum ada (permintaan: "yang pertama buat icon search saja"). Mengeklik ikon membuka/menutup kolom pencarian di atas daftar (bukan popover), terbuka otomatis bila ada `q`. Di < 1200 px rail menjadi baris ikon di atas daftar. (2) Default tab = **All** (urutan tab: Unread, All, Recent, Starred seperti permintaan). (3) **"Recent" diartikan percakapan GHL dalam 24 jam terakhir (live)**, bukan filter lokal anchor seperti SDD lama (yang hanya memuat percakapan yang pernah disentuh agen); batas 24 jam diterapkan pada halaman yang dimuat (GHL mengurut terbaru dulu), dan "Muat lebih banyak" tetap jalan. (4) Filter `waiting_agent`, `waiting_customer`, `ai_draft`, `closed` tidak punya tab tetapi tetap bekerja lewat `?filter=`. (5) Badge kanal dihapus dari tampilan; `channel_label` tetap di data. Badge "Draf AI" dan bintang dipertahankan. (6) Badge jumlah belum dibaca pindah ke tab Unread. |
+| G48 | T6 | 08.3 | "Select all" membutuhkan aksi: ditambahkan checkbox per baris, checkbox Select all (setengah-terpilih bila sebagian), dan aksi massal **tandai dibaca, tandai belum dibaca, beri bintang, hapus bintang** lewat `POST /inbox/bulk` (maks 50 id unik; anchor dibuat lazy dari GHL; hanya flag yang diminta yang diubah; respons `{updated, failed}`). Tidak ada aksi hapus. Setelah aksi massal halaman **dimuat ulang** (polling tetap tidak pernah reload). Bila perlu aksi lain (mis. ubah status massal), itu keputusan berikutnya. |
+
+### Revisi SDD yang diterapkan langsung (V14, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (rail ikon, urutan kolom kiri, filter/tab, Select all, `inbox.bulk`, tanpa badge kanal) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas `inbox-rail*`), 02.7 (bingkai rail + tiga kolom) |

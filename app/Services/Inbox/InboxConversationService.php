@@ -68,6 +68,30 @@ class InboxConversationService
     }
 
     /**
+     * Anchors for several GHL conversation ids, created from GHL when missing.
+     * An id GHL cannot load is skipped and counted as failed.
+     *
+     * @param  array<int, string>  $ids
+     * @return array{anchors: Collection<int, Conversation>, failed: int}
+     */
+    public function anchorsFor(array $ids): array
+    {
+        $anchors = collect();
+        $failed = 0;
+
+        foreach ($ids as $id) {
+            try {
+                $anchors->push($this->resolveAnchor($id));
+            } catch (Throwable $e) {
+                Log::warning('GHL conversation could not be loaded for a bulk action', ['conversation_id' => $id, 'message' => $e->getMessage()]);
+                $failed++;
+            }
+        }
+
+        return ['anchors' => $anchors, 'failed' => $failed];
+    }
+
+    /**
      * @return Collection<int, \App\Models\Message>
      */
     public function messages(Conversation $anchor, ?int $sinceTimestamp = null): Collection

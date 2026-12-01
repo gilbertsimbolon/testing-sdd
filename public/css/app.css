@@ -558,7 +558,7 @@ body {
 .conversations {
     display: grid;
     gap: 1rem;
-    grid-template-columns: 320px minmax(0, 1fr) 340px;
+    grid-template-columns: 56px 320px minmax(0, 1fr) 340px;
     height: calc(100vh - var(--app-navbar-height) - 3rem);
     height: calc(100dvh - var(--app-navbar-height) - 3rem);
     min-height: 28rem;
@@ -620,8 +620,20 @@ body {
         min-height: 24rem;
     }
 
-    .conversations > .conversations-panel {
+    .conversations > .conversations-panel,
+    .conversations > .inbox-rail {
         display: none;
+    }
+
+    .conversations[data-view="list"] {
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .conversations[data-view="list"] > .inbox-rail {
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: .35rem .5rem;
     }
 
     .conversations[data-view="list"] > #conversationListPanel,
@@ -637,18 +649,35 @@ body {
     padding: .5rem;
 }
 
+.conversation-row {
+    display: flex;
+    align-items: flex-start;
+    gap: .35rem;
+    padding: .15rem .5rem .15rem .6rem;
+    border-radius: .5rem;
+}
+
+.conversation-row:hover {
+    background-color: rgba(var(--bs-primary-rgb), .08);
+}
+
+.conversation-check {
+    flex-shrink: 0;
+    margin-top: 1.25rem;
+}
+
 .conversation-item {
     display: flex;
+    flex: 1 1 auto;
     gap: .75rem;
-    padding: .65rem .75rem;
-    border-radius: .5rem;
+    min-width: 0;
+    padding: .5rem .25rem;
     color: inherit;
     text-decoration: none;
 }
 
 .conversation-item:hover,
 .conversation-item:focus-visible {
-    background-color: rgba(var(--bs-primary-rgb), .08);
     color: inherit;
 }
 
@@ -671,7 +700,7 @@ body {
     font-weight: 500;
 }
 
-.conversation-item.is-unread .conversation-item-name {
+.conversation-row.is-unread .conversation-item-name {
     font-weight: 700;
 }
 
@@ -686,7 +715,7 @@ body {
     font-size: .875rem;
 }
 
-.conversation-item.is-unread .conversation-item-preview {
+.conversation-row.is-unread .conversation-item-preview {
     color: inherit;
 }
 
@@ -821,4 +850,72 @@ body {
     .skeleton-line {
         animation: none;
     }
+}
+
+/* Conversations: icon rail (left of the list), tabs and select-all toolbar. */
+
+.inbox-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+    padding: .5rem .25rem;
+    border: 1px solid var(--app-border-color);
+    border-radius: .5rem;
+    background-color: var(--app-surface);
+}
+
+.inbox-rail-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: .5rem;
+    background: transparent;
+    color: var(--app-menu-color);
+    font-size: 1.35rem;
+}
+
+.inbox-rail-btn:hover,
+.inbox-rail-btn:focus-visible,
+.inbox-rail-btn.is-active {
+    background-color: rgba(var(--bs-primary-rgb), .16);
+    color: var(--bs-primary);
+}
+
+.conversation-list-header {
+    gap: .5rem;
+}
+
+.conversation-tabs {
+    flex-wrap: nowrap;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+}
+
+.conversation-tabs .nav-link {
+    padding: .4rem .6rem;
+    font-size: .875rem;
+    white-space: nowrap;
+}
+
+.conversation-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 2rem;
+}
+
+.conversation-bulk {
+    display: flex;
+    align-items: center;
+    gap: .15rem;
+}
+
+.conversation-bulk.d-none {
+    display: none !important;
 }

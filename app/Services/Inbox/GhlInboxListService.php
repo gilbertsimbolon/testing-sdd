@@ -28,7 +28,7 @@ class GhlInboxListService
 
     public const FILTERS = ['all', 'unread', 'starred', 'recent', 'waiting_agent', 'waiting_customer', 'ai_draft', 'closed'];
 
-    private const LOCAL_ONLY_FILTERS = ['recent', 'starred', 'waiting_agent', 'waiting_customer', 'ai_draft', 'closed'];
+    private const LOCAL_ONLY_FILTERS = ['starred', 'waiting_agent', 'waiting_customer', 'ai_draft', 'closed'];
 
     public function __construct(
         private GoHighLevelApiService $api,
@@ -107,6 +107,12 @@ class GhlInboxListService
             $items = $items->reject(fn (GhlConversationListItem $item): bool => $item->isRead);
         }
 
+        // "Recent" is the live list limited to the last 24 hours (GHL returns newest first).
+        if ($filter === 'recent') {
+            $cutoff = now()->subDay();
+            $items = $items->filter(fn (GhlConversationListItem $item): bool => $item->lastActivityAt !== null && $item->lastActivityAt->greaterThanOrEqualTo($cutoff));
+        }
+
         $last = $rows !== [] ? end($rows) : null;
         $nextCursor = count($rows) >= self::PAGE_SIZE && is_array($last) && isset($last['id'])
             ? ['startAfterDate' => $last['dateUpdated'] ?? null, 'startAfter' => (string) $last['id']]
@@ -126,7 +132,6 @@ class GhlInboxListService
             ->orderByDesc('updated_at');
 
         match ($filter) {
-            'recent' => $query->where('updated_at', '>=', now()->subDay()),
             'starred' => $query->where('is_starred', true),
             'waiting_agent' => $query->where('status', ConversationStatus::PendingReview->value),
             'waiting_customer' => $query->where('status', ConversationStatus::Replied->value),

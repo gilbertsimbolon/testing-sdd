@@ -265,6 +265,20 @@
 - **Revisi SDD yang diusulkan:** pembagian tahap T6 (sudah diterapkan, aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9b — T6 revisi pemilik (kolom kiri Conversations)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  kita akan melakukan revisi terhadap kolom kiri terlebih dahulu. 1. sepertinya butuh 1 kolom lagi di sebelah kiri seperti sidebar juga, persis sama GHL. dengan icon2 nah yang pertama buat icon search saja dan pindahkan bagian search itu kesitu; 2. ada 4 tab di paling atas yaitu unread, all, recent, dan starred. baru dibawahnya ada fitur Select all. 3; tidak perlu ada badge email karena di ghl tidak ada
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** rail ikon dengan pencarian, 4 tab, Select all + aksi massal, badge kanal dihapus; tes dan SDD (T6, T4) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V14, G47–G48.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

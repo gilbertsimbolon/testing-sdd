@@ -321,3 +321,25 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 **Usulan pesan komit:** `feat: add T6 conversations inbox (GHL list, thread, profile, polling, safe email rendering, image proxy)`
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V14): kolom kiri Conversations
+
+**Perubahan:** rail ikon di paling kiri (ikon pencarian pertama; kolom pencarian pindah ke sana), 4 tab (Unread, All, Recent, Starred) di atas daftar, baris **Select all** dengan aksi massal di bawah tab, dan badge kanal/email dihapus dari baris percakapan. Keputusan: `KEPUTUSAN.md` V14, G47–G48.
+
+**Berkas dibuat/diubah**
+- Dibuat: `app/Http/Requests/BulkConversationActionRequest.php`, `public/js/inbox-selection.js`.
+- Diubah: `resources/views/inbox/index.blade.php`, `resources/views/inbox/components/conversation-item.blade.php` (baris = `.conversation-row` berisi checkbox + tautan; tanpa badge kanal), `app/Http/Controllers/InboxController.php` (`tabLabels`, `bulk`), `app/Services/Inbox/GhlInboxListService.php` (tab Recent = live 24 jam), `app/Services/Inbox/InboxConversationService.php` (`anchorsFor`), `routes/web.php` (`inbox.bulk`), `public/js/{inbox-navigation,inbox-polling}.js`, `public/css/app.css` (grid 4 kolom, rail, tab, baris), `tests/Feature/Inbox/InboxPageTest.php`, `tests/Feature/Layout/AppLayoutTest.php`.
+- SDD: `T6/08` (8.3) dan `T4/02` (02.2, 02.7).
+
+**Tes baru:** rail dan ikon pencarian (posisi, aria, terbuka saat ada `q`), dropdown filter hilang, 4 tab berurutan dengan tab aktif dan `q` terbawa, badge unread di tab Unread, Select all di bawah tab dan checkbox per baris, tanpa badge kanal, Recent (24 jam, batas tepat 24 jam, tanpa tanggal, pesan kosong) dan All tidak membatasi umur, aksi massal (read/unread/star/unstar, anchor lazy, flag lain tak berubah, id gagal dihitung, validasi 1–50 unik, izin `inbox`).
+
+**Cek manual di peramban**
+1. Kolom sempit berisi ikon pencarian di kiri daftar; klik membuka kolom cari, klik lagi menutup; mencari menjaga tab yang dipilih.
+2. Empat tab berurutan Unread, All, Recent, Starred; tab aktif tersorot; Recent hanya memuat percakapan 24 jam terakhir.
+3. Select all memilih semua baris (setengah-terpilih bila sebagian); muncul jumlah terpilih dan 4 ikon aksi; setelah aksi halaman dimuat ulang dan status berubah.
+4. Baris percakapan tidak menampilkan badge Email/WhatsApp; klik baris tetap membuka thread, klik checkbox tidak membuka thread.
+5. 375 px: baris ikon di atas daftar; klik percakapan beralih ke thread.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
+
+**Belum dijalankan/diuji.**

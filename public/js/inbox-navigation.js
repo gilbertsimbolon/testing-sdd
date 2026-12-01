@@ -64,13 +64,13 @@
     }
 
     function markActive(id) {
-        document.querySelectorAll('.conversation-item').forEach(function (row) {
+        document.querySelectorAll('.conversation-row').forEach(function (row) {
             row.classList.toggle('bg-label-primary', row.getAttribute('data-conversation-id') === id);
         });
     }
 
     function setRowRead(id, isRead) {
-        document.querySelectorAll('.conversation-item').forEach(function (row) {
+        document.querySelectorAll('.conversation-row').forEach(function (row) {
             if (row.getAttribute('data-conversation-id') !== id) {
                 return;
             }
@@ -145,11 +145,28 @@
     }
 
     document.addEventListener('click', function (event) {
-        var row = event.target.closest('.conversation-item');
+        var link = event.target.closest('.conversation-item');
 
-        if (row && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
+        if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
             event.preventDefault();
-            openConversation(row.href, row.getAttribute('data-conversation-id'), true);
+            openConversation(link.href, link.closest('.conversation-row').getAttribute('data-conversation-id'), true);
+
+            return;
+        }
+
+        var searchToggle = event.target.closest('[data-inbox-toggle="search"]');
+
+        if (searchToggle) {
+            var box = document.getElementById(searchToggle.getAttribute('aria-controls'));
+            var open = box.classList.toggle('d-none') === false;
+
+            searchToggle.setAttribute('aria-expanded', String(open));
+            searchToggle.classList.toggle('is-active', open);
+            setView('list');
+
+            if (open) {
+                box.querySelector('input[type="search"]').focus();
+            }
 
             return;
         }

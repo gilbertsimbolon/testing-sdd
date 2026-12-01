@@ -82,9 +82,9 @@ test('the page lists the conversations of GHL without creating any local row', f
         ->assertSee('Budi Santoso')
         ->assertSee('Sari Dewi')
         ->assertSee('Mohon refund')
-        ->assertSee('Email')
         ->assertSee('data-conversation-id="c1"', false)
-        ->assertSee('is-unread', false);
+        ->assertSee('is-unread', false)
+        ->assertDontSee('bg-label-secondary', false);
 
     expect(Conversation::count())->toBe(0);
 
@@ -491,4 +491,213 @@ test('a contact that cannot be loaded does not break the thread', function () {
 
     expect($response->json('ai_panel_html'))->toContain('Detail kontak tidak tersedia.')
         ->and($response->json('thread_html'))->toContain('Mohon bantuannya soal refund');
+});
+
+test('the list has an icon rail left of it whose first button is the search', function () {
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertOk()
+        ->assertSeeInOrder(['id="inboxRail"', 'id="inboxSearchToggle"', 'id="conversationListPanel"'], false)
+        ->assertSee('aria-controls="inboxSearchBox"', false)
+        ->assertSee('aria-label="Cari percakapan"', false)
+        ->assertSee('aria-expanded="false"', false);
+
+    expect($response->getContent())->toMatch('/id="inboxSearchBox" class="d-none"/');
+});
+
+test('the search field lives behind the rail icon and is open when a search is active', function () {
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi']));
+
+    expect($response->getContent())
+        ->toMatch('/id="inboxSearchBox" class=""/')
+        ->toMatch('/id="inboxSearchToggle" class="inbox-rail-btn is-active"/')
+        ->toContain('name="q" value="budi"');
+});
+
+test('the old filter dropdown is gone', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('data-auto-submit', false)->assertDontSee('Filter percakapan');
+});
+
+test('the four tabs are unread, all, recent and starred in that order and all is the default', function () {
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    preg_match_all('/class="nav-link[^"]*"[^>]*>\s*(Unread|All|Recent|Starred)/', $response->getContent(), $labels);
+
+    expect($labels[1])->toBe(['Unread', 'All', 'Recent', 'Starred'])
+        ->and($response->getContent())
+        ->toMatch('/nav-link active"\s+href="'.preg_quote(route('inbox.index'), '/').'"[^>]*>\s*All/')
+        ->and(substr_count($response->getContent(), 'class="nav-link'))->toBe(4);
+});
+
+test('the active tab follows the filter and every tab keeps the search text', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred', 'q' => 'budi']))->getContent();
+
+    expect($content)
+        ->toMatch('/nav-link active"\s+href="[^"]*filter=starred[^"]*"[^>]*>\s*Starred/')
+        ->toContain(e(route('inbox.index', ['filter' => 'unread', 'q' => 'budi'])))
+        ->toContain(e(route('inbox.index', ['filter' => 'recent', 'q' => 'budi'])))
+        ->toContain(e(route('inbox.index', ['q' => 'budi'])));
+});
+
+test('the unread count is shown on the unread tab', function () {
+    fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
+
+    expect($this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent())
+        ->toMatch('/Unread\s*<span class="badge bg-primary rounded-pill ms-1" title="Percakapan belum dibaca">2<\/span>/');
+});
+
+test('select all sits under the tabs, rows have a checkbox and the bulk actions start hidden', function () {
+    fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertSeeInOrder(['conversation-tabs', 'id="selectAllConversations"', 'Select all', 'id="conversationList"'], false)
+        ->assertSee('data-bulk-url="'.route('inbox.bulk').'"', false)
+        ->assertSee('data-bulk-action="read"', false)
+        ->assertSee('data-bulk-action="unread"', false)
+        ->assertSee('data-bulk-action="star"', false)
+        ->assertSee('data-bulk-action="unstar"', false);
+
+    expect(substr_count($response->getContent(), 'data-select-conversation'))->toBe(2)
+        ->and($response->getContent())->toMatch('/id="conversationBulk"/')->toMatch('/conversation-bulk d-none/');
+});
+
+test('a conversation row shows no channel badge', function () {
+    fakeInboxGhl([ghlRow('c1', ['lastMessageType' => 'TYPE_WHATSAPP'])]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $row = substr($content, strpos($content, 'class="conversation-row'), 1500);
+
+    expect($row)->not->toContain('Whatsapp')->not->toContain('bg-label-secondary');
+});
+
+test('the recent tab shows the live conversations of the last 24 hours only', function () {
+    $this->travelTo(\Carbon\CarbonImmutable::parse('2026-08-16T12:00:00Z'));
+    fakeInboxGhl([
+        ghlRow('c1', ['contactName' => 'Dua Jam', 'dateUpdated' => '2026-08-16T10:00:00Z']),
+        ghlRow('c2', ['contactName' => 'Tepat Sehari', 'dateUpdated' => '2026-08-15T12:00:00Z']),
+        ghlRow('c3', ['contactName' => 'Enam Hari', 'dateUpdated' => '2026-08-10T10:00:00Z']),
+        ghlRow('c4', ['contactName' => 'Tanpa Tanggal', 'dateUpdated' => null, 'dateAdded' => null]),
+    ]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['filter' => 'recent']))
+        ->assertSee('Dua Jam')
+        ->assertSee('Tepat Sehari')
+        ->assertDontSee('Enam Hari')
+        ->assertDontSee('Tanpa Tanggal');
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && ghlQuery($request)['limit'] === '20');
+});
+
+test('the recent tab says so when nothing happened in the last 24 hours', function () {
+    $this->travelTo(\Carbon\CarbonImmutable::parse('2026-08-16T12:00:00Z'));
+    fakeInboxGhl([ghlRow('c1', ['dateUpdated' => '2026-08-01T10:00:00Z'])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'recent']))->assertSee('Belum ada percakapan dalam 24 jam terakhir.');
+});
+
+test('the all tab keeps every conversation regardless of age', function () {
+    $this->travelTo(\Carbon\CarbonImmutable::parse('2026-08-16T12:00:00Z'));
+    fakeInboxGhl([ghlRow('c1', ['contactName' => 'Lama', 'dateUpdated' => '2026-01-01T10:00:00Z'])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('Lama');
+});
+
+test('bulk mark as read and unread', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c2' => Http::response(ghlRow('c2'))]);
+    $agent = inboxAgent();
+    $first = Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => false]);
+
+    $this->actingAs($agent)->postJson(route('inbox.bulk'), ['ids' => ['c1', 'c2'], 'action' => 'read'])
+        ->assertOk()->assertExactJson(['updated' => 2, 'failed' => 0]);
+
+    expect($first->fresh()->is_read)->toBeTrue()
+        ->and(Conversation::where('ghl_conversation_id', 'c2')->sole()->is_read)->toBeTrue();
+
+    $this->actingAs($agent)->postJson(route('inbox.bulk'), ['ids' => ['c1', 'c2'], 'action' => 'unread'])->assertOk();
+
+    expect(Conversation::where('is_read', false)->count())->toBe(2);
+});
+
+test('bulk star and unstar', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c2' => Http::response(ghlRow('c2'))]);
+    $agent = inboxAgent();
+
+    $this->actingAs($agent)->postJson(route('inbox.bulk'), ['ids' => ['c1', 'c2'], 'action' => 'star'])->assertOk();
+
+    expect(Conversation::where('is_starred', true)->count())->toBe(2);
+
+    $this->actingAs($agent)->postJson(route('inbox.bulk'), ['ids' => ['c2'], 'action' => 'unstar'])->assertOk();
+
+    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_starred)->toBeTrue()
+        ->and(Conversation::where('ghl_conversation_id', 'c2')->sole()->is_starred)->toBeFalse();
+});
+
+test('a bulk action does not touch the other work flags', function () {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => false, 'is_starred' => true, 'status' => ConversationStatus::Replied]);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'read'])->assertOk();
+
+    $anchor = Conversation::sole();
+
+    expect($anchor->is_starred)->toBeTrue()->and($anchor->status)->toBe(ConversationStatus::Replied);
+});
+
+test('a conversation GHL cannot load is counted as failed while the others are updated', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/missing' => Http::response([], 404)]);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1', 'missing'], 'action' => 'star'])
+        ->assertOk()->assertExactJson(['updated' => 1, 'failed' => 1]);
+
+    expect(Conversation::where('is_starred', true)->count())->toBe(1);
+});
+
+test('the bulk action input is validated', function (array $payload) {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), $payload)->assertUnprocessable();
+
+    expect(Conversation::count())->toBe(0);
+})->with([
+    'no ids' => [['ids' => [], 'action' => 'read']],
+    'missing ids' => [['action' => 'read']],
+    'unknown action' => [['ids' => ['c1'], 'action' => 'delete']],
+    'missing action' => [['ids' => ['c1']]],
+    'duplicate ids' => [['ids' => ['c1', 'c1'], 'action' => 'read']],
+    'ids not a list of strings' => [['ids' => [['x']], 'action' => 'read']],
+    'too many ids' => [['ids' => array_map(fn (int $i) => "c{$i}", range(1, 51)), 'action' => 'read']],
+]);
+
+test('fifty ids are accepted at most', function () {
+    Http::fake(['ghl.test/conversations/*' => Http::response(ghlRow('x'))]);
+
+    $ids = array_map(fn (int $i) => "c{$i}", range(1, 50));
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => $ids, 'action' => 'read'])->assertOk();
+});
+
+test('the bulk endpoint is closed to users without the inbox permission', function () {
+    $this->actingAs(User::factory()->create())->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'read'])->assertForbidden();
+
+    Http::assertNothingSent();
+});
+
+test('the selection and rail scripts cover select all, indeterminate state and the search toggle', function () {
+    $selection = file_get_contents(public_path('js/inbox-selection.js'));
+    $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($selection)->toContain('selectAllConversations')->toContain('indeterminate')->toContain('data-bulk-action')->toContain('data-select-conversation')
+        ->and($navigation)->toContain('data-inbox-toggle')->toContain('.conversation-row');
 });

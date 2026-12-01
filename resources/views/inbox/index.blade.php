@@ -25,25 +25,57 @@
          data-messages-poll-url-template="{{ route('inbox.messages', '__ID__') }}"
          data-active-conversation-id="{{ $activeId }}">
 
+        <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
+            <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
+                    data-inbox-toggle="search" aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                    aria-label="Cari percakapan" title="Cari">
+                <i class="bx bx-search"></i>
+            </button>
+        </nav>
+
         <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
-            <div class="conversations-panel-header">
-                <div class="d-flex align-items-center justify-content-between">
-                    <h2 class="h6 mb-0">Conversations</h2>
-                    @if ($unreadCount)
-                        <span class="badge bg-primary rounded-pill" title="Percakapan belum dibaca">{{ $unreadCount }}</span>
-                    @endif
+            <div class="conversations-panel-header conversation-list-header">
+                <div id="inboxSearchBox" class="{{ $search !== '' ? '' : 'd-none' }}">
+                    <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm">
+                        @if ($filter !== 'all')
+                            <input type="hidden" name="filter" value="{{ $filter }}">
+                        @endif
+                        <div class="input-group input-group-sm">
+                            <span class="input-group-text"><i class="bx bx-search"></i></span>
+                            <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama, email, atau telepon" aria-label="Cari customer">
+                            <button type="submit" class="btn btn-primary">Cari</button>
+                        </div>
+                    </form>
                 </div>
-                <form method="GET" action="{{ route('inbox.index') }}" class="d-flex flex-column gap-2" id="inboxSearchForm">
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text"><i class="bx bx-search"></i></span>
-                        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama, email, atau telepon" aria-label="Cari customer">
+
+                <ul class="nav nav-tabs conversation-tabs" role="tablist">
+                    @foreach ($tabs as $value => $label)
+                        <li class="nav-item">
+                            <a class="nav-link {{ $filter === $value ? 'active' : '' }}"
+                               href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search])) }}"
+                               @if ($filter === $value) aria-current="page" @endif>
+                                {{ $label }}
+                                @if ($value === 'unread' && $unreadCount)
+                                    <span class="badge bg-primary rounded-pill ms-1" title="Percakapan belum dibaca">{{ $unreadCount }}</span>
+                                @endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <div class="conversation-toolbar" id="conversationToolbar">
+                    <div class="form-check mb-0">
+                        <input type="checkbox" class="form-check-input" id="selectAllConversations">
+                        <label class="form-check-label" for="selectAllConversations">Select all</label>
                     </div>
-                    <select name="filter" class="form-select form-select-sm" data-auto-submit aria-label="Filter percakapan">
-                        @foreach ($filters as $value => $label)
-                            <option value="{{ $value }}" @selected($filter === $value)>{{ $label }}</option>
-                        @endforeach
-                    </select>
-                </form>
+                    <div class="conversation-bulk d-none" id="conversationBulk" data-bulk-url="{{ route('inbox.bulk') }}">
+                        <small class="text-muted"><span id="selectedCount">0</span> dipilih</small>
+                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="read" title="Tandai dibaca" aria-label="Tandai dibaca"><i class="bx bx-envelope-open"></i></button>
+                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="unread" title="Tandai belum dibaca" aria-label="Tandai belum dibaca"><i class="bx bx-envelope"></i></button>
+                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="star" title="Beri bintang" aria-label="Beri bintang"><i class="bx bx-star"></i></button>
+                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="unstar" title="Hapus bintang" aria-label="Hapus bintang"><i class="bx bxs-star"></i></button>
+                    </div>
+                </div>
             </div>
 
             <div class="conversations-panel-body conversation-list" id="conversationList">
@@ -56,7 +88,7 @@
                 @elseif ($items->isEmpty())
                     <div class="conversations-empty">
                         <i class="bx bx-user-voice"></i>
-                        <p class="mb-0">Belum ada percakapan.</p>
+                        <p class="mb-0">{{ $filter === 'recent' ? 'Belum ada percakapan dalam 24 jam terakhir.' : 'Belum ada percakapan.' }}</p>
                     </div>
                 @else
                     @foreach ($items as $item)
@@ -118,4 +150,5 @@
 @push('scripts')
     <script src="{{ asset('js/inbox-navigation.js') }}"></script>
     <script src="{{ asset('js/inbox-polling.js') }}"></script>
+    <script src="{{ asset('js/inbox-selection.js') }}"></script>
 @endpush
