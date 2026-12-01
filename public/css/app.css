@@ -1255,3 +1255,27 @@ body {
 .conversations b {
     font-weight: 500;
 }
+
+/* Title of the list column ("Inbox") with the filter button at its right. */
+
+.conversation-list-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .5rem;
+}
+
+.conversation-list-title .h6 {
+    font-weight: 400;
+    font-size: 1rem;
+}
+
+.conversation-filter-btn {
+    color: var(--app-muted);
+}
+
+.conversation-filter-btn:hover,
+.conversation-filter-btn:focus-visible,
+.conversation-filter-btn.is-active {
+    color: var(--bs-primary);
+}

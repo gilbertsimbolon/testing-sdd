@@ -98,6 +98,34 @@
 
         <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
             <div class="conversations-panel-header conversation-list-header">
+                @php
+                    $extraFilters = [
+                        'all' => 'Semua',
+                        'waiting_agent' => 'Menunggu agent',
+                        'waiting_customer' => 'Menunggu customer',
+                        'ai_draft' => 'Draf AI',
+                        'closed' => 'Ditutup',
+                    ];
+                    $extraActive = array_key_exists($filter, $extraFilters) && $filter !== 'all';
+                @endphp
+                <div class="conversation-list-title">
+                    <h2 id="conversationListTitle" class="h6 mb-0">Inbox</h2>
+                    <div class="dropdown">
+                        <button type="button" id="conversationFilterButton" class="btn btn-icon btn-sm conversation-filter-btn {{ $extraActive ? 'is-active' : '' }}"
+                                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filter percakapan" title="Filter">
+                            <i class="bx bx-filter-alt"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="conversationFilterButton">
+                            @foreach ($extraFilters as $value => $label)
+                                <li>
+                                    <a class="dropdown-item {{ ($value === 'all' ? ! $extraActive : $filter === $value) ? 'active' : '' }}"
+                                       href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search])) }}">{{ $label }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+
                 <ul class="conversation-tabs" role="tablist">
 
                     @foreach ($tabs as $value => $tab)

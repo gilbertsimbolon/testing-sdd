@@ -394,3 +394,9 @@ Pemilik meminta SDD disempurnakan sampai tahap ini. Tambalan bertahap V16–V28 
 Belum tercermin di SDD karena belum diputuskan: isi kolom daftar saat "Daftar Eskalasi" dipilih (T9), penyaringan `?type=` (T9), tombol New conversation/Import/My inbox/Views GHL (G56 butir 2), dan tampilan < 1200 px yang belum diuji di peramban.
 
 | V29 | Pemilik: jangan memakai font bold, yang biasa saja | **Membatalkan "tebal" dari V17.** Nama tab 400, nama percakapan 400 (belum dibaca 500), subjek pesan, label profil, dan badge tab 500, tag `strong`/`b` di halaman 500. Tafsiran agen: "bold" berlaku untuk seluruh halaman Conversations, bukan hanya sidebar kiri; menu sidebar utama (judul grup, menu aktif) belum diubah. Perbedaan baris belum dibaca kini tinggal berat 500, titik/badge jumlah. |
+
+## Revisi pemilik setelah V29 (V30): judul kolom Inbox dan filter
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V30 | Pemilik: kolom sidebar selesai; lanjut ke kolom Inbox (daftar percakapan). Di atas tab ada **nama kolom** dan di kanannya **filter** | Judul "Inbox" + tombol filter (dropdown). Isi filter adalah **tafsiran agen**: memakai filter lokal yang sudah didukung layanan daftar (Menunggu agent, Menunggu customer, Draf AI, Ditutup) karena screenshot GHL hanya menunjukkan ikon filter dan urut tanpa isinya; tidak ada pengurutan. Bila ingin isi lain (mis. menurut assignee, tag, tanggal), sebutkan. Filter lokal hanya mencakup percakapan yang sudah dibuka/disinkron (anchor lokal), bukan seluruh percakapan GHL. |

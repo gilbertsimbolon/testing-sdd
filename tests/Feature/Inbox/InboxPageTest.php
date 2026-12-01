@@ -1003,3 +1003,42 @@ test('the sidebar menu rows have breathing room above and below', function () {
         ->and($css)->toMatch('/\.inbox-rail-sub \{[^}]*gap: \.25rem;/s')
         ->and(substr_count($css, '.inbox-rail-sub {'))->toBe(1);
 });
+
+test('the list column has its name Inbox above the tabs and a filter button at its right', function () {
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertOk()
+        ->assertSeeInOrder(['id="conversationListPanel"', 'id="conversationListTitle"', '>Inbox</h2>', 'id="conversationFilterButton"', 'class="conversation-tabs"', 'id="selectAllConversations"'], false)
+        ->assertSee('aria-label="Filter percakapan"', false);
+
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.conversation-list-title \{[^}]*justify-content: space-between;/s');
+});
+
+test('the filter menu offers the extra filters and keeps the search text', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi']))->getContent();
+
+    expect($content)
+        ->toContain('Menunggu agent')->toContain('Menunggu customer')->toContain('Draf AI')->toContain('Ditutup')
+        ->toContain(e(route('inbox.index', ['filter' => 'waiting_agent', 'q' => 'budi'])))
+        ->toContain(e(route('inbox.index', ['filter' => 'closed', 'q' => 'budi'])))
+        ->toContain(e(route('inbox.index', ['q' => 'budi'])))
+        ->toMatch('/dropdown-item active"\s+href="[^"]*">Semua/')
+        ->not->toContain('conversation-filter-btn is-active');
+});
+
+test('choosing a filter marks it in the menu and highlights the button', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'closed']))->getContent();
+
+    expect($content)
+        ->toContain('conversation-filter-btn is-active')
+        ->toMatch('/dropdown-item active"\s+href="[^"]*filter=closed[^"]*">Ditutup/')
+        ->not->toMatch('/dropdown-item active"\s+href="[^"]*">Semua/');
+});

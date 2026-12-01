@@ -399,3 +399,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9q — T6 revisi pemilik (V29)
 - **Prompt (verbatim):** jangan menggunakan font bold. terlalu tebal yang biasa saja.
 - **Keluaran:** berat huruf diturunkan di halaman Conversations. Keputusan: V29.
+
+### Langkah 9r — T6 revisi pemilik (V30)
+- **Prompt (verbatim):** kolom sidebar nya sudah selesai kita lanjut ke kolom inbox ketika icon inbox dibuka melainkan conversation. diatas tab itu buatkan nama kolom kemudian di kanannya itu ada filter
+- **Keluaran:** judul "Inbox" + tombol filter di atas tab. Keputusan: V30.

@@ -495,3 +495,7 @@ Uraian sidebar kiri di T6 08.3 ditulis ulang utuh; T4 02.2/02.5/02.7, T6 SDD.md,
 ### T6 — Revisi pemilik (V29): tanpa huruf tebal
 
 Tab, nama percakapan, subjek, label profil, badge tab, dan tag `strong` di halaman Conversations tidak lagi 600/700. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
+
+### T6 — Revisi pemilik (V30): judul kolom Inbox dan filter
+
+Judul "Inbox" di atas tab dan tombol filter di kanannya (dropdown: Semua, Menunggu agent, Menunggu customer, Draf AI, Ditutup; `q` terbawa). Berkas: `inbox/index.blade.php`, `app.css`, `InboxPageTest`, SDD T6 08.3. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
