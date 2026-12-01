@@ -131,7 +131,7 @@
         document.querySelectorAll('.menu-toggle').forEach(function (item) {
             item.addEventListener('click', function (event) {
                 event.preventDefault();
-                item.parentElement.classList.toggle('open');
+                item.setAttribute('aria-expanded', String(item.parentElement.classList.toggle('open')));
             });
         });
     }

@@ -3,6 +3,8 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EscalationCaseController;
+use App\Http\Controllers\EscalationTypeController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UserController;
@@ -28,6 +30,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/inbox', [InboxController::class, 'index'])
         ->middleware('permission:inbox')
         ->name('inbox.index');
+
+    Route::get('/escalations', [EscalationCaseController::class, 'index'])
+        ->middleware('permission:manage escalations')
+        ->name('escalations.index');
+
+    Route::get('/escalations/types', [EscalationTypeController::class, 'index'])
+        ->middleware(['permission:manage escalations', 'permission:manage ai center'])
+        ->name('escalations.types.index');
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
     Route::post('/profil/update', [ProfilController::class, 'update'])->name('profil.update');

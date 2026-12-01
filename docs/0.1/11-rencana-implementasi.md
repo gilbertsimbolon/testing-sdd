@@ -37,7 +37,7 @@
 - **Selesai bila:** kriteria 04.10 lolos (uji dengan `Http::fake`).
 
 ### T4 — Kerangka antarmuka (layout, sidebar, navbar, responsif)
-- `layouts/app` (viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; item dengan rute yang belum ada dilewati), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom, `public/css/app.css` (kelas pengganti Sneat + media query responsif 1199.98/767.98 px), skrip kerangka (toggle, panel geser, tooltip), halaman Dashboard sementara, Pengguna, Profil, dan `errors/*` memakai kerangka ini (02).
+- `layouts/app` (viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; item dengan rute yang belum ada dilewati), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom, `public/css/app.css` (kelas pengganti Sneat + media query responsif 1199.98/767.98 px), skrip kerangka (toggle, panel geser, tooltip), halaman Dashboard sementara (hanya Admin; agent langsung ke Conversations setelah login), kerangka Eskalasi (Kasus Eskalasi, Template Eskalasi), Pengguna, Profil, dan `errors/*` memakai kerangka ini; jam lokal dan mode gelap/terang di navbar (02).
 - Pengganti T4 Gmail lama: sistem tidak menghubungkan Gmail, percakapan langsung dari API GHL (V9).
 - **Selesai bila:** kriteria 02.9 lolos (termasuk responsif 320/375/1024/1280 px dan `grep -rni sneat resources public` kosong).
 
@@ -63,6 +63,7 @@
 - **Selesai bila:** kriteria 06.11 lolos.
 
 ### T9 — Eskalasi
+- Menu sidebar **Eskalasi** (Kasus Eskalasi, Template Eskalasi) sudah ada sebagai kerangka dari T4; T9 menggantikan `EscalationCaseController` dan `EscalationTypeController` dengan isi sebenarnya (V11).
 - `Escalation` (tipe, dua jalur UI — D3), `EscalationSetting`, `EscalationAiService`, `EscalationConfirmationService`, `EscalationCaseService`, `EscalationCaseController`, enum eskalasi, `UnfinishedEscalationExists`, view `escalations/*` (07).
 - **Keputusan sebelum membangun:** D3, D4, D8.
 - **Selesai bila:** kriteria 07.6 lolos, termasuk uji konkurensi dua konfirmasi bersamaan pada MySQL.

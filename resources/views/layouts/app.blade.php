@@ -7,12 +7,20 @@
     <title>@yield('title', 'Dashboard') - {{ config('app.name') }}</title>
     <link rel="icon" type="image/jpeg" href="{{ asset('img/logo-profil.jpg') }}">
     <script>
-        /* Restore the collapsed sidebar before the first paint to avoid a flash. */
+        /* Restore the sidebar state and the theme before the first paint to avoid a flash. */
         try {
             if (window.innerWidth >= 1200 && localStorage.getItem('sidebarCollapsed') === 'true') {
                 document.documentElement.classList.add('layout-menu-collapsed');
             }
         } catch (e) {}
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) {}
+            if (theme !== 'dark' && theme !== 'light') {
+                theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
     </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
@@ -69,6 +77,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/app-shell.js') }}"></script>
+    <script src="{{ asset('js/app-clock.js') }}"></script>
+    <script src="{{ asset('js/app-theme.js') }}"></script>
     <script src="{{ asset('js/confirm-forms.js') }}"></script>
     @stack('scripts')
 </body>

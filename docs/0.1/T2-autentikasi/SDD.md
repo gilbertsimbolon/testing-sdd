@@ -13,6 +13,7 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D1 (view `lupa-password`), D9 (UserSeeder), D10 (throttle & kedaluwarsa token), D4 (izin `manage escalations` dipakai agent) |
 
 ## Yang dibangun
+> **Revisi V11:** agent yang login langsung ke Conversations dan tidak melihat Dashboard (T4 02.11); Admin tetap ke Dashboard.
 > **Revisi (disetujui pemilik):** `GET /` → `/dashboard`; dashboard sementara dengan teks per role + tombol Logout; seeder hanya `administrator@katalis.app` dan `agent@katalis.app` (password `password`); halaman tamu bergaya dengan logo `public/img/logo.png` dan judul dari `APP_NAME`; keputusan D1 reproduksi, D9 dan D10 diperbaiki. Rincian di 09.1, 09.4, 09.6. View `users/*` dan form profil dibuat di T6.
 
 Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta rute→izin (9.2), `Gate::before` (`manage everything`), `UserController` + `StoreUserRequest`/`UpdateUserRequest` (9.3), akun bawaan seeder (9.4), aturan rahasia (9.5). Manajemen pengguna dibangun di sini, bukan di T10.

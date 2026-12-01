@@ -45,7 +45,7 @@ class LoginController extends Controller
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route($request->user()->homeRoute());
     }
 
     public function destroy(Request $request): RedirectResponse

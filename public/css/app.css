@@ -9,9 +9,20 @@
     --app-sidebar-width: 260px;
     --app-sidebar-collapsed-width: 78px;
     --app-navbar-height: 64px;
+    --app-surface: #fff;
     --app-border-color: #e3e6ef;
     --app-body-bg: #f5f6fa;
     --app-menu-color: #566a7f;
+    --app-muted: #8592a3;
+}
+
+/* Dark mode: Bootstrap handles its own components through data-bs-theme="dark". */
+[data-bs-theme="dark"] {
+    --app-surface: #2b2c40;
+    --app-border-color: #3d3f58;
+    --app-body-bg: #232333;
+    --app-menu-color: #b6bee3;
+    --app-muted: #9097b8;
 }
 
 body {
@@ -64,7 +75,7 @@ body {
     bottom: 0;
     width: .6rem;
     height: .6rem;
-    border: 2px solid #fff;
+    border: 2px solid var(--app-surface);
     border-radius: 50%;
     background-color: var(--bs-success);
 }
@@ -121,7 +132,7 @@ body {
     min-height: var(--app-navbar-height);
     padding: .5rem 1.5rem;
     border-bottom: 1px solid var(--app-border-color);
-    background-color: #fff;
+    background-color: var(--app-surface);
 }
 
 .layout-navbar-logo {
@@ -154,6 +165,21 @@ body {
     color: var(--app-menu-color);
 }
 
+.layout-navbar-clock {
+    padding: 0 .25rem;
+    color: var(--app-menu-color);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.layout-navbar-clock .bx {
+    font-size: 1.35rem;
+}
+
+#theme-toggle {
+    color: var(--app-menu-color);
+}
+
 /* Sidebar menu: menu-vertical, menu-inner, menu-item, menu-link, menu-sub, app-brand */
 
 .layout-menu {
@@ -166,7 +192,7 @@ body {
     flex-direction: column;
     width: var(--app-sidebar-width);
     border-right: 1px solid var(--app-border-color);
-    background-color: #fff;
+    background-color: var(--app-surface);
     transition: width .2s ease, transform .25s ease, visibility 0s;
 }
 
@@ -232,7 +258,7 @@ body {
 }
 
 .menu-header-text {
-    color: #8592a3;
+    color: var(--app-muted);
     font-size: .72rem;
     font-weight: 600;
     letter-spacing: .06em;
@@ -300,6 +326,21 @@ body {
     display: block;
 }
 
+.menu-item.open > .menu-toggle {
+    color: var(--bs-primary);
+}
+
+.menu-sub .menu-link {
+    min-height: 2.25rem;
+    font-size: .9rem;
+}
+
+.menu-sub .menu-item.active > .menu-link {
+    background-color: rgba(var(--bs-primary-rgb), .16);
+    color: var(--bs-primary);
+    font-weight: 600;
+}
+
 /* Modifier classes carried by the markup (set on <html> or on the elements). */
 .menu-vertical {
     overflow: hidden;
@@ -347,7 +388,7 @@ body {
     z-index: 2000;
     padding: .5rem 1rem;
     border-radius: .5rem;
-    background-color: #fff;
+    background-color: var(--app-surface);
     box-shadow: 0 .25rem 1rem rgba(15, 23, 42, .2);
 }
 
@@ -371,6 +412,10 @@ body {
 
     html.layout-menu-collapsed .menu-link {
         justify-content: center;
+    }
+
+    html.layout-menu-collapsed:not(.layout-menu-hover) .menu-sub {
+        display: none;
     }
 
     html.layout-menu-collapsed .app-brand {
@@ -467,6 +512,14 @@ body {
         padding: .5rem 1rem;
     }
 
+    .layout-navbar-clock .bx {
+        display: none;
+    }
+
+    .layout-navbar-clock {
+        font-size: .875rem;
+    }
+
     .content-wrapper > .container-fluid {
         padding: 1rem;
     }
@@ -519,7 +572,7 @@ body {
     overflow: hidden;
     border: 1px solid var(--app-border-color);
     border-radius: .5rem;
-    background-color: #fff;
+    background-color: var(--app-surface);
 }
 
 .conversations-panel-header {
@@ -549,7 +602,7 @@ body {
     justify-content: center;
     gap: .5rem;
     height: 100%;
-    color: #8592a3;
+    color: var(--app-muted);
     text-align: center;
 }
 

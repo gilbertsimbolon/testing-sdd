@@ -168,3 +168,26 @@
 | `T4-kerangka-antarmuka/02-kerangka-antarmuka.md`, `SDD.md` | 02.3 (ikon), 02.4–02.5 (logo, menu Conversations), 02.7 (bingkai Conversations), 02.9 (kriteria), daftar tes |
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md`, `SDD.md` | 8.2 (label menu), 8.3 (tiga kolom ala GHL), `InboxController` menggantikan kerangka T4 |
 | `11-rencana-implementasi.md` | T4 dan T6 |
+
+## Revisi pemilik setelah T4 (V11)
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V11 | (1) Menu **Eskalasi** di sidebar, berisi konfigurasi template eskalasi. (2) **Jam lokal** pengguna dan **mode gelap/terang** di navbar. (3) **Agent langsung ke Conversations** setelah login; halaman Dashboard disembunyikan dari agent | Menggantikan V2 untuk agent (teks "… sebagai Agent" di dashboard tak lagi tampil). Admin tetap ke Dashboard. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G34 | T4/T9 | 02.5, 02.7 | (1) "Template eskalasi" ditafsirkan sebagai halaman **"Kelola Kasus & Template"** (tipe eskalasi + template teks WhatsApp/spreadsheet + template email, 07.1). Menu **Eskalasi** (induk, dapat dilipat) berisi **Kasus Eskalasi** (`escalations.index`, `manage escalations`) dan **Template Eskalasi** (`escalations.types.index`, `GET /escalations/types`, wajib `manage escalations` **dan** `manage ai center`, jadi hanya Admin). Item lama "Escalations" dan "Escalation Types" (grup Automation) dihapus dari sidebar. (2) Keduanya hanya **kerangka kosong** di T4 (`EscalationCaseController@index`, `EscalationTypeController@index`); isi dikerjakan T9. (3) Bila T9 ingin tipe/template juga bisa dikelola dari AI Center (jalur UI kedua, D3), itu keputusan T9. |
+| G35 | T4 | 02.10 | Jam memakai **waktu perangkat** (zona waktu browser), bukan zona server atau `Asia/Jakarta`; format 24 jam `HH:mm:ss` + tanggal singkat id-ID; berhenti saat tab tersembunyi. Tema: `data-bs-theme` pada `<html>`, pilihan di `localStorage.theme`, default mengikuti `prefers-color-scheme`; hanya halaman setelah login (login dan halaman galat tetap terang). Warna tema gelap (`#2b2c40`, `#232333`, dst.) nilai acuan agen. |
+| G36 | T2/T4 | 09.1, 02.11 | Halaman tujuan: `User::homeRoute()` = `dashboard` untuk role `developer`; `inbox.index` untuk pengguna ber-izin `inbox` (agent); selain itu `dashboard` (pengguna tanpa peran tetap bisa membuka dashboard sementara). `GET /dashboard` oleh non-Admin dialihkan (302) ke halaman tujuannya, bukan 403. `GET /` tetap → `/dashboard` (agent: dua redirect). `redirectUsersTo` (halaman tamu) memakai halaman tujuan peran. Menu Dashboard hanya untuk role `developer`. |
+
+### Revisi SDD yang diterapkan langsung (V11, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md`, `SDD.md` | 02.4 (jam + tema), 02.5 (menu Eskalasi, Dashboard hanya Admin), 02.7, 02.9 (butir 9–11), 02.10 (baru), 02.11 (baru), daftar tes |
+| `T2-autentikasi/09-autentikasi-dan-izin.md`, `SDD.md` | 09.1 (redirect per peran, dashboard hanya Admin), peta izin `/dashboard` |
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.2 (Dashboard, Eskalasi), 8.10 |
+| `T9-eskalasi/07-escalation.md` | 7.1 (halaman Template Eskalasi) |
+| `T10-dashboard-reports/08-dashboard-reports.md` | 8.8 (Dashboard hanya Admin) |
+| `11-rencana-implementasi.md` | T4, T9 |

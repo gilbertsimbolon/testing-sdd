@@ -24,9 +24,10 @@ Stack front-end, kontrak tanpa template (Bootstrap 5.3 CDN, Boxicons, Chart.js, 
 | Lupa / reset password | `GET|POST /lupa-password`, `GET /reset-password/{token}/{email}`, `POST /reset-password` | publik | `auth/lupa_password`, `auth/reset_password`, `emails/lupa-password` |
 | Logout | `POST /logout` | — | — |
 | Profil | `GET /profil`, `POST /profil/update`, `POST /profil/password` | auth | `profile/index` |
-| Dashboard | `GET /dashboard` | auth | `dashboard` |
+| Dashboard | `GET /dashboard` | auth; **hanya Admin (`developer`)**, agent dialihkan ke Conversations (V11) | `dashboard` |
 | Conversations (menu sidebar; GHL) | `GET /inbox` + sub-rute | `inbox` | `inbox/index` + `inbox/components/*` |
-| Escalations | `/escalations/*` | `manage escalations` | `escalations/index` (2046 baris), `escalations/show` |
+| Eskalasi → Kasus Eskalasi | `/escalations/*` | `manage escalations` | `escalations/index` (2046 baris), `escalations/show` |
+| Eskalasi → Template Eskalasi | `GET /escalations/types` (`escalations.types.index`) | `manage escalations` + `manage ai center` | `escalations/types` |
 | AI Center | `/ai-center/*` | `manage ai center` / `manage workflow` | `ai-center/**` |
 | Reports | `GET /reports` | `view reports` | `reports/overview` |
 | Pengguna | `/users` (resource kecuali `show`) | `manage users` | `users/index`, `users/form` |
@@ -93,6 +94,8 @@ Didaftarkan **sebelum** `/{conversation}`. `EmailImageProxy::proxiedSrc(url)` me
 Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=&status=…`; debounce 300 ms) dan **server** (form GET; select submit otomatis; pencarian debounce 500 ms; pagination Laravel + `withQueryString`). Tidak berefek pada halaman tanpa toolbar. Komponen lain: `x-alert`, `x-empty-state`, `x-table-no-results`.
 
 ## 8.10 Halaman Escalations (UI)
+
+> **Revisi V11:** di sidebar, Eskalasi adalah menu induk: "Kasus Eskalasi" (`escalations.index`) dan "Template Eskalasi" (`escalations.types.index`, halaman mandiri untuk "Kelola Kasus & Template"; T4 02.5). Modal "Kelola Kasus & Template" pada `escalations/index` kini dibuka lewat halaman Template Eskalasi.
 
 `escalations/index` (kartu hitung per status & tim aktif, filter, daftar paginate 15, modal "Kelola Kasus & Template" untuk tipe + template default) dan `escalations/show` (detail, linimasa, aksi). Detail modal/tab dimuat dari `GET /escalations/{id}/detail-json` (Tab 1 Data Customer & Transaksi, Tab 2 Masalah & terjemahan Indonesia, Tab 3 Template Eskalasi WhatsApp/Sheets) — kontrak data di 07.5. Tidak ada formulir "buat kasus manual" pada kode saat ini (tidak ada rute `POST /escalations`).
 

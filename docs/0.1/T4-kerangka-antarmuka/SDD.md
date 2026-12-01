@@ -15,7 +15,7 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | — |
 
 ## Yang dibangun
-`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; melewati rute yang belum ada), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom (`InboxController`, `inbox/index`), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka `public/js/app-shell.js` (toggle sidebar, panel geser, tooltip; vanilla) dan `public/js/confirm-forms.js` (konfirmasi hapus SweetAlert2), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
+`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar` (jam lokal + tombol mode gelap/terang), `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; **Eskalasi** adalah menu induk (Kasus Eskalasi, Template Eskalasi); Dashboard hanya untuk Admin; melewati rute yang belum ada), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom (`InboxController`, `inbox/index`), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka `public/js/app-shell.js` (toggle sidebar, panel geser, tooltip, submenu; vanilla), `public/js/app-clock.js` (jam lokal), `public/js/app-theme.js` (mode gelap/terang) dan `public/js/confirm-forms.js` (konfirmasi hapus SweetAlert2), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
 
 ## Selesai bila
 kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
@@ -25,6 +25,9 @@ kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
 - Panel sidebar memakai `logo-profil.jpg`.
 - Halaman terautentikasi memuat `viewport`, sidebar, navbar, `main`, overlay, dan form Logout.
 - Sidebar: developer melihat grup administrasi, agent tidak; grup tanpa item tidak dirender; item dengan rute yang belum ada dilewati (tidak error); URL tanpa izin tetap 403.
+- Jam lokal dan tombol tema ada di navbar; skrip `app-clock.js` dan `app-theme.js` berjalan di sisi klien (tema diterapkan sebelum render pertama).
+- Menu Eskalasi dapat dilipat; agent hanya melihat Kasus Eskalasi; Template Eskalasi 403 untuk agent.
+- Agent yang login diarahkan langsung ke Conversations dan tidak melihat Dashboard (`HomeRedirectTest`).
 - Navbar menampilkan nama dan label peran `Admin`/`Agent` sesuai role.
 - `public/css/app.css` memuat semua kelas tabel 02.2 dan media query `1199.98px`/`767.98px`.
 - Halaman Pengguna dan Profil dirender dengan kerangka (CRUD tetap lolos tes T2).

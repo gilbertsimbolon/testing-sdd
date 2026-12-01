@@ -16,7 +16,7 @@ test('opening the site as a guest shows the login page', function () {
     $this->followingRedirects()->get('/')->assertOk()->assertSee('Masuk');
 });
 
-test('an authenticated user opening the root is sent to the dashboard', function () {
+test('an authenticated user opening the root is sent to the dashboard route', function () {
     $this->actingAs(User::factory()->create()->assignRole('agent'))
         ->get('/')
         ->assertRedirect('/dashboard');
@@ -29,23 +29,16 @@ test('an admin sees the admin login message', function () {
         ->assertSee('Anda berhasil login sebagai Admin');
 });
 
-test('an agent sees the agent login message', function () {
-    $this->actingAs(User::factory()->create()->assignRole('agent'))
-        ->get('/dashboard')
-        ->assertOk()
-        ->assertSee('Anda berhasil login sebagai Agent');
-});
-
-test('the seeded accounts log in with the password "password"', function (string $email, string $message) {
+test('the seeded accounts log in with the password "password"', function (string $email, string $route) {
     $this->seed(UserSeeder::class);
 
     $this->post('/login', ['email' => $email, 'password' => 'password'])
-        ->assertRedirect(route('dashboard'));
+        ->assertRedirect(route($route));
 
-    $this->get('/dashboard')->assertSee($message);
+    $this->assertAuthenticated();
 })->with([
-    ['administrator@katalis.app', 'Anda berhasil login sebagai Admin'],
-    ['agent@katalis.app', 'Anda berhasil login sebagai Agent'],
+    ['administrator@katalis.app', 'dashboard'],
+    ['agent@katalis.app', 'inbox.index'],
 ]);
 
 test('only the two seeded accounts exist', function () {
@@ -55,15 +48,17 @@ test('only the two seeded accounts exist', function () {
         ->toBe(['administrator@katalis.app', 'agent@katalis.app']);
 });
 
-test('the dashboard has a logout button that posts to the logout route', function (string $role) {
-    $this->actingAs(User::factory()->create()->assignRole($role))
-        ->get('/dashboard')
+test('every landing page has a logout form that posts to the logout route', function (string $role) {
+    $user = User::factory()->create()->assignRole($role);
+
+    $this->actingAs($user)
+        ->get(route($user->homeRoute()))
         ->assertOk()
         ->assertSee('action="'.route('logout').'"', false)
         ->assertSee('Logout');
 })->with(['developer', 'agent']);
 
-test('logging out from the dashboard returns to the login page for both seeded roles', function (string $email) {
+test('logging out returns to the login page for both seeded roles', function (string $email) {
     $this->seed(UserSeeder::class);
 
     $this->post('/login', ['email' => $email, 'password' => 'password']);
@@ -84,10 +79,10 @@ test('the login card header is taken from APP_NAME', function () {
         ->assertSee('<title>Masuk - Nama Aplikasi Uji</title>', false);
 });
 
-test('the wide logo is on the login page and the round profile logo is on the dashboard panel', function () {
+test('the wide logo is on the login page and the round profile logo is on the panel', function () {
     $this->get('/login')->assertSee('img/logo.png');
 
     $this->actingAs(User::factory()->create()->assignRole('agent'))
-        ->get('/dashboard')
+        ->get(route('inbox.index'))
         ->assertSee('img/logo-profil.jpg');
 });

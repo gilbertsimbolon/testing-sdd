@@ -14,6 +14,16 @@ function layoutUser(string $role): User
 }
 
 /**
+ * Open the landing page of a role (dashboard for admins, conversations for agents).
+ */
+function openHome(string $role): Illuminate\Testing\TestResponse
+{
+    $user = layoutUser($role);
+
+    return test()->actingAs($user)->get(route($user->homeRoute()));
+}
+
+/**
  * Register a route that a later task will own, so the sidebar can discover it.
  */
 function registerLaterTaskRoute(string $uri, string $name): void
@@ -22,9 +32,8 @@ function registerLaterTaskRoute(string $uri, string $name): void
     app('router')->getRoutes()->refreshNameLookups();
 }
 
-test('a logged in page uses the app layout with a responsive viewport', function () {
-    $this->actingAs(layoutUser('agent'))
-        ->get(route('dashboard'))
+test('a logged in page uses the app layout with a responsive viewport', function (string $role) {
+    openHome($role)
         ->assertOk()
         ->assertSee('<html lang="id"', false)
         ->assertSee('<meta name="viewport" content="width=device-width, initial-scale=1">', false)
@@ -37,11 +46,10 @@ test('a logged in page uses the app layout with a responsive viewport', function
         ->assertSee('Lewati ke konten')
         ->assertSee('js/app-shell.js', false)
         ->assertSee('css/app.css', false);
-});
+})->with(['developer', 'agent']);
 
 test('the navbar has an accessible sidebar toggle', function () {
-    $this->actingAs(layoutUser('agent'))
-        ->get(route('dashboard'))
+    openHome('agent')
         ->assertSee('id="layout-menu-toggle"', false)
         ->assertSee('aria-controls="layout-menu"', false)
         ->assertSee('aria-expanded=', false)
@@ -49,8 +57,7 @@ test('the navbar has an accessible sidebar toggle', function () {
 });
 
 test('the navbar shows the user name, the role label and a working logout form', function (string $role, string $label) {
-    $this->actingAs(layoutUser($role))
-        ->get(route('dashboard'))
+    openHome($role)
         ->assertSee('Budi Santoso')
         ->assertSee($label)
         ->assertSee('action="'.route('logout').'"', false)
@@ -60,18 +67,65 @@ test('the navbar shows the user name, the role label and a working logout form',
     ['agent', 'Agent'],
 ]);
 
-test('the sidebar shows the dashboard for everyone and only the groups a user may see', function () {
-    $agent = $this->actingAs(layoutUser('agent'))->get(route('dashboard'));
+test('the navbar has a local clock that runs in the browser', function () {
+    openHome('agent')
+        ->assertSee('id="app-clock"', false)
+        ->assertSee('id="app-clock-time"', false)
+        ->assertSee('id="app-clock-date"', false)
+        ->assertSee('js/app-clock.js', false);
 
-    $agent->assertSee('Conversations')
-        ->assertSee('Dashboard')
-        ->assertDontSee('Administration');
+    $script = file_get_contents(public_path('js/app-clock.js'));
+
+    expect($script)->toContain('Intl.DateTimeFormat')
+        ->and($script)->toContain('resolvedOptions().timeZone')
+        ->and($script)->toContain('setInterval')
+        ->and($script)->toContain('visibilitychange')
+        ->and($script)->not->toContain('fetch(')
+        ->and($script)->not->toContain('XMLHttpRequest');
+});
+
+test('the navbar has a light and dark mode toggle applied before the first paint', function () {
+    $response = openHome('agent')
+        ->assertSee('id="theme-toggle"', false)
+        ->assertSee('aria-pressed="false"', false)
+        ->assertSee('aria-label="Aktifkan mode gelap"', false)
+        ->assertSee('js/app-theme.js', false)
+        ->assertSeeInOrder(["setAttribute('data-bs-theme'", 'bootstrap.min.css'], false);
+
+    expect($response->getContent())->toContain("localStorage.getItem('theme')");
+
+    $script = file_get_contents(public_path('js/app-theme.js'));
+
+    expect($script)->toContain("'theme'")
+        ->and($script)->toContain('data-bs-theme')
+        ->and($script)->toContain('prefers-color-scheme')
+        ->and($script)->toContain('aria-pressed');
+});
+
+test('the stylesheet defines the dark theme variables', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toContain('[data-bs-theme="dark"]')
+        ->and($css)->toContain('--app-surface')
+        ->and($css)->toContain('--app-body-bg')
+        ->and($css)->toContain('var(--app-surface)');
+});
+
+test('the dashboard menu is only for administrators', function () {
+    openHome('developer')->assertSee('menu-text">Dashboard', false);
+    openHome('agent')->assertDontSee('menu-text">Dashboard', false);
+});
+
+test('the sidebar shows only the groups a user may see', function () {
+    $agent = openHome('agent');
+
+    $agent->assertSee('menu-text">Conversations', false)->assertDontSee('Administration');
 
     expect($agent->getContent())->not->toContain(route('users.index'));
 });
 
 test('a developer sees the administration group with the users link', function () {
-    $response = $this->actingAs(layoutUser('developer'))->get(route('dashboard'));
+    $response = openHome('developer');
 
     $response->assertSee('Administration')->assertSee('Users');
 
@@ -79,28 +133,84 @@ test('a developer sees the administration group with the users link', function (
 });
 
 test('a menu group with no visible item is not rendered', function () {
-    $this->actingAs(layoutUser('developer'))
-        ->get(route('dashboard'))
+    openHome('developer')
         ->assertDontSee('AI Knowledge')
         ->assertDontSee('Automation')
         ->assertDontSee('Advanced');
 });
 
+test('the main menus have no group header', function () {
+    $response = openHome('developer');
+
+    $response->assertSeeInOrder(['menu-text">Dashboard', 'menu-text">Conversations', 'menu-text">Eskalasi', 'menu-text">Users'], false);
+
+    expect($response->getContent())->not->toContain('menu-header-text">Dashboard')
+        ->and($response->getContent())->not->toContain('menu-header-text">Conversations');
+});
+
+test('conversations is a menu link and not a group header', function (string $role) {
+    expect(openHome($role)->getContent())
+        ->toMatch('/<a href="'.preg_quote(route('inbox.index'), '/').'" class="menu-link"/')
+        ->not->toContain('menu-header-text">Conversations');
+})->with(['developer', 'agent']);
+
+test('the eskalasi menu is collapsible and holds the case list and the template configuration for a developer', function () {
+    $content = openHome('developer')->getContent();
+
+    expect($content)
+        ->toContain('menu-link menu-toggle')
+        ->toContain('class="menu-sub"')
+        ->toMatch('/menu-toggle".*?menu-text">Eskalasi/s')
+        ->toMatch('/<a href="'.preg_quote(route('escalations.index'), '/').'" class="menu-link"/')
+        ->toMatch('/<a href="'.preg_quote(route('escalations.types.index'), '/').'" class="menu-link"/')
+        ->toContain('Kasus Eskalasi')
+        ->toContain('Template Eskalasi');
+});
+
+test('an agent sees the case list under eskalasi but not the template configuration', function () {
+    $content = openHome('agent')->getContent();
+
+    expect($content)
+        ->toContain('Kasus Eskalasi')
+        ->not->toContain('Template Eskalasi')
+        ->not->toContain(route('escalations.types.index'));
+});
+
+test('the active child opens its eskalasi parent', function () {
+    $developer = layoutUser('developer');
+
+    $content = $this->actingAs($developer)->get(route('escalations.types.index'))->getContent();
+
+    expect($content)
+        ->toMatch('/<li class="menu-item open">\s*<a href="#" class="menu-link menu-toggle" aria-expanded="true"/')
+        ->toMatch('/menu-item active[^>]*>\s*<a href="'.preg_quote(route('escalations.types.index'), '/').'"/');
+});
+
+test('the escalation pages are permission protected', function () {
+    $agent = layoutUser('agent');
+    $developer = layoutUser('developer');
+
+    $this->actingAs($agent)->get(route('escalations.index'))->assertOk()->assertSee('Kasus Eskalasi');
+    $this->actingAs($agent)->get(route('escalations.types.index'))->assertForbidden();
+    $this->actingAs($developer)->get(route('escalations.types.index'))->assertOk()->assertSee('Template Eskalasi');
+    $this->actingAs(User::factory()->create())->get(route('escalations.index'))->assertForbidden();
+});
+
 test('a menu item appears once its route exists and the user has the permission', function () {
     $agent = layoutUser('agent');
 
-    $this->actingAs($agent)->get(route('dashboard'))->assertDontSee('Reports');
+    $this->actingAs($agent)->get(route('inbox.index'))->assertDontSee('menu-text">Reports', false);
 
     registerLaterTaskRoute('/reports', 'reports.index');
 
-    $this->actingAs($agent)->get(route('dashboard'))->assertSee('Reports');
+    $this->actingAs($agent)->get(route('inbox.index'))->assertSee('menu-text">Reports', false);
 });
 
 test('a menu item is hidden from a user without its permission even when the route exists', function () {
     registerLaterTaskRoute('/ai-center/logs', 'ai-center.logs.index');
 
-    $this->actingAs(layoutUser('agent'))->get(route('dashboard'))->assertDontSee('AI Logs');
-    $this->actingAs(layoutUser('developer'))->get(route('dashboard'))->assertSee('AI Logs');
+    openHome('agent')->assertDontSee('AI Logs');
+    openHome('developer')->assertSee('AI Logs');
 });
 
 test('the active menu item is highlighted', function () {
@@ -133,7 +243,7 @@ test('the stylesheet defines every shell class and the responsive rules', functi
         'layout-compact', 'layout-menu-collapsed', 'layout-menu-hover', 'layout-menu-toggle', 'layout-overlay', 'layout-menu-open',
         'menu-vertical', 'menu-inner', 'menu-item', 'menu-link', 'menu-icon', 'menu-header', 'menu-header-text', 'menu-toggle', 'menu-sub',
         'menu-divider', 'menu-inner-shadow', 'menu-inner-bottom', 'menu-theme', 'menu-start', 'menu-end',
-        'app-brand', 'app-brand-link', 'app-brand-text', 'lockViewport',
+        'app-brand', 'app-brand-link', 'app-brand-text', 'lockViewport', 'layout-navbar-clock',
     ];
 
     foreach ($classes as $class) {
@@ -175,27 +285,9 @@ test('there is no trace of the sneat template in the views or public assets', fu
     expect($hits)->toBe([])->and(is_dir(public_path('sneat')))->toBeFalse();
 });
 
-test('conversations is a menu link and not a group header', function (string $role) {
-    $response = $this->actingAs(layoutUser($role))->get(route('dashboard'));
-
-    expect($response->getContent())
-        ->toMatch('/<a href="'.preg_quote(route('inbox.index'), '/').'" class="menu-link"/')
-        ->not->toContain('menu-header-text">Conversations');
-})->with(['developer', 'agent']);
-
-test('the main menus have no group header', function () {
-    $response = $this->actingAs(layoutUser('developer'))->get(route('dashboard'));
-
-    $response->assertSeeInOrder(['menu-text">Dashboard', 'menu-text">Conversations', 'menu-text">Users'], false);
-
-    expect($response->getContent())->not->toContain('menu-header-text">Dashboard');
-});
-
-test('the sidebar panel uses the round profile logo', function () {
-    $response = $this->actingAs(layoutUser('agent'))->get(route('dashboard'));
-
-    expect($response->getContent())
-        ->toMatch('/<aside id="layout-menu".*?img src="[^"]*img\/logo-profil\.jpg"/s')
+test('the sidebar panel uses the round profile logo and links to the landing page of the role', function () {
+    expect(openHome('agent')->getContent())
+        ->toMatch('/<aside id="layout-menu".*?href="'.preg_quote(route('inbox.index'), '/').'" class="app-brand-link".*?img src="[^"]*img\/logo-profil\.jpg"/s')
         ->and(file_exists(public_path('img/logo-profil.jpg')))->toBeTrue();
 });
 

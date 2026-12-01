@@ -15,7 +15,21 @@
         <h1 class="layout-navbar-title d-none d-md-block">@yield('page-title')</h1>
     @endif
 
-    <div class="dropdown ms-auto">
+    <div class="ms-auto d-flex align-items-center gap-2 gap-md-3">
+        <div id="app-clock" class="layout-navbar-clock d-flex align-items-center gap-2" title="Waktu lokal perangkat Anda" role="timer" aria-live="off">
+            <i class="bx bx-time-five" aria-hidden="true"></i>
+            <span class="lh-sm">
+                <time id="app-clock-time" class="d-block fw-semibold">--:--:--</time>
+                <small id="app-clock-date" class="d-none d-lg-block text-muted"></small>
+            </span>
+        </div>
+
+        <button type="button" id="theme-toggle" class="btn btn-icon" aria-pressed="false" aria-label="Aktifkan mode gelap"
+                title="Mode gelap/terang">
+            <i class="bx bx-moon" data-theme-icon></i>
+        </button>
+
+    <div class="dropdown">
         <button type="button" class="btn d-flex align-items-center gap-2 p-1" data-bs-toggle="dropdown"
                 aria-expanded="false" aria-label="Menu pengguna">
             <span class="avatar avatar-sm avatar-online"><span class="avatar-initial">{{ $initial }}</span></span>
@@ -48,5 +62,6 @@
                 </form>
             </li>
         </ul>
+    </div>
     </div>
 </nav>

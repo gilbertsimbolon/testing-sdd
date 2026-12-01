@@ -37,6 +37,20 @@ class User extends Authenticatable
         return $this->hasRole('developer');
     }
 
+    /**
+     * Name of the route a user lands on after login: administrators (developer)
+     * see the dashboard, agents go straight to Conversations and never see the
+     * dashboard. Users without either access fall back to the dashboard.
+     */
+    public function homeRoute(): string
+    {
+        if ($this->isDeveloper()) {
+            return 'dashboard';
+        }
+
+        return $this->can('inbox') ? 'inbox.index' : 'dashboard';
+    }
+
     public function isAdmin(): bool
     {
         return $this->isDeveloper();

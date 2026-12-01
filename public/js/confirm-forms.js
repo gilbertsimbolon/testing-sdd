@@ -15,6 +15,8 @@
 
         event.preventDefault();
 
+        var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+
         window.Swal.fire({
             title: 'Apakah Anda yakin?',
             text: message,
@@ -23,6 +25,8 @@
             confirmButtonText: 'Ya, lanjutkan',
             cancelButtonText: 'Batal',
             confirmButtonColor: '#dc3545',
+            background: dark ? '#2b2c40' : undefined,
+            color: dark ? '#e6e8f5' : undefined,
         }).then(function (result) {
             if (result.isConfirmed) {
                 form.dataset.confirmed = 'true';

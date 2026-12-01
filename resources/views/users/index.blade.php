@@ -24,7 +24,7 @@
                 </thead>
                 <tbody>
                     @forelse ($users as $item)
-                        @php($isDeveloper = $item->roles->contains('name', 'developer'))
+                        @php($isDeveloper = $item->roles->contains("name", "developer"))
                         <tr>
                             <td class="text-nowrap">{{ $item->name }}</td>
                             <td>{{ $item->email }}</td>

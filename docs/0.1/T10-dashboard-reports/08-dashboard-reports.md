@@ -4,6 +4,8 @@
 
 ## 8.8 Dashboard (`/dashboard`) dan Reports (`/reports`)
 
+> **Revisi V11:** Dashboard hanya untuk Admin (`developer`); agent dialihkan ke Conversations dan tidak melihat menu Dashboard (T4 02.11). Reports tetap sesuai izin `view reports`.
+
 `DashboardController::index`: `stats = DashboardStatsService::compute()`, `recentConversations` = 8 percakapan terbaru (`latest last_message_at`, dengan `analysis`; semua pengguna ber-izin melihat set yang sama karena percakapan GHL tidak dimiliki per pengguna).
 `DashboardStatsService::compute()` (semua agregat SQL; "hari ini" = hari kalender lokal, "bulan ini" = bulan kalender berjalan):
 

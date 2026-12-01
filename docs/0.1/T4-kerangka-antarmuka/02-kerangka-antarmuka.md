@@ -79,7 +79,8 @@ Layout untuk semua halaman **setelah login** (halaman tamu tetap `layouts/guest`
 Isi dari kiri ke kanan:
 1. **Tombol toggle sidebar** (`layout-menu-toggle`, ikon `bx-menu`, `type="button"`, `aria-controls="layout-menu"`, `aria-expanded`, `aria-label="Buka/tutup menu"`). Perilaku di 2.2 dan 2.6.
 2. **Judul halaman** (`@yield('page-title')`, opsional; bila kosong tidak dirender). Di < 768 px dipotong satu baris (`text-truncate`).
-3. (kanan, `ms-auto`) **Menu pengguna**: dropdown Bootstrap berisi avatar inisial (`avatar avatar-initial`), nama, **label peran** (`Admin` untuk role `developer`, `Agent` untuk `agent`; nama role di sistem tetap `developer`/`agent`, V2), tautan **Profil** (`profil.*`, bila rute ada), dan tombol **Logout** (`<form method="POST" action="{{ route('logout') }}">` + `@csrf`).
+   (di kanan, berurutan:)
+3. (kanan, `ms-auto`) **Jam lokal** (`#app-clock`, 02.10), **tombol mode gelap/terang** (`#theme-toggle`, 02.10), lalu **Menu pengguna**: dropdown Bootstrap berisi avatar inisial (`avatar avatar-initial`), nama, **label peran** (`Admin` untuk role `developer`, `Agent` untuk `agent`; nama role di sistem tetap `developer`/`agent`, V2), tautan **Profil** (`profil.*`, bila rute ada), dan tombol **Logout** (`<form method="POST" action="{{ route('logout') }}">` + `@csrf`).
 - Logo **`public/img/logo-profil.jpg`** (ikon bulat "K") dipakai di panel sidebar (`app-brand`, di samping nama aplikasi; hanya ikon saat sidebar terlipat) dan di navbar pada < 1200 px bila sidebar tersembunyi, serta sebagai ikon tab. Logo lebar `public/img/logo.png` hanya untuk halaman tamu (login/reset) dan halaman galat.
 - Navbar `layout-navbar-fixed` (tetap di atas); isi tidak boleh membungkus ke dua baris pada lebar ≥ 320 px (nama dan label peran disembunyikan di < 768 px, hanya avatar yang tampil).
 
@@ -89,19 +90,22 @@ Kepala: `app-brand` (logo + `config('app.name')`; teks disembunyikan saat `layou
 
 | Grup | Item (rute) | Syarat |
 |---|---|---|
-| *(tanpa judul grup)* | Dashboard (`dashboard`) | semua |
+| *(tanpa judul grup)* | Dashboard (`dashboard`) | **hanya role `developer` (Admin)**; disembunyikan dari agent |
 | | **Conversations** (`inbox.index`) | `inbox` |
-| | Escalations (`escalations.index`) | `manage escalations` |
+| | **Eskalasi** (menu induk yang dapat dilipat; `menu-toggle` + `menu-sub`) | tampil bila ada satu anak yang boleh dilihat |
+| | ↳ Kasus Eskalasi (`escalations.index`) | `manage escalations` |
+| | ↳ **Template Eskalasi** (`escalations.types.index`; mengonfigurasi tipe eskalasi dan template teks/email, 07.1) | `manage escalations` **dan** `manage ai center` |
 | *AI Knowledge* | Knowledge Base, Reply Templates, AI Instructions | `manage ai center` |
 | *Automation* | Workflows | `manage workflow` |
-| | Escalation Types | `manage ai center` |
 | *Advanced* | Template Variables, AI Logs | `manage ai center` |
 | *Reports* | Reports (`reports.index`) | `view reports` |
 | *Administration* | Users (`users.index`) | `manage users` |
 
-- **Conversations adalah menu (tautan), bukan judul grup.** Tiga menu utama (Dashboard, Conversations, Escalations) berada di bagian paling atas tanpa teks judul grup. Conversations membuka halaman tiga kolom ala GoHighLevel (2.7; isi diisi T6, 08.3).
+- **Conversations adalah menu (tautan), bukan judul grup.** Tiga menu utama (Dashboard, Conversations, Eskalasi) berada di bagian paling atas tanpa teks judul grup. Conversations membuka halaman tiga kolom ala GoHighLevel (2.7; isi diisi T6, 08.3).
 - Grup tanpa satu pun item yang boleh dilihat **tidak dirender** (judul grup ikut hilang).
 - **Rute yang belum ada dilewati:** setiap item memiliki nama rute; item dirender hanya bila `Route::has(nama)` dan izin terpenuhi. Dengan begitu kerangka T4 berfungsi sebelum tugas pemilik halaman (T6, T8, T9, T10) selesai, dan menu "menyala" otomatis saat rutenya ada. Daftar menu disimpan sebagai satu array di `partials/sidebar` (bukan tersebar di Blade).
+- **Eskalasi** adalah menu induk: mengeklik judulnya melipat/membuka submenu (`aria-expanded` diperbarui); submenu otomatis terbuka bila salah satu anaknya aktif. Anak "Template Eskalasi" memerlukan dua izin sekaligus (`manage escalations` + `manage ai center`), sehingga agent hanya melihat "Kasus Eskalasi". Bila sidebar terlipat (ikon), submenu disembunyikan dan baru tampil saat sidebar di-hover.
+- Item `role` (Dashboard) dan `can` (satu izin atau daftar izin, semuanya wajib) dicek bersama pengecekan `Route::has`.
 - Item aktif: `menu-item active` bila `request()->routeIs(pola)`; grup dengan item aktif otomatis terbuka (`open`) bila memakai submenu.
 - Mengakses URL tanpa izin tetap **403** (dijaga middleware T2); menyembunyikan menu bukan pengamanan.
 - Saat `layout-menu-collapsed` (≥ 1200 px): hanya ikon yang tampil; label muncul sebagai tooltip (`data-bs-toggle="tooltip"`, `data-bs-placement="right"`) dan sidebar melebar sementara saat hover (`layout-menu-hover`).
@@ -134,7 +138,8 @@ Aturan umum:
 
 Agar kerangka dapat dilihat dan diuji sendiri, T4 menyediakan halaman berikut (kecuali Conversations, controller/rutenya sudah ada dari T2):
 - **Conversations (kerangka)** (`GET /inbox`, `inbox.index`, `permission:inbox`; `InboxController` + `inbox/index.blade.php`): bingkai **tiga kolom** seperti GHL, masing-masing dengan keadaan kosong: **(a)** `#conversationListPanel` daftar customer (judul, kolom pencarian), **(b)** `#threadPanel` percakapan dengan customer terpilih (area pesan + kotak balasan), **(c)** `#infoPanel` detail profil customer. Di ≥ 1200 px ketiganya berdampingan (320 px | fleksibel | 340 px) setinggi layar; di < 1200 px panel menumpuk dan masing-masing menggulir di dalamnya. **T4 hanya bingkai statis tanpa data**; isi, polling, dan navigasi per panel dibangun di T6 (08.3), yang menggantikan `InboxController`.
-- **Dashboard sementara** (`dashboard.blade.php`): diubah memakai `layouts.app` (isi tetap "Anda berhasil login sebagai Admin/Agent"; tombol Logout dipindah ke menu pengguna navbar). T10 mengganti isinya.
+- **Dashboard sementara** (`dashboard.blade.php`): memakai `layouts.app`; isi "Anda berhasil login sebagai Admin"; tombol Logout ada di menu pengguna navbar. **Hanya untuk role `developer`**: agent yang membuka `/dashboard` dialihkan ke Conversations (lihat 02.11). T10 mengganti isinya.
+- **Eskalasi (kerangka)**: `GET /escalations` (`escalations.index`, `manage escalations`; `EscalationCaseController`, view `escalations/index`) dan `GET /escalations/types` (`escalations.types.index`, `manage escalations` + `manage ai center`; `EscalationTypeController`, view `escalations/types`, judul "Template Eskalasi"). Keduanya halaman kosong ber-keadaan-kosong; T9 menggantikannya dengan daftar kasus dan form template (07.1).
 - **Pengguna** (`users/index`, `users/form`; `UserController` T2): daftar (tabel responsif, tombol Tambah/Ubah/Hapus dengan konfirmasi SweetAlert2) dan form tambah/ubah; menggantikan penundaan G13.
 - **Profil** (`profile/index`; `ProfilController` T2): form profil dan ganti password; rute `GET /profil` (`profil.index`) ditambahkan di T4.
 Konfirmasi hapus memakai `<form data-confirm="...">` + `public/js/confirm-forms.js` (SweetAlert2).
@@ -154,3 +159,28 @@ Halaman 403/404/419/500 memakai tampilan sederhana yang konsisten dengan kerangk
 6. `grep -rni sneat resources public` kosong; tidak ada folder `public/sneat`; tidak ada galat konsol karena `bootstrap`/`Swal` tidak terdefinisi.
 7. Logo bulat `logo-profil.jpg` tampil di panel sidebar. Halaman Conversations (kerangka) memuat tiga panel dan tertutup untuk pengguna tanpa izin `inbox`.
 8. Halaman Pengguna dan Profil dapat dipakai dengan kerangka ini (CRUD pengguna dan ganti password berfungsi seperti kriteria 09.6).
+9. Menu **Eskalasi** dapat dilipat dan berisi "Kasus Eskalasi" dan "Template Eskalasi"; agent hanya melihat "Kasus Eskalasi"; halaman Template Eskalasi 403 untuk agent; submenu terbuka otomatis pada halaman anaknya.
+10. Navbar menampilkan **jam lokal** perangkat (zona waktu perangkat, tiap detik, berhenti saat tab tersembunyi, tanpa permintaan ke server) dan **tombol mode gelap/terang** yang menyimpan pilihan di `localStorage.theme`, diterapkan sebelum render pertama (tanpa berkedip), dan mengikuti `prefers-color-scheme` bila belum ada pilihan.
+11. **Agent langsung ke Conversations** setelah login; menu dan halaman Dashboard tidak tersedia untuk agent (`/dashboard` dialihkan); Admin tetap ke Dashboard.
+
+## 2.10 Jam lokal dan mode gelap/terang (navbar)
+
+**Jam lokal** (`#app-clock`, `public/js/app-clock.js`):
+- Menampilkan **waktu perangkat pengguna** dalam zona waktu perangkat (`Intl.DateTimeFormat('id-ID', …)`; zona dari `Intl.DateTimeFormat().resolvedOptions().timeZone`), format `HH:mm:ss` (24 jam) pada `<time id="app-clock-time" datetime="ISO8601">`, dan tanggal singkat (mis. `Sel, 1 Des 2026`) pada `#app-clock-date`. Tooltip (`title`) memuat nama zona waktu.
+- **Murni sisi klien**: tidak ada permintaan ke server dan tidak memakai waktu server. Diperbarui tiap 1 detik, **berhenti saat tab tersembunyi** (`visibilitychange`) dan lanjut saat terlihat.
+- Responsif: ≥ 992 px jam + tanggal; 768–991 px jam saja dengan ikon; < 768 px jam saja tanpa ikon (ukuran lebih kecil). Tidak boleh membuat navbar membungkus (2.4).
+- Aksesibilitas: `role="timer"`, `aria-live="off"` (tidak diumumkan tiap detik).
+
+**Mode gelap/terang** (`#theme-toggle`, `public/js/app-theme.js`):
+- Tombol ikon di navbar (`bx-moon` saat terang, `bx-sun` saat gelap), `aria-pressed`, dan `aria-label` ("Aktifkan mode gelap"/"Aktifkan mode terang").
+- Tema disimpan di `localStorage.theme` (`'light'` | `'dark'`) dan diterapkan sebagai `data-bs-theme` pada `<html>` (Bootstrap 5.3 mengatur komponennya sendiri). Tanpa pilihan tersimpan dipakai preferensi perangkat (`prefers-color-scheme`) dan mengikuti perubahannya.
+- **Diterapkan sebelum render pertama** oleh skrip kecil sinkron di `<head>` (sebelum CSS dimuat) agar tidak berkedip.
+- `public/css/app.css` memakai variabel `--app-surface`, `--app-body-bg`, `--app-border-color`, `--app-menu-color`, `--app-muted` dengan nilai khusus di `[data-bs-theme="dark"]`; tidak ada warna latar tetap (`#fff`) pada kerangka. Dialog SweetAlert2 mengikuti tema aktif.
+- Berlaku untuk halaman setelah login (`layouts/app`); halaman tamu dan halaman galat tetap tema terang.
+
+## 2.11 Halaman tujuan setelah login (agent tidak melihat dashboard)
+
+- Setiap pengguna punya **halaman tujuan** (`User::homeRoute()`): role `developer` (Admin) → `dashboard`; pengguna ber-izin `inbox` (agent) → `inbox.index` (Conversations); selain itu → `dashboard`.
+- Setelah login sukses, pengguna **langsung** diarahkan ke halaman tujuannya (satu redirect). Pengguna yang sudah login dan membuka `/login` juga dialihkan ke halaman tujuannya. Logo/nama di kepala sidebar menaut ke halaman tujuan.
+- **Dashboard disembunyikan dari agent**: tanpa menu Dashboard, dan `GET /dashboard` oleh pengguna yang halaman tujuannya bukan dashboard dialihkan ke halaman tujuannya (bukan 403). `GET /` tetap dialihkan ke `/dashboard` (lalu ke halaman tujuan bagi agent).
+

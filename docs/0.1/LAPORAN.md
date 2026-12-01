@@ -217,3 +217,30 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 - **SDD direvisi:** `KEPUTUSAN.md` V10, G33.
 - **Perintah uji:** `php artisan test --filter=Layout`, `php artisan test --filter=Auth`, `vendor/bin/pint --test`. Cek manual: ikon bulat tampak jelas di sidebar (terbuka dan terlipat), menu Conversations membuka tiga panel, di 375 px panel menumpuk.
 - **Belum dijalankan/diuji.**
+
+### T4 — Revisi pemilik (V11): menu Eskalasi, jam lokal, mode gelap/terang, agent langsung ke Conversations
+
+**Berkas dibuat/diubah**
+- Dibuat: `app/Http/Controllers/{EscalationCaseController,EscalationTypeController}.php`; `resources/views/escalations/{index,types}.blade.php`; `public/js/{app-clock,app-theme}.js`; `tests/Feature/Layout/HomeRedirectTest.php`.
+- Diubah: `resources/views/partials/{sidebar,navbar}.blade.php` (menu induk Eskalasi dengan submenu, Dashboard hanya Admin, jam + tombol tema), `resources/views/layouts/app.blade.php` (skrip tema sebelum render pertama, skrip jam/tema), `public/css/app.css` (variabel tema gelap, gaya jam, submenu), `public/js/app-shell.js` (`aria-expanded` submenu), `public/js/confirm-forms.js` (SweetAlert2 ikut tema), `app/Models/User.php` (`homeRoute()`), `app/Http/Controllers/{DashboardController,Auth/LoginController}.php`, `bootstrap/app.php` (`redirectUsersTo`), `routes/web.php` (`/escalations`, `/escalations/types`).
+- Tes: `tests/Feature/Layout/AppLayoutTest.php` (ditulis ulang), `tests/Feature/Layout/HomeRedirectTest.php`, `tests/Feature/Auth/DashboardTest.php` (disesuaikan: agent tidak lagi melihat dashboard).
+- Dokumen: `KEPUTUSAN.md` (V11, G34–G36), `JOURNEY.md`.
+
+**Perilaku**
+- Sidebar: Dashboard (hanya Admin), Conversations, **Eskalasi** (induk dapat dilipat → Kasus Eskalasi; Template Eskalasi hanya Admin). "Escalations" dan "Escalation Types" lama dihapus.
+- Navbar: jam lokal perangkat (HH:mm:ss + tanggal, tooltip zona waktu), tombol mode gelap/terang (disimpan di `localStorage.theme`, mengikuti preferensi perangkat bila belum dipilih).
+- Login: agent → `/inbox`; Admin → `/dashboard`. `/dashboard` untuk agent dialihkan ke `/inbox`.
+
+**Cek manual di peramban**
+1. Jam berjalan tiap detik sesuai jam perangkat; pindah zona waktu perangkat → jam ikut; tab disembunyikan → berhenti.
+2. Klik ikon bulan/matahari: seluruh halaman (sidebar, navbar, kartu, tabel, tiga panel Conversations) berganti tema; muat ulang tidak berkedip; hapus `localStorage.theme` → mengikuti tema sistem.
+3. Admin: menu Eskalasi terbuka/tertutup, dua anak tampil. Agent: hanya "Kasus Eskalasi"; `/escalations/types` → 403.
+4. Agent login → langsung Conversations, tanpa menu Dashboard; `/dashboard` → Conversations.
+5. Responsif: jam+tanggal ≥992 px, jam saja <768 px; navbar tidak membungkus pada 320 px.
+
+**Perintah untuk pemilik**
+- `php artisan test --filter=Layout`
+- `php artisan test --filter=Auth`
+- `vendor/bin/pint --test`
+
+**Belum dijalankan/diuji.**

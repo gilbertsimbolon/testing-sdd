@@ -223,6 +223,20 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 7d — T4 revisi pemilik (menu Eskalasi, jam, tema, agent ke Conversations)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  masih ada revisi. 1. buatkan menu eskalasi yang didalamnya untuk mengonfigurasikan template eskalasi terkait di sidebar; 2. buatkan fitur jam yang mengambil waktu lokal pengguna dan mode gelap dan terang pada header/navbar; 3; pastikan ketika agent yang login langsung diarahkan ke halaman conversation dan menyembunyikan halaman dashboard.
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** menu induk Eskalasi (Kasus Eskalasi, Template Eskalasi) dengan kerangka halaman; jam lokal dan mode gelap/terang di navbar; `homeRoute()` dan pengalihan dashboard untuk agent; tes dan SDD (T4, T2, T6, T9, T10, 11) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V11, G34–G36.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 
