@@ -34,14 +34,14 @@
                 </button>
             </div>
 
-            <div id="inboxSearchBox" class="inbox-rail-panel" role="search">
+            <div id="inboxSearchBox" class="inbox-rail-panel" role="search" data-search-url="{{ route('inbox.search') }}">
                 <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm" class="conversation-search">
                     @if ($filter !== 'all')
                         <input type="hidden" name="filter" value="{{ $filter }}">
                     @endif
                     <div class="conversation-search-bar">
                         <i class="bx bx-search" aria-hidden="true"></i>
-                        <input type="search" id="inboxSearchInput" name="q" value="{{ $search }}" placeholder="Cari nama, email, atau telepon"
+                        <input type="search" id="inboxSearchInput" name="q" value="{{ $search }}" placeholder="Cari nama, email, atau nomor telepon"
                                aria-label="Cari customer" autocomplete="off" enterkeyhint="search">
                         @if ($search !== '')
                             <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}"
@@ -51,6 +51,8 @@
                         @endif
                     </div>
                 </form>
+
+                <div id="inboxSearchResults" class="search-results" aria-live="polite"></div>
             </div>
 
             <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"
@@ -171,4 +173,5 @@
     <script src="{{ asset('js/inbox-polling.js') }}"></script>
     <script src="{{ asset('js/inbox-selection.js') }}"></script>
     <script src="{{ asset('js/inbox-time.js') }}"></script>
+    <script src="{{ asset('js/inbox-search.js') }}"></script>
 @endpush

@@ -313,3 +313,19 @@
 |---|---|
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (sidebar ikon kolom tersendiri berisi bar pencarian, radius sedang) |
 | `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas `inbox-rail*` kembali), 02.7 |
+
+## Revisi pemilik setelah V18 (V19): panel pencarian meniru GHL
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V19 | Pemilik menempelkan spesifikasi tertulis "Recreate GoHighLevel Conversation Search Panel" (merujuk dua screenshot yang **tidak ikut terlampir**): hanya panel pencarian dan interaksinya; placeholder "Cari nama, email, atau nomor telepon"; hasil muncul **di bawah input dalam panel**; ada keadaan kosong; ada cara kembali ke sidebar sebelumnya; input auto-fokus; jangan mendesain ulang halaman | Menggantikan perilaku V18 "Enter menampilkan hasil di kolom conversations" untuk panel (pencarian lewat URL `?q=` tetap menyaring daftar). |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G56 | T6 | 08.3 | (1) **Screenshot referensi tidak terlihat oleh agen**; kemiripan visual (lebar panel, jarak, tinggi input) hanya mengikuti deskripsi tertulis dan desain sidebar yang sudah ada (strip ikon 56 px, ikon search di kotak biru muda, pembatas vertikal, panel putih, input bersudut sedang dengan fokus biru halus). Perlu dibandingkan manual dengan screenshot. (2) **Sidebar asli GHL yang disebut spesifikasi (tombol New Conversation dan Import, kolom pencarian bawaan, My Inbox: All / Assigned to me / Followed by me / Team inbox / Internal chat, Views: Create view, C360) tidak ada di aplikasi ini** dan **tidak ditambahkan**: spesifikasi melarang mendesain ulang, dan itu fitur besar tersendiri (butuh data GHL: assignee, follower, view). Daftar percakapan kita tetap kolom dengan tab Unread/All/Recent/Starred. Bila Anda ingin sidebar itu dibangun, itu tugas terpisah. (3) Pencarian panel memakai **pencarian percakapan GHL** (nama/email/telepon kontak yang punya percakapan); kontak tanpa percakapan tidak ditemukan. (4) Cari otomatis saat mengetik (jeda 300 ms, minimal 2 karakter) dan saat Enter, tanpa muat ulang; hasil maksimum 20 (limit halaman GHL), tanpa paginasi. (5) Cara kembali: ikon search, tombol panah, atau Esc; tidak ada tombol "kembali" tambahan agar tidak menambah komponen. (6) Input auto-fokus saat panel dibuka (sudah ada dari V16). |
+
+### Revisi SDD yang diterapkan langsung (V19, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (placeholder, hasil di dalam panel, keadaan kosong, `inbox.search`, cara kembali) |

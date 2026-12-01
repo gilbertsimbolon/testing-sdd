@@ -174,11 +174,13 @@
     }
 
     document.addEventListener('click', function (event) {
-        var link = event.target.closest('.conversation-item');
+        var link = event.target.closest('.conversation-item, .search-result');
 
         if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
             event.preventDefault();
-            openConversation(link.href, link.closest('.conversation-row').getAttribute('data-conversation-id'), true);
+            openConversation(link.href, link.classList.contains('search-result')
+                ? link.getAttribute('data-conversation-id')
+                : link.closest('.conversation-row').getAttribute('data-conversation-id'), true);
 
             return;
         }

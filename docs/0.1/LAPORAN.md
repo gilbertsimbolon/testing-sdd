@@ -430,3 +430,28 @@ Keputusan: `KEPUTUSAN.md` V17, G54.
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V19): panel pencarian meniru GHL
+
+**Catatan penting:** screenshot referensi di spesifikasi **tidak terlihat oleh agen**; hasil ini mengikuti deskripsi tertulis. Elemen sidebar GHL yang disebut (New Conversation, Import, My Inbox, Views) **tidak ada di aplikasi ini dan tidak ditambahkan** (lihat `KEPUTUSAN.md` G56).
+
+**Perubahan (hanya panel pencarian)**
+- Placeholder menjadi **"Cari nama, email, atau nomor telepon"**.
+- **Hasil tampil di bawah input di dalam panel**, bukan di kolom conversations: mencari saat mengetik (jeda 300 ms, min. 2 karakter) atau saat **Enter**, tanpa muat ulang. Tiap hasil: avatar, nama tebal, email · telepon; klik membuka percakapan. **Keadaan kosong** "Tidak ada hasil untuk …", "Mencari…" saat memuat, dan pesan galat.
+- Endpoint baru `GET /inbox/search?q=` (`inbox.search`, JSON, dari pencarian percakapan GHL, tanpa membuat baris lokal).
+- **Cara kembali** ke sidebar sebelumnya: ikon search, tombol panah, atau **Esc** di dalam panel. Input tetap auto-fokus saat panel dibuka.
+- Tidak ada perubahan pada navigasi, daftar, tab, thread, atau profil.
+
+**Berkas:** dibuat `public/js/inbox-search.js`, `tests/Feature/Inbox/InboxSearchTest.php`; diubah `app/Http/Controllers/InboxController.php` (`search`), `routes/web.php`, `resources/views/inbox/index.blade.php` (placeholder, area hasil, `data-search-url`), `public/js/inbox-navigation.js` (klik hasil), `public/css/app.css` (baris hasil, pesan kosong), `tests/Feature/Inbox/InboxPageTest.php` (placeholder), SDD `T6/08` (8.3).
+
+**Tes baru:** hasil berdasarkan nama/email/telepon dan tautannya, `query`+`limit` ke GHL, tidak membuat baris lokal, kurang dari 2 karakter tanpa request, trim dan batas 100 karakter, nama cadangan (email, telepon, "Tanpa nama"), hasil kosong, 502 dan 503, rute `/inbox/search` bukan id percakapan, tidak di-cache, izin `inbox`, struktur panel (placeholder, input di atas, area hasil di bawah, tanpa judul/tombol), skrip (debounce, AbortController, Enter tanpa muat ulang, Esc, tanpa `innerHTML`), klik hasil membuka percakapan, `?q=` di URL tetap menyaring daftar.
+
+**Cek manual di peramban (bandingkan dengan screenshot GHL)**
+1. Klik ikon search: panel terbuka, input langsung fokus; ikon dalam kotak biru muda, ada pembatas vertikal, panel putih bersih.
+2. Ketik nama/email/nomor telepon: hasil muncul di bawah input; Enter mencari langsung; tidak ada yang cocok → pesan kosong.
+3. Klik hasil → thread terbuka di kolom tengah; Esc/ikon/panah → kembali.
+4. Lebar panel, jarak, tinggi input, dan warna sesuai screenshot? Beri tahu selisihnya.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`.
+
+**Belum dijalankan/diuji.**

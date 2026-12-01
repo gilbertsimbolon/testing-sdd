@@ -35,6 +35,7 @@ Route::middleware('auth')->group(function () {
         Route::middleware('nostore.json')->group(function () {
             Route::get('/', [InboxController::class, 'index'])->name('index');
             Route::post('/bulk', [InboxController::class, 'bulk'])->name('bulk');
+            Route::get('/search', [InboxController::class, 'search'])->name('search');
             Route::get('/{conversation}', [InboxController::class, 'show'])->name('show');
             Route::get('/{conversation}/messages', [InboxController::class, 'messages'])->name('messages');
             Route::put('/{conversation}/status', [InboxController::class, 'updateStatus'])->name('status');

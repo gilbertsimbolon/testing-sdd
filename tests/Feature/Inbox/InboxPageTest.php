@@ -522,7 +522,7 @@ test('the opened sidebar shows a search bar directly: icon inside, placeholder, 
     expect($form)->toContain('method="GET"')->toContain('action="'.route('inbox.index').'"')
         ->toContain('<i class="bx bx-search"')
         ->toContain('type="search"')->toContain('name="q"')
-        ->toContain('placeholder="Cari nama, email, atau telepon"')
+        ->toContain('placeholder="Cari nama, email, atau nomor telepon"')
         ->not->toContain('<button')->not->toContain('type="submit"')->not->toContain('Cari</button>')
         ->and(substr_count($form, '<input'))->toBe(1)
         ->and($panel)->not->toContain('<h2')

@@ -335,6 +335,17 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9g — T6 revisi pemilik (panel pencarian meniru GHL)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):** spesifikasi tertulis "Task: Recreate GoHighLevel Conversation Search Panel" (panel pencarian saja; placeholder "Cari nama, email, atau nomor telepon"; hasil di bawah input; keadaan kosong; cara kembali; tanpa mendesain ulang halaman). Dua screenshot yang dirujuk tidak ikut terlampir.
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** hasil pencarian di dalam panel (`inbox.search`), placeholder baru, keadaan kosong, Esc/ikon/panah untuk kembali; tes dan SDD T6 direvisi. Elemen sidebar GHL yang tidak ada di aplikasi tidak ditambahkan. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik; bandingkan dengan screenshot)
+- **Keputusan baru:** `KEPUTUSAN.md` V19, G56.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 
