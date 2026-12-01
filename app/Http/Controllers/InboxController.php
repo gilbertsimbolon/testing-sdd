@@ -144,40 +144,6 @@ class InboxController extends Controller
         return response()->json(['updated' => $anchors->count(), 'failed' => $failed]);
     }
 
-    /**
-     * Results of the search panel of the sidebar: conversations whose contact
-     * name, email or phone matches. Fewer than 2 characters give no results.
-     */
-    public function search(Request $request): JsonResponse
-    {
-        $query = mb_substr(trim((string) $request->query('q', '')), 0, 100);
-
-        if (mb_strlen($query) < 2) {
-            return response()->json(['results' => []]);
-        }
-
-        if (! $this->ghlConfigured()) {
-            return response()->json(['message' => 'GoHighLevel belum dikonfigurasi.'], 503);
-        }
-
-        $result = $this->list->list('all', $query, null, null);
-
-        if ($result['error']) {
-            return response()->json(['message' => 'Pencarian tidak dapat dimuat dari GoHighLevel. Coba lagi sebentar lagi.'], 502);
-        }
-
-        return response()->json([
-            'results' => $result['items']->map(fn (GhlConversationListItem $item): array => [
-                'id' => $item->ghlConversationId,
-                'name' => $item->contactName ?: ($item->contactEmail ?: ($item->contactPhone ?: 'Tanpa nama')),
-                'email' => $item->contactEmail,
-                'phone' => $item->contactPhone,
-                'preview' => $item->preview,
-                'url' => route('inbox.index', ['conversation' => $item->ghlConversationId]),
-            ])->values(),
-        ]);
-    }
-
     public function toggleStar(string $conversation): JsonResponse
     {
         $anchor = $this->anchorOrFail($conversation);

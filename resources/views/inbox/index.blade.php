@@ -17,7 +17,7 @@
 @endphp
 
 @section('content')
-    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="closed"
+    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="open"
          data-star-url-template="{{ route('inbox.star', '__ID__') }}"
          data-read-url-template="{{ route('inbox.read.toggle', '__ID__') }}"
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
@@ -28,13 +28,13 @@
         <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
             <div class="inbox-rail-icons">
                 <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
-                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="false"
+                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="true"
                         aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
                     <i class="bx bx-search"></i>
                 </button>
             </div>
 
-            <div id="inboxSearchBox" class="inbox-rail-panel" role="search" data-search-url="{{ route('inbox.search') }}">
+            <div id="inboxSearchBox" class="inbox-rail-panel" role="search">
                 <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm" class="conversation-search">
                     @if ($filter !== 'all')
                         <input type="hidden" name="filter" value="{{ $filter }}">
@@ -51,12 +51,10 @@
                         @endif
                     </div>
                 </form>
-
-                <div id="inboxSearchResults" class="search-results" aria-live="polite"></div>
             </div>
 
             <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"
-                    aria-controls="inboxSearchBox" aria-expanded="false"
+                    aria-controls="inboxSearchBox" aria-expanded="true"
                     aria-label="Buka atau tutup panel pencarian" title="Buka/tutup panel">
                 <i class="bx bx-chevron-right"></i>
             </button>
@@ -173,5 +171,4 @@
     <script src="{{ asset('js/inbox-polling.js') }}"></script>
     <script src="{{ asset('js/inbox-selection.js') }}"></script>
     <script src="{{ asset('js/inbox-time.js') }}"></script>
-    <script src="{{ asset('js/inbox-search.js') }}"></script>
 @endpush

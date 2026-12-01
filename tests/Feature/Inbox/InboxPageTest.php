@@ -500,13 +500,13 @@ test('the search lives in a sidebar on the left that opens and closes: icon stri
 
     $response->assertOk()
         ->assertSeeInOrder(['id="inboxRail"', 'id="inboxSearchToggle"', 'id="inboxSearchBox"', 'id="inboxRailHandle"', 'id="conversationListPanel"'], false)
-        ->assertSee('data-rail="closed"', false)
+        ->assertSee('data-rail="open"', false)
         ->assertSee('aria-label="Cari percakapan"', false)
         ->assertSee('aria-label="Buka atau tutup panel pencarian"', false)
         ->assertDontSee('inbox-flyout', false);
 
     expect(substr_count($response->getContent(), 'data-inbox-toggle="rail"'))->toBe(2)
-        ->and($response->getContent())->toMatch('/id="inboxRailHandle"[^>]*aria-controls="inboxSearchBox" aria-expanded="false"/')
+        ->and($response->getContent())->toMatch('/id="inboxRailHandle"[^>]*aria-controls="inboxSearchBox" aria-expanded="true"/')
         ->and($response->getContent())->toMatch('/id="inboxRailHandle".*?<i class="bx bx-chevron-right"><\/i>/s');
 });
 
@@ -558,15 +558,15 @@ test('the search bar has gently rounded corners, not a pill and not square', fun
         ->and($css)->toContain('.conversation-search-bar')->toContain('padding: .5rem 2rem .5rem 2.35rem');
 });
 
-test('a search in the URL keeps the list visible, highlights the icon and does not open the search mode', function () {
+test('a search in the URL keeps the sidebar open, the list visible and highlights the icon', function () {
     fakeInboxGhl();
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi', 'filter' => 'starred']))->getContent();
 
     expect($content)
-        ->toContain('data-rail="closed"')
+        ->toContain('data-rail="open"')
         ->toMatch('/id="inboxSearchToggle" class="inbox-rail-btn is-active"/')
-        ->toMatch('/id="inboxRailHandle"[^>]*aria-expanded="false"/')
+        ->toMatch('/id="inboxRailHandle"[^>]*aria-expanded="true"/')
         ->toContain('name="q" value="budi"')
         ->toContain('conversation-tabs');
 });
@@ -903,7 +903,7 @@ test('the browser re-renders the time in the local time zone and the poll ignore
         ->and($polling)->toContain('<time')->toContain('title=');
 });
 
-test('the rail script swaps the list for the search panel from the icon and the arrow and starts closed every time', function () {
+test('the rail script opens and closes the sidebar from the icon and the arrow', function () {
     $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
 
     expect($navigation)->toContain('data-inbox-toggle="rail"')->toContain('setRail')->toContain('data-rail')

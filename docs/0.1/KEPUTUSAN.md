@@ -345,3 +345,9 @@
 | # | Perubahan | Catatan |
 |---|---|---|
 | V21 | Pemilik: perilakunya seperti logo di sidebar utama (terbuka: ikon + teks; tertutup: hanya ikon). | **Membatalkan V20 (G57)**: kolom daftar dan tab tidak lagi disembunyikan; rail melebar 56 px ke 300 px dan di dalamnya bar pencarian + hasil. Kembali ke perilaku V18/V19. |
+
+## Revisi pemilik setelah V21 (V22): mengikuti screenshot layout GHL
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V22 | Pemilik menaruh `public/img/layout-halaman-conversations.png`. Di GHL, sidebar kiri terbuka secara default dan berisi bar Search; panah kecil di tengah tepi kanannya menutupnya. Daftar (Unread/All/Recent/Starred, Select all) di kolom sebelahnya. | Sidebar sekarang terbuka by default; dropdown hasil dan endpoint `inbox.search` (V19, G56) **dibatalkan**: Enter memfilter kolom conversations (V16). Tombol New conversation, Import, My inbox, Views di screenshot belum dibangun (G56 butir 2 tetap). |

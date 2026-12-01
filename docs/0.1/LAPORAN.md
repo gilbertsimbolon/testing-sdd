@@ -463,3 +463,7 @@ Klik ikon search: tab dan kolom daftar hilang, panel pencarian menyatu dengan st
 ### T6 — Revisi pemilik (V21): membatalkan V20
 
 Sidebar kiri hanya berubah lebar (ikon saja ↔ ikon + bar pencarian, 300 px); kolom daftar dan tab tetap tampil. **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V22): mengikuti screenshot GHL
+
+Sidebar kiri terbuka default dengan bar Search; panah di tengah tepi kanan menutupnya jadi ikon saja; Enter memfilter kolom conversations. Dihapus: `public/js/inbox-search.js`, `inbox.search`, area hasil, CSS hasil. **Belum dijalankan/diuji.**

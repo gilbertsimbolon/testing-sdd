@@ -367,3 +367,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9i — T6 revisi pemilik (V21)
 - **Prompt (verbatim):** begini sama seperti logo yang ada di sidebar utama yang kamu buat. ketika dibuka kan ada teks AI EMAIL ASSISTANT ketika ditutup hanya muncul icon. yang begitu saya maksud
 - **Keluaran:** V20 dibatalkan; rail melebar tanpa menyembunyikan daftar. Keputusan: V21.
+
+### Langkah 9j — T6 revisi pemilik (V22)
+- **Prompt (verbatim):** silahkan cek di folder public/img saya sudah tampilkan disitu
+- **Keluaran:** screenshot dibaca; sidebar terbuka default, dropdown hasil dibatalkan. Keputusan: V22.
