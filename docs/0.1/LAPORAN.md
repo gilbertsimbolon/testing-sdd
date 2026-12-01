@@ -171,3 +171,39 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 - **Diubah:** migrasi `..._000004_create_conversations_and_messages_tables.php` (tanpa `gmail_account_id`, `gmail_thread_id`, unik `(gmail_account_id, gmail_thread_id)`, `messages.gmail_message_id`), `app/Models/Conversation.php` (fillable, relasi `gmailAccount`, impor `BelongsTo`), `app/Models/Message.php` (fillable), `tests/Feature/ModelData/SchemaTest.php` (tabel, kolom, indeks unik, tes nullable), `tests/Feature/ModelData/EncryptedCastsTest.php` (dua tes enkripsi Gmail diganti tes "tidak ada tabel/kolom Gmail").
 - **Sengaja dipertahankan:** izin `manage gmail` di `RolePermissionSeeder` dan probe `/probe/gmail-config` di `PermissionTest` (jumlah 20 izin tetap; tidak dipakai rute mana pun).
 - **Perintah untuk pemilik:** karena migrasi T1 diedit langsung, jalankan `php artisan migrate:fresh --seed` (hanya dev/lokal), lalu `php artisan config:clear`, `php artisan test --filter=ModelData`, `php artisan test --filter=Auth`, `vendor/bin/pint --test`.
+
+## T4 — Kerangka antarmuka (layout, sidebar, navbar, responsif)
+
+**Berkas dibuat/diubah**
+- Dibuat: `resources/views/layouts/app.blade.php`; `resources/views/partials/{navbar,sidebar}.blade.php`; `resources/views/users/{index,form}.blade.php`; `resources/views/profile/index.blade.php`; `resources/views/errors/{layout,403,404,419,500}.blade.php`; `public/js/{app-shell,confirm-forms}.js`.
+- Diubah: `public/css/app.css` (kelas pengganti Sneat + media query `1199.98px`/`767.98px` + `prefers-reduced-motion`), `resources/views/dashboard.blade.php` (memakai `layouts.app`; Logout kini di menu pengguna navbar), `app/Http/Controllers/UserController.php` (`create`/`edit` → `users.form`), `app/Http/Controllers/ProfilController.php` (`index`), `routes/web.php` (`GET /profil`).
+- Tes: `tests/Feature/Layout/{AppLayoutTest,AppPagesTest}.php`.
+- Dokumen: `KEPUTUSAN.md` (G30–G32), `JOURNEY.md`.
+
+**Tes dan kriteria 02.9**
+- #1 struktur layout + viewport + toggle beraria + overlay + skip link (`AppLayoutTest`).
+- #2 menu per izin, grup kosong tidak dirender, item muncul saat rutenya ada, item tersembunyi bukan pengganti 403 (`AppLayoutTest`).
+- #3 navbar: nama, label `Admin`/`Agent`, Profil, Logout untuk kedua role (`AppLayoutTest`, `DashboardTest`).
+- #4 CSS memuat semua kelas dan media query; skrip memuat Esc/overlay/1200 px (`AppLayoutTest`).
+- #6 tidak ada `sneat` di `resources`/`public` (`AppLayoutTest`).
+- #7 halaman Pengguna, form, Profil, dan halaman galat (`AppPagesTest`).
+- **#5 responsif (320/375/1024/1280 px) hanya bisa diperiksa manual di peramban**; Pest tidak menguji JS/CSS visual.
+
+**Yang perlu Anda cek manual di peramban** (login sebagai `administrator@katalis.app`, lalu `agent@katalis.app`)
+1. 1280 px: sidebar tetap; klik toggle melipat jadi ikon, muat ulang halaman tetap terlipat tanpa berkedip; hover memperluas sementara; tooltip muncul saat terlipat.
+2. 1024 px dan 375 px: sidebar tersembunyi; toggle membuka panel geser; menutup lewat klik latar, Esc, dan klik menu; scroll halaman terkunci saat terbuka.
+3. 320 px: tidak ada scroll horizontal halaman; tabel Pengguna menggulir di dalam kartunya; navbar tidak membungkus.
+4. Menu pengguna (avatar) membuka dropdown: Profil dan Logout.
+
+**Perintah untuk pemilik (tidak dijalankan agen)**
+- `php artisan test --filter=Layout`
+- `php artisan test --filter=Auth` (DashboardTest, PermissionTest, UserManagementTest, ProfileTest)
+- `vendor/bin/pint --test`
+
+**Paket baru:** tidak ada (Bootstrap, Boxicons, Chart.js, SweetAlert2 dari CDN).
+
+**Butir ambigu/asumsi:** `KEPUTUSAN.md` G30–G32. Pustaka CDN butuh internet saat membuka halaman.
+
+**Usulan pesan komit:** `feat: add T4 app shell (layout, sidebar, navbar, responsive CSS, users and profile pages)`
+
+**Belum dijalankan/diuji.**

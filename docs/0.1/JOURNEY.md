@@ -23,7 +23,7 @@
 | 4 | T1 model-data | 13.3 | [x] kode ditulis, belum diuji |
 | 5 | T2 autentikasi | 13.3 | [x] kode ditulis, belum diuji |
 | 6 | T3 ai-provider | 13.3 | [x] kode ditulis, belum diuji |
-| 7 | T4 kerangka-antarmuka (dulu T4 gmail, V9) | 13.3 | SDD direvisi, kode belum ditulis |
+| 7 | T4 kerangka-antarmuka (dulu T4 gmail, V9) | 13.3 | [x] kode ditulis, belum diuji |
 | 8 | T5 ghl | 13.3 | |
 | 9 | T6 inbox-antarmuka | 13.3 | |
 | 10 | T7 pipeline-generate-reply | 13.3 | |
@@ -193,6 +193,20 @@
 - **Review manual:** (diisi pemilik)
 - **Keputusan baru:** `KEPUTUSAN.md` V9, G27–G29 (G28 dan G29 menunggu keputusan pemilik).
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 7b — T4 kerangka antarmuka (eksekusi)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  lanjutkan ke T4
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt singkat dari pemilik; agen membaca `T4-kerangka-antarmuka/SDD.md` dan `02-kerangka-antarmuka.md`.
+- **Keluaran agen (ringkas):** layout, navbar, sidebar per izin, CSS responsif, skrip kerangka, halaman Dashboard/Pengguna/Profil/galat, dan tes `tests/Feature/Layout`. Rincian di `LAPORAN.md`. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik; cek responsif 1280/1024/375/320 px, lihat LAPORAN)
+- **Keputusan baru:** `KEPUTUSAN.md` G30–G32.
+- **Revisi SDD yang diusulkan:** hanya penyesuaian kecil pada T4 `SDD.md` dan 02.7.
 - **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt

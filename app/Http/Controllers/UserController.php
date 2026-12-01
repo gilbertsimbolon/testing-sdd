@@ -20,7 +20,7 @@ class UserController extends Controller
 
     public function create(): View
     {
-        return view('users.create');
+        return view('users.form', ['user' => new User]);
     }
 
     public function store(StoreUserRequest $request): RedirectResponse
@@ -37,7 +37,7 @@ class UserController extends Controller
 
     public function edit(User $user): View
     {
-        return view('users.edit', ['user' => $user->load('roles')]);
+        return view('users.form', ['user' => $user->load('roles')]);
     }
 
     public function update(UpdateUserRequest $request, User $user): RedirectResponse

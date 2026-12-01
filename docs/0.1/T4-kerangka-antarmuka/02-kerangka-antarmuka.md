@@ -134,6 +134,7 @@ Agar kerangka dapat dilihat dan diuji sendiri, T4 menyediakan halaman yang contr
 - **Dashboard sementara** (`dashboard.blade.php`): diubah memakai `layouts.app` (isi tetap "Anda berhasil login sebagai Admin/Agent"; tombol Logout dipindah ke menu pengguna navbar). T10 mengganti isinya.
 - **Pengguna** (`users/index`, `users/form`; `UserController` T2): daftar (tabel responsif, tombol Tambah/Ubah/Hapus dengan konfirmasi SweetAlert2) dan form tambah/ubah; menggantikan penundaan G13.
 - **Profil** (`profile/index`; `ProfilController` T2): form profil dan ganti password; rute `GET /profil` (`profil.index`) ditambahkan di T4.
+Konfirmasi hapus memakai `<form data-confirm="...">` + `public/js/confirm-forms.js` (SweetAlert2).
 Halaman 403/404/419/500 memakai tampilan sederhana yang konsisten dengan kerangka (`errors/*`, tanpa bocoran jejak tumpukan di produksi).
 
 ## 2.8 Aksesibilitas minimum

@@ -142,3 +142,11 @@
 | `T9-eskalasi/07-escalation.md` | kanal kirim |
 | `T10-dashboard-reports/08-dashboard-reports.md`, `SDD.md` | percakapan terbaru, metrik tanpa sumber |
 | `cara-menjalankan-sdd-0.1.md` | rujukan 8.1a, jaringan di tes, D16 |
+
+## Celah SDD — T4 (kode ditulis)
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G30 | T4 | 02.5 | Nama rute item sidebar untuk tugas berikutnya ditentukan agen dan **harus dipakai atau disesuaikan** oleh T6/T8/T9/T10: `inbox.index`, `escalations.index`, `reports.index`, `ai-center.knowledge-bases.index`, `ai-center.reply-templates.index`, `ai-center.instructions.index`, `ai-center.workflows.index`, `ai-center.escalation-types.index`, `ai-center.template-variables.index`, `ai-center.logs.index`. Bila tugas itu memakai nama lain, ubah array di `partials/sidebar.blade.php` (satu tempat); item muncul otomatis saat rutenya ada. |
+| G31 | T4 | 02.2 | Skrip dipecah dua: `public/js/app-shell.js` (kerangka) dan `public/js/confirm-forms.js` (konfirmasi hapus `form[data-confirm]`). Status "terbuka/tertutup" sidebar sebagai `layout-menu-open` pada `<html>`; `aria-expanded` mengikuti keadaan sidebar (desktop: terbuka = tidak terlipat). Tooltip item menu hanya aktif saat sidebar terlipat dan tidak sedang di-hover. |
+| G32 | T4 | 02.7 | `DashboardController` tidak diubah (hanya view). Halaman Pengguna (`users/index`, `users/form`) menggantikan `users/create` dan `users/edit` yang tak pernah dibuat (G13 selesai); `UserController@create/edit` kini memakai `users.form`. Rute `GET /profil` (`profil.index`) dan `ProfilController@index` ditambahkan. Halaman galat 403/404/419/500 berdiri sendiri (`errors/layout`), tidak memakai `layouts.app` agar tetap tampil untuk tamu. |

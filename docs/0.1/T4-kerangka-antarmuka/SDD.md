@@ -15,7 +15,7 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | — |
 
 ## Yang dibangun
-`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin, melewati rute yang belum ada), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka (toggle sidebar, panel geser, tooltip; ≤ ±80 baris vanilla), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
+`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin, melewati rute yang belum ada), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka `public/js/app-shell.js` (toggle sidebar, panel geser, tooltip; vanilla) dan `public/js/confirm-forms.js` (konfirmasi hapus SweetAlert2), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
 
 ## Selesai bila
 kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.

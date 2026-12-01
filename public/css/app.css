@@ -1,14 +1,492 @@
 /*
- * Application stylesheet (replacement for the Sneat classes, SDD 08.1a).
- * Structure only; the rules are written in T6.
+ * Application stylesheet (replacement for the Sneat classes, SDD T4 02.2).
+ * Bootstrap 5.3 supplies the base; this file adds the layout shell, the menu,
+ * soft badges and avatars. Breakpoints: xl >= 1200px (fixed sidebar),
+ * below 1199.98px (off-canvas sidebar), below 767.98px (compact content).
  */
+
+:root {
+    --app-sidebar-width: 260px;
+    --app-sidebar-collapsed-width: 78px;
+    --app-navbar-height: 64px;
+    --app-border-color: #e3e6ef;
+    --app-body-bg: #f5f6fa;
+    --app-menu-color: #566a7f;
+}
+
+body {
+    background-color: var(--app-body-bg);
+}
 
 /* Badges: bg-label-{primary,secondary,success,danger,warning,info,dark} */
 
-/* Avatars: avatar, avatar-initial, avatar-sm, avatar-online, btn-icon */
+.bg-label-primary { background-color: rgba(var(--bs-primary-rgb), .16) !important; color: var(--bs-primary) !important; }
+.bg-label-secondary { background-color: rgba(var(--bs-secondary-rgb), .16) !important; color: var(--bs-secondary) !important; }
+.bg-label-success { background-color: rgba(var(--bs-success-rgb), .16) !important; color: var(--bs-success) !important; }
+.bg-label-danger { background-color: rgba(var(--bs-danger-rgb), .16) !important; color: var(--bs-danger) !important; }
+.bg-label-warning { background-color: rgba(var(--bs-warning-rgb), .16) !important; color: #b58100 !important; }
+.bg-label-info { background-color: rgba(var(--bs-info-rgb), .16) !important; color: #0a8ba8 !important; }
+.bg-label-dark { background-color: rgba(var(--bs-dark-rgb), .16) !important; color: var(--bs-dark) !important; }
+
+/* Avatars and icon buttons: avatar, avatar-initial, avatar-sm, avatar-online, btn-icon */
+
+.avatar {
+    position: relative;
+    display: inline-block;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+}
+
+.avatar-sm {
+    width: 2rem;
+    height: 2rem;
+    font-size: .8rem;
+}
+
+.avatar-initial {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: rgba(var(--bs-primary-rgb), .16);
+    color: var(--bs-primary);
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.avatar-online::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: .6rem;
+    height: .6rem;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background-color: var(--bs-success);
+}
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    font-size: 1.35rem;
+    line-height: 1;
+}
 
 /* Layout shell: layout-wrapper, layout-container, layout-page, layout-menu, layout-navbar */
 
+.layout-wrapper {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.layout-container {
+    display: flex;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.layout-page {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+    padding-left: var(--app-sidebar-width);
+    transition: padding-left .2s ease;
+}
+
+.content-wrapper {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.content-wrapper > .container-fluid {
+    padding: 1.5rem;
+}
+
+.layout-navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: var(--app-navbar-height);
+    padding: .5rem 1.5rem;
+    border-bottom: 1px solid var(--app-border-color);
+    background-color: #fff;
+}
+
+.layout-navbar-logo {
+    height: 32px;
+    width: auto;
+}
+
+.layout-navbar-title {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 1.1rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.layout-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1035;
+    visibility: hidden;
+    background-color: rgba(15, 23, 42, .5);
+    opacity: 0;
+    transition: opacity .2s ease, visibility 0s linear .2s;
+}
+
+.layout-menu-toggle {
+    color: var(--app-menu-color);
+}
+
 /* Sidebar menu: menu-vertical, menu-inner, menu-item, menu-link, menu-sub, app-brand */
 
-/* Inbox: lockViewport */
+.layout-menu {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1040;
+    display: flex;
+    flex-direction: column;
+    width: var(--app-sidebar-width);
+    border-right: 1px solid var(--app-border-color);
+    background-color: #fff;
+    transition: width .2s ease, transform .25s ease, visibility 0s;
+}
+
+.app-brand {
+    display: flex;
+    align-items: center;
+    min-height: var(--app-navbar-height);
+    padding: .5rem 1.25rem;
+    border-bottom: 1px solid var(--app-border-color);
+}
+
+.app-brand-link {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+}
+
+.app-brand-logo {
+    width: auto;
+    height: 34px;
+    flex-shrink: 0;
+}
+
+.app-brand-text {
+    overflow: hidden;
+    font-size: 1.05rem;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.menu-inner-shadow {
+    display: none;
+}
+
+.menu-inner {
+    flex: 1 1 auto;
+    margin: 0;
+    padding: .5rem .75rem 1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.menu-inner-bottom {
+    padding: .75rem;
+    border-top: 1px solid var(--app-border-color);
+}
+
+.menu-divider {
+    height: 1px;
+    margin: .5rem 0;
+    background-color: var(--app-border-color);
+}
+
+.menu-header {
+    padding: 1rem .75rem .35rem;
+}
+
+.menu-header-text {
+    color: #8592a3;
+    font-size: .72rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.menu-item {
+    margin-bottom: .15rem;
+}
+
+.menu-link {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    min-height: 2.5rem;
+    padding: .5rem .75rem;
+    border-radius: .5rem;
+    color: var(--app-menu-color);
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.menu-link:hover,
+.menu-link:focus-visible {
+    background-color: rgba(var(--bs-primary-rgb), .08);
+    color: var(--bs-primary);
+}
+
+.menu-item.active > .menu-link {
+    background-color: rgba(var(--bs-primary-rgb), .16);
+    color: var(--bs-primary);
+    font-weight: 600;
+}
+
+.menu-icon {
+    flex-shrink: 0;
+    font-size: 1.35rem;
+}
+
+.menu-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.menu-toggle::after {
+    content: "\ea4a";
+    margin-left: auto;
+    font-family: boxicons;
+    transition: transform .2s ease;
+}
+
+.menu-item.open > .menu-toggle::after {
+    transform: rotate(90deg);
+}
+
+.menu-sub {
+    display: none;
+    margin: 0;
+    padding-left: 2.25rem;
+    list-style: none;
+}
+
+.menu-item.open > .menu-sub {
+    display: block;
+}
+
+/* Modifier classes carried by the markup (set on <html> or on the elements). */
+.menu-vertical {
+    overflow: hidden;
+}
+
+.menu-theme {
+    color: var(--app-menu-color);
+}
+
+.menu-start {
+    margin-right: auto;
+}
+
+.menu-end {
+    margin-left: auto;
+}
+
+.layout-menu-fixed .layout-menu {
+    position: fixed;
+}
+
+.layout-navbar-fixed .layout-navbar {
+    position: sticky;
+    top: 0;
+}
+
+.layout-compact .menu-link {
+    padding-top: .45rem;
+    padding-bottom: .45rem;
+}
+
+/* Inbox: lockViewport (the Inbox page, T6, locks the viewport height) */
+
+.lockViewport {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+
+/* Skip link is Bootstrap's visually-hidden-focusable; give it a visible style. */
+.skip-link:focus {
+    position: fixed;
+    top: .5rem;
+    left: .5rem;
+    z-index: 2000;
+    padding: .5rem 1rem;
+    border-radius: .5rem;
+    background-color: #fff;
+    box-shadow: 0 .25rem 1rem rgba(15, 23, 42, .2);
+}
+
+/* >= 1200px: fixed sidebar, collapsible to icons. */
+
+@media (min-width: 1200px) {
+    html.layout-menu-collapsed .layout-menu {
+        width: var(--app-sidebar-collapsed-width);
+    }
+
+    html.layout-menu-collapsed .layout-page {
+        padding-left: var(--app-sidebar-collapsed-width);
+    }
+
+    html.layout-menu-collapsed .menu-text,
+    html.layout-menu-collapsed .menu-header-text,
+    html.layout-menu-collapsed .app-brand-text,
+    html.layout-menu-collapsed .menu-toggle::after {
+        display: none;
+    }
+
+    html.layout-menu-collapsed .menu-link {
+        justify-content: center;
+    }
+
+    html.layout-menu-collapsed .app-brand {
+        justify-content: center;
+        padding-right: .5rem;
+        padding-left: .5rem;
+    }
+
+    html.layout-menu-collapsed .menu-header {
+        height: 1px;
+        margin: .75rem .75rem .25rem;
+        padding: 0;
+        background-color: var(--app-border-color);
+    }
+
+    /* Hovering (or focusing) the collapsed sidebar expands it over the content. */
+    html.layout-menu-collapsed.layout-menu-hover .layout-menu {
+        width: var(--app-sidebar-width);
+        box-shadow: 0 .5rem 2rem rgba(15, 23, 42, .18);
+    }
+
+    html.layout-menu-collapsed.layout-menu-hover .menu-text,
+    html.layout-menu-collapsed.layout-menu-hover .app-brand-text {
+        display: inline;
+    }
+
+    html.layout-menu-collapsed.layout-menu-hover .menu-header-text {
+        display: block;
+    }
+
+    html.layout-menu-collapsed.layout-menu-hover .menu-link {
+        justify-content: flex-start;
+    }
+
+    html.layout-menu-collapsed.layout-menu-hover .menu-header {
+        height: auto;
+        margin: 0;
+        padding: 1rem .75rem .35rem;
+        background: none;
+    }
+
+    html.layout-menu-collapsed.layout-menu-hover .app-brand {
+        justify-content: flex-start;
+        padding: .5rem 1.25rem;
+    }
+}
+
+/* < 1200px: off-canvas sidebar (slides in over the content). */
+
+@media (max-width: 1199.98px) {
+    .layout-menu {
+        width: min(280px, 85vw);
+        visibility: hidden;
+        transform: translateX(-100%);
+        transition: transform .25s ease, visibility 0s linear .25s;
+    }
+
+    html.layout-menu-open .layout-menu {
+        visibility: visible;
+        transform: none;
+        transition-delay: 0s;
+    }
+
+    html.layout-menu-open .layout-overlay {
+        visibility: visible;
+        opacity: 1;
+        transition-delay: 0s;
+    }
+
+    html.layout-menu-open body {
+        overflow: hidden;
+    }
+
+    .layout-page {
+        padding-left: 0;
+    }
+
+    .menu-link,
+    .btn-icon {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .form-control-sm,
+    .form-select-sm {
+        font-size: 1rem;
+    }
+}
+
+/* < 768px: compact navbar and content, tables scroll inside their wrapper. */
+
+@media (max-width: 767.98px) {
+    .layout-navbar {
+        padding: .5rem 1rem;
+    }
+
+    .content-wrapper > .container-fluid {
+        padding: 1rem;
+    }
+
+    .table-responsive {
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .content-wrapper .btn-toolbar,
+    .content-wrapper .d-flex.gap-2 {
+        flex-wrap: wrap;
+    }
+
+    .content-wrapper .card-body {
+        padding: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .layout-menu,
+    .layout-page,
+    .layout-overlay,
+    .menu-link,
+    .menu-toggle::after {
+        transition: none !important;
+    }
+}
