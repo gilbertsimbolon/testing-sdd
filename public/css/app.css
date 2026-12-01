@@ -1073,7 +1073,7 @@ body {
 
 /* Like the main sidebar: closed = icons only, open = wider with the search bar; the list column stays. */
 .conversations[data-rail="open"] {
-    --inbox-rail-width: 300px;
+    --inbox-rail-width: 220px;
 }
 
 .inbox-rail-panel {
@@ -1086,6 +1086,15 @@ body {
 
 .conversations[data-rail="open"] .inbox-rail-panel {
     display: block;
+}
+
+/* Open: only the search bar (its own icon inside), like GHL; closed: only the icon. */
+.conversations[data-rail="open"] .inbox-rail-icons {
+    display: none;
+}
+
+.conversations[data-rail="open"] .inbox-rail-panel {
+    border-left: 0;
 }
 
 /* The arrow handle sits in the middle of the edge and opens or closes the sidebar. */

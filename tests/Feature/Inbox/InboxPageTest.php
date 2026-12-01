@@ -543,10 +543,11 @@ test('opening search widens the left sidebar like the main sidebar, and the list
 
     expect($css)->toContain('grid-template-columns: var(--inbox-rail-width) 320px minmax(0, 1fr) 340px')
         ->and($css)->toContain('--inbox-rail-width: 56px')
-        ->and($css)->toContain('--inbox-rail-width: 300px')
+        ->and($css)->toContain('--inbox-rail-width: 220px')
         ->and($css)->not->toContain('376px')
         ->and($css)->not->toMatch('/data-rail="open"\] > #conversationListPanel/')
         ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \.inbox-rail-panel \{\s*display: block;/')
+        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \.inbox-rail-icons \{\s*display: none;/')
         ->and($css)->not->toContain('inbox-flyout');
 });
 

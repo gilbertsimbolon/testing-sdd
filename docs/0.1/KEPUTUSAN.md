@@ -351,3 +351,5 @@
 | # | Perubahan | Catatan |
 |---|---|---|
 | V22 | Pemilik menaruh `public/img/layout-halaman-conversations.png`. Di GHL, sidebar kiri terbuka secara default dan berisi bar Search; panah kecil di tengah tepi kanannya menutupnya. Daftar (Unread/All/Recent/Starred, Select all) di kolom sebelahnya. | Sidebar sekarang terbuka by default; dropdown hasil dan endpoint `inbox.search` (V19, G56) **dibatalkan**: Enter memfilter kolom conversations (V16). Tombol New conversation, Import, My inbox, Views di screenshot belum dibangun (G56 butir 2 tetap). |
+
+| V23 | Pemilik: ikon ganda di sidebar kiri. Terbuka kini hanya bar Search (ikon di dalam bar), 220 px; strip ikon hanya tampil saat tertutup. | Mengoreksi V22. |
