@@ -189,7 +189,7 @@ test('the cursor is only sent when both parts are present', function () {
 test('the unread badge comes from GHL and is cached for 30 seconds', function () {
     fakeInboxGhl();
 
-    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('title="Percakapan belum dibaca"', false);
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('conversation-tab-badge', false);
     $this->actingAs(inboxAgent())->get(route('inbox.index'));
 
     $unreadCalls = 0;
@@ -501,21 +501,40 @@ test('the list has an icon rail left of it whose first button is the search', fu
     $response->assertOk()
         ->assertSeeInOrder(['id="inboxRail"', 'id="inboxSearchToggle"', 'id="conversationListPanel"'], false)
         ->assertSee('aria-controls="inboxSearchBox"', false)
-        ->assertSee('aria-label="Cari percakapan"', false)
-        ->assertSee('aria-expanded="false"', false);
+        ->assertSee('aria-label="Cari percakapan"', false);
 
-    expect($response->getContent())->toMatch('/id="inboxSearchBox" class="d-none"/');
+    expect($response->getContent())->toMatch('/id="inboxSearchBox" class="inbox-flyout d-none"/');
 });
 
-test('the search field lives behind the rail icon and is open when a search is active', function () {
+test('the search field belongs to the rail and is not in the conversation column', function () {
     fakeInboxGhl();
 
-    $response = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi']));
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
 
-    expect($response->getContent())
-        ->toMatch('/id="inboxSearchBox" class=""/')
+    $rail = substr($content, strpos($content, 'id="inboxRail"'), strpos($content, 'id="conversationListPanel"') - strpos($content, 'id="inboxRail"'));
+    $list = substr($content, strpos($content, 'id="conversationListPanel"'), strpos($content, 'id="threadPanel"') - strpos($content, 'id="conversationListPanel"'));
+
+    expect($rail)->toContain('id="inboxSearchForm"')->toContain('name="q"')
+        ->and($list)->not->toContain('name="q"')->not->toContain('inboxSearchForm')->not->toContain('type="search"');
+});
+
+test('an active search highlights the rail icon, fills the field and offers to clear it', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi', 'filter' => 'starred']))->getContent();
+
+    expect($content)
         ->toMatch('/id="inboxSearchToggle" class="inbox-rail-btn is-active"/')
-        ->toContain('name="q" value="budi"');
+        ->toContain('name="q" value="budi"')
+        ->toContain('Hapus pencarian')
+        ->toContain(e(route('inbox.index', ['filter' => 'starred'])))
+        ->toMatch('/id="inboxSearchBox" class="inbox-flyout d-none"/');
+});
+
+test('without a search there is no clear link', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('Hapus pencarian');
 });
 
 test('the old filter dropdown is gone', function () {
@@ -524,17 +543,18 @@ test('the old filter dropdown is gone', function () {
     $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('data-auto-submit', false)->assertDontSee('Filter percakapan');
 });
 
-test('the four tabs are unread, all, recent and starred in that order and all is the default', function () {
+test('the four tabs are icons: unread, all, recent and starred in that order, all is the default', function () {
     fakeInboxGhl();
 
-    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
 
-    preg_match_all('/class="nav-link[^"]*"[^>]*>\s*(Unread|All|Recent|Starred)/', $response->getContent(), $labels);
+    preg_match_all('/class="conversation-tab[^"]*"[^>]*aria-label="(\w+)"[^>]*>\s*<i class="bx (bx-[a-z-]+)"/', $content, $tabs);
 
-    expect($labels[1])->toBe(['Unread', 'All', 'Recent', 'Starred'])
-        ->and($response->getContent())
-        ->toMatch('/nav-link active"\s+href="'.preg_quote(route('inbox.index'), '/').'"[^>]*>\s*All/')
-        ->and(substr_count($response->getContent(), 'class="nav-link'))->toBe(4);
+    expect($tabs[1])->toBe(['Unread', 'All', 'Recent', 'Starred'])
+        ->and($tabs[2])->toBe(['bx-envelope', 'bx-conversation', 'bx-time-five', 'bx-star'])
+        ->and(substr_count($content, 'class="conversation-tab '))->toBe(4)
+        ->and($content)->toMatch('/conversation-tab active"\s+href="'.preg_quote(route('inbox.index'), '/').'"\s+title="All"/')
+        ->and($content)->not->toContain('nav-link');
 });
 
 test('the active tab follows the filter and every tab keeps the search text', function () {
@@ -543,17 +563,48 @@ test('the active tab follows the filter and every tab keeps the search text', fu
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred', 'q' => 'budi']))->getContent();
 
     expect($content)
-        ->toMatch('/nav-link active"\s+href="[^"]*filter=starred[^"]*"[^>]*>\s*Starred/')
+        ->toMatch('/conversation-tab active"\s+href="[^"]*filter=starred[^"]*"\s+title="Starred"/')
         ->toContain(e(route('inbox.index', ['filter' => 'unread', 'q' => 'budi'])))
         ->toContain(e(route('inbox.index', ['filter' => 'recent', 'q' => 'budi'])))
         ->toContain(e(route('inbox.index', ['q' => 'budi'])));
 });
 
-test('the unread count is shown on the unread tab', function () {
+test('the unread count is a badge on the unread icon', function () {
     fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
 
-    expect($this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent())
-        ->toMatch('/Unread\s*<span class="badge bg-primary rounded-pill ms-1" title="Percakapan belum dibaca">2<\/span>/');
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect($content)
+        ->toMatch('/title="Unread"[^>]*>\s*<i class="bx bx-envelope"><\/i>\s*<span class="conversation-tab-badge" title="2">2<\/span>/')
+        ->and(substr_count($content, 'conversation-tab-badge'))->toBe(1);
+});
+
+test('large counts are shown compactly as K, never as the raw total', function (int $total, string $label) {
+    Http::fake(['ghl.test/conversations/search*' => Http::response(['conversations' => [ghlRow('c1')], 'total' => $total])]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect($content)->toContain('>'.$label.'</span>')
+        ->and($content)->not->toContain('>'.$total.'</span>');
+})->with([
+    'just under a thousand' => [999, '999'],
+    'one thousand' => [1000, '1K'],
+    'one thousand two hundred sixteen' => [1216, '1.2K'],
+    'almost two thousand' => [1999, '1.9K'],
+    'twelve and a half thousand' => [12500, '12.5K'],
+    'a million' => [1000000, '1M'],
+]);
+
+test('the full number stays available as a tooltip on the badge', function () {
+    Http::fake(['ghl.test/conversations/search*' => Http::response(['conversations' => [ghlRow('c1')], 'total' => 1216])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('title="1,216"', false);
+});
+
+test('no badge is shown when nothing is unread', function () {
+    Http::fake(['ghl.test/conversations/search*' => Http::response(['conversations' => [ghlRow('c1', ['unreadCount' => 0])], 'total' => 0])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('conversation-tab-badge', false);
 });
 
 test('select all sits under the tabs, rows have a checkbox and the bulk actions start hidden', function () {
@@ -700,4 +751,88 @@ test('the selection and rail scripts cover select all, indeterminate state and t
 
     expect($selection)->toContain('selectAllConversations')->toContain('indeterminate')->toContain('data-bulk-action')->toContain('data-select-conversation')
         ->and($navigation)->toContain('data-inbox-toggle')->toContain('.conversation-row');
+});
+
+test('the time of a row is a clock time or a date like GHL, never a relative duration', function () {
+    config(['app.timezone' => 'UTC']);
+    $this->travelTo(\Carbon\CarbonImmutable::parse('2026-08-16T12:00:00Z'));
+    fakeInboxGhl([
+        ghlRow('c1', ['dateUpdated' => '2026-08-16T00:49:00Z']),
+        ghlRow('c2', ['dateUpdated' => '2026-08-16T15:05:00Z']),
+        ghlRow('c3', ['dateUpdated' => '2026-08-14T10:00:00Z']),
+        ghlRow('c4', ['dateUpdated' => '2025-12-31T10:00:00Z']),
+    ]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect($content)
+        ->toContain('data-conversation-time>12:49 AM</time>')
+        ->toContain('data-conversation-time>3:05 PM</time>')
+        ->toContain('data-conversation-time>Aug 14</time>')
+        ->toContain('data-conversation-time>Dec 31, 2025</time>')
+        ->toContain('datetime="2026-08-16T00:49:00+00:00"')
+        ->not->toMatch('/\b\d+ (minutes?|hours?|days?|weeks?) ?(ago)?\b/');
+});
+
+test('the time label of a row follows the app time zone as a fallback', function () {
+    config(['app.timezone' => 'Asia/Jakarta']);
+    $this->travelTo(\Carbon\CarbonImmutable::parse('2026-08-17T03:00:00Z'));
+    fakeInboxGhl([ghlRow('c1', ['dateUpdated' => '2026-08-16T17:30:00Z'])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('data-conversation-time>12:30 AM</time>', false);
+});
+
+test('the unread badge sits right beside the time', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 3])]);
+
+    expect($this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent())
+        ->toMatch('/<span class="conversation-item-aside">\s*<time[^>]*data-conversation-time>[^<]*<\/time>\s*<span class="badge bg-primary rounded-pill conversation-item-badge\s*">3<\/span>\s*<\/span>/');
+});
+
+test('the badge on a row uses the compact K format as well', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 1216])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('conversation-item-badge', false)->assertSee('>1.2K</span>', false);
+});
+
+test('a read conversation has no badge and an unread one without a count shows a dot', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 0]), ghlRow('c2', ['unreadCount' => 0])]);
+    Conversation::create(['ghl_conversation_id' => 'c2', 'is_read' => false]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'all']))->getContent();
+
+    expect(substr_count($content, 'conversation-item-badge'))->toBe(1)
+        ->and($content)->toContain('conversation-item-badge is-dot');
+});
+
+test('the time is not repeated in the meta line below the preview', function () {
+    fakeInboxGhl([ghlRow('c1')]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect(substr_count($content, 'data-conversation-time'))->toBe(1);
+});
+
+test('the list poll json carries the same time and badge markup', function () {
+    config(['app.timezone' => 'UTC']);
+    $this->travelTo(\Carbon\CarbonImmutable::parse('2026-08-16T12:00:00Z'));
+    fakeInboxGhl([ghlRow('c1', ['dateUpdated' => '2026-08-16T00:49:00Z', 'unreadCount' => 2])]);
+
+    $html = inboxJson(route('inbox.index'))->json('items.0.html');
+
+    expect($html)->toContain('data-conversation-time>12:49 AM</time>')->toContain('conversation-item-badge');
+});
+
+test('the browser re-renders the time in the local time zone and the poll ignores that rewrite', function () {
+    $time = file_get_contents(public_path('js/inbox-time.js'));
+    $polling = file_get_contents(public_path('js/inbox-polling.js'));
+
+    expect($time)->toContain('time[data-conversation-time]')->toContain('Intl.DateTimeFormat')->toContain("hour: 'numeric'")->toContain('toDateString')->toContain('MutationObserver')
+        ->and($polling)->toContain('<time')->toContain('title=');
+});
+
+test('the search flyout closes on Escape and on an outside click', function () {
+    $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($navigation)->toContain('closeSearchFlyout')->toContain("'Escape'")->toContain('inboxSearchBox');
 });

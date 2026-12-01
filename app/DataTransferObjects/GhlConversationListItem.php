@@ -4,6 +4,7 @@ namespace App\DataTransferObjects;
 
 use App\Enums\ConversationStatus;
 use App\Models\Conversation;
+use App\Support\ConversationTime;
 use Carbon\CarbonInterface;
 
 final readonly class GhlConversationListItem
@@ -59,6 +60,7 @@ final readonly class GhlConversationListItem
             'preview' => $this->preview,
             'last_activity_at' => $this->lastActivityAt?->toIso8601String(),
             'last_activity_human' => $this->lastActivityAt?->diffForHumans(null, true),
+            'last_activity_label' => ConversationTime::label($this->lastActivityAt),
             'is_read' => $this->isRead,
             'is_starred' => $this->isStarred,
             'status' => $this->status->value,

@@ -17,22 +17,26 @@
         <span class="conversation-item-body">
             <span class="conversation-item-top">
                 <span class="conversation-item-name text-truncate">{{ $name }}</span>
-                <small class="conversation-item-time text-muted">{{ $item['last_activity_human'] }}</small>
+                <span class="conversation-item-aside">
+                    @if ($item['last_activity_at'])
+                        <time class="conversation-item-time text-muted" datetime="{{ $item['last_activity_at'] }}" data-conversation-time>{{ $item['last_activity_label'] }}</time>
+                    @endif
+                    @if ($unread)
+                        <span class="badge bg-primary rounded-pill conversation-item-badge {{ $item['unread_count'] > 0 ? '' : 'is-dot' }}">{{ $item['unread_count'] > 0 ? \App\Support\CompactNumber::format($item['unread_count']) : '' }}</span>
+                    @endif
+                </span>
             </span>
             <span class="conversation-item-preview text-truncate">{{ $item['preview'] ?: 'Tidak ada pratinjau' }}</span>
-            <span class="conversation-item-meta">
-                @if ($item['has_draft'])
-                    <span class="badge bg-label-info">Draf AI</span>
-                @endif
-                @if ($item['is_starred'])
-                    <i class="bx bxs-star text-warning" aria-label="Berbintang"></i>
-                @endif
-                @if ($unread && $item['unread_count'] > 0)
-                    <span class="badge bg-primary rounded-pill ms-auto">{{ $item['unread_count'] }}</span>
-                @elseif ($unread)
-                    <span class="badge bg-primary rounded-pill ms-auto">&nbsp;</span>
-                @endif
-            </span>
+            @if ($item['has_draft'] || $item['is_starred'])
+                <span class="conversation-item-meta">
+                    @if ($item['has_draft'])
+                        <span class="badge bg-label-info">Draf AI</span>
+                    @endif
+                    @if ($item['is_starred'])
+                        <i class="bx bxs-star text-warning" aria-label="Berbintang"></i>
+                    @endif
+                </span>
+            @endif
         </span>
     </a>
 </div>

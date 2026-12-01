@@ -343,3 +343,28 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V15): pencarian di rail, tab ikon, waktu dan badge baris
+
+**Perubahan**
+1. **Pencarian** dikeluarkan dari kolom conversations dan dipindah ke **flyout milik ikon search di rail** (mengambang di sebelah kanan rail; tutup dengan klik luar/Esc; "Hapus pencarian" bila aktif).
+2. **Tab berupa ikon** (Unread, All, Recent, Starred) dengan badge di ikon berformat **K** (`1216` → `1.2K`, angka penuh di tooltip). Saat ini hanya Unread yang berbadge.
+3. **Baris percakapan:** badge jumlah belum dibaca **di samping waktu**, waktu **`12:49 AM`** (hari ini) / `Aug 14` / `Aug 14, 2025`, bukan "49 minutes"; ditulis ulang di zona waktu lokal pengguna oleh browser.
+Keputusan: `KEPUTUSAN.md` V15, G49–G51.
+
+**Berkas dibuat/diubah**
+- Dibuat: `app/Support/{CompactNumber,ConversationTime}.php`, `public/js/inbox-time.js`, `tests/Feature/Inbox/CompactNumberTest.php`.
+- Diubah: `resources/views/inbox/index.blade.php` (rail dengan flyout, tab ikon), `resources/views/inbox/components/conversation-item.blade.php` (waktu + badge di sisi kanan), `app/Http/Controllers/InboxController.php` (`tabs()` dengan ikon, `badges`), `app/DataTransferObjects/GhlConversationListItem.php` (`last_activity_label`), `public/js/{inbox-navigation,inbox-polling}.js`, `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php`.
+- SDD: `T6/08` (8.3), `T4/02` (02.2, 02.7).
+
+**Tes baru/diubah:** pencarian ada di rail dan tidak di kolom daftar; ikon aktif + isian + "Hapus pencarian"; empat tab ikon berurutan dan tidak lagi bertulis; badge di ikon Unread; format K (999, 1K, 1.2K, 1.9K, 12.5K, 1M) dan tooltip angka penuh; tanpa badge bila 0; waktu baris `12:49 AM`/`3:05 PM`/`Aug 14`/`Dec 31, 2025`, tanpa durasi relatif, mengikuti zona waktu aplikasi; badge tepat di samping waktu; titik untuk belum dibaca tanpa jumlah; konten JS (`inbox-time.js`, Esc/klik luar).
+
+**Cek manual di peramban**
+1. Ikon search di rail: klik → kotak cari mengambang di atas daftar (bukan di dalam kolom daftar); Esc/klik di luar menutup; setelah mencari, ikon tersorot.
+2. Empat ikon tab di atas daftar; badge kecil di ikon envelope (Unread) dengan format `1.2K` bila ribuan.
+3. Waktu tiap baris `12:49 AM` dalam jam lokal Anda; hari lain `Aug 14`; badge biru tepat di kanan waktu.
+4. Polling (tunggu ±7 detik) tidak membuat baris berkedip atau waktu kembali ke teks server.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
+
+**Belum dijalankan/diuji.**

@@ -242,3 +242,22 @@
 |---|---|
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (rail ikon, urutan kolom kiri, filter/tab, Select all, `inbox.bulk`, tanpa badge kanal) |
 | `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas `inbox-rail*`), 02.7 (bingkai rail + tiga kolom) |
+
+## Revisi pemilik setelah V14 (V15): pencarian di rail, tab ikon, waktu dan badge baris
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V15 | (1) Kolom pencarian **bukan di kolom conversations**, melainkan milik ikon search pada rail; dikeluarkan dari kolom daftar. (2) **Tab berupa ikon**; badge jumlah ada di ikon dengan format **K** seperti GHL (`1.2K`, bukan `1216`). (3) Pada baris percakapan, **badge ada di samping waktu** dan waktu berformat **`12:49 AM`**, bukan `49 minutes` | Menggantikan V14 bagian pencarian di header daftar dan tab bertulis. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G49 | T6 | 08.3 | (1) Pencarian = **flyout** yang mengambang di sebelah kanan rail (di < 1200 px di bawah baris ikon), bukan kolom yang menempel di daftar; tertutup oleh klik di luar, Esc, atau klik ikon; saat ada `q` ikon tersorot dan flyout berisi tautan "Hapus pencarian" (bentuk flyout vs popover/panel geser adalah tafsiran agen, tidak ada referensi visual GHL di repo). (2) Ikon tab: Unread `bx-envelope`, All `bx-conversation`, Recent `bx-time-five`, Starred `bx-star` (pilihan agen dari Boxicons). (3) **Hanya tab Unread yang berbadge** (jumlah belum dibaca dari GHL, cache 30 s); All/Recent/Starred belum berbadge karena butuh hitungan tambahan (mis. `total` GHL untuk All, jumlah anchor berbintang) dan pemilik belum menentukannya; struktur `badges` per tab sudah ada sehingga mudah ditambah. (4) Format ringkas: <1000 apa adanya; ≥1000 `x.yK` (satu desimal, **dipotong** bukan dibulatkan: 1999 → `1.9K`, 1000 → `1K`); ≥1 juta `x.yM`; angka penuh di tooltip. Dipakai juga untuk badge jumlah pada baris percakapan. |
+| G50 | T6 | 08.3 | **Format waktu baris** meniru GHL menurut tafsiran agen: hari ini `g:i A` (`12:49 AM`), hari lain di tahun berjalan `M j` (`Aug 14`), tahun lain `M j, Y`. Tidak ada kata "Yesterday"/nama hari (belum ada referensi). Label dari server memakai `config('app.timezone')` (cadangan tanpa JS); **browser menulis ulang dalam zona waktu lokal pengguna** (`inbox-time.js`, sejalan dengan jam di navbar, T4 02.10), termasuk baris dari polling. `last_activity_human` tetap ada di data tetapi tidak ditampilkan. Pembanding polling mengabaikan teks dan `title` elemen `<time>` agar penulisan ulang browser tidak dianggap perubahan. |
+| G51 | T6 | 08.3 | Badge jumlah belum dibaca per baris dipindah ke samping waktu di kanan atas; baris meta di bawah cuplikan hanya muncul bila ada "Draf AI" atau bintang. Percakapan belum dibaca tanpa jumlah dari GHL (anchor lokal menandai belum dibaca) menampilkan titik kecil sebagai pengganti angka. |
+
+### Revisi SDD yang diterapkan langsung (V15, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (pencarian di rail, tab ikon + badge K, tata letak dan format waktu baris, data item) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (`inbox-flyout`), 02.7 (rail dengan flyout) |

@@ -279,6 +279,20 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9c — T6 revisi pemilik (pencarian di rail, tab ikon, waktu dan badge baris)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  revisi. 1; kolom search itu bukan di kolom conversation melainkan di icon search sidebar yang ada di halaman conversations itu. pindahkan dari kolom conversations; 2. untuk tab nya itu buatkan iconnya bukan seperti itu. jadi badge nya nanti ada di icon. sama seperti dighl badgenya itu menggunakan K bukan mentah totalnya cth 1.2K bukan 1216; 3. badge pada pesan di conversations itu di samping waktu dan formatnya bukan 49 minutes melainkan 12:49 AM begitu sama seperti ghl.
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** flyout pencarian di rail, tab ikon dengan badge format K, waktu baris `12:49 AM` (zona waktu lokal) dengan badge di sampingnya; tes dan SDD (T6, T4) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V15, G49–G51.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

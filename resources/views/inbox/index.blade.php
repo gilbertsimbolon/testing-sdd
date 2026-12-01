@@ -27,36 +27,40 @@
 
         <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
             <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
-                    data-inbox-toggle="search" aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
-                    aria-label="Cari percakapan" title="Cari">
+                    data-inbox-toggle="search" aria-controls="inboxSearchBox" aria-expanded="false"
+                    aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
                 <i class="bx bx-search"></i>
             </button>
+
+            <div id="inboxSearchBox" class="inbox-flyout d-none" role="search">
+                <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm">
+                    @if ($filter !== 'all')
+                        <input type="hidden" name="filter" value="{{ $filter }}">
+                    @endif
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text"><i class="bx bx-search"></i></span>
+                        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama, email, atau telepon" aria-label="Cari customer">
+                        <button type="submit" class="btn btn-primary">Cari</button>
+                    </div>
+                    @if ($search !== '')
+                        <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}" class="small d-inline-block mt-2">Hapus pencarian</a>
+                    @endif
+                </form>
+            </div>
         </nav>
 
         <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
             <div class="conversations-panel-header conversation-list-header">
-                <div id="inboxSearchBox" class="{{ $search !== '' ? '' : 'd-none' }}">
-                    <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm">
-                        @if ($filter !== 'all')
-                            <input type="hidden" name="filter" value="{{ $filter }}">
-                        @endif
-                        <div class="input-group input-group-sm">
-                            <span class="input-group-text"><i class="bx bx-search"></i></span>
-                            <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama, email, atau telepon" aria-label="Cari customer">
-                            <button type="submit" class="btn btn-primary">Cari</button>
-                        </div>
-                    </form>
-                </div>
-
-                <ul class="nav nav-tabs conversation-tabs" role="tablist">
-                    @foreach ($tabs as $value => $label)
-                        <li class="nav-item">
-                            <a class="nav-link {{ $filter === $value ? 'active' : '' }}"
+                <ul class="conversation-tabs" role="tablist">
+                    @foreach ($tabs as $value => $tab)
+                        <li class="conversation-tab-item">
+                            <a class="conversation-tab {{ $filter === $value ? 'active' : '' }}"
                                href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search])) }}"
+                               title="{{ $tab['label'] }}" aria-label="{{ $tab['label'] }}"
                                @if ($filter === $value) aria-current="page" @endif>
-                                {{ $label }}
-                                @if ($value === 'unread' && $unreadCount)
-                                    <span class="badge bg-primary rounded-pill ms-1" title="Percakapan belum dibaca">{{ $unreadCount }}</span>
+                                <i class="bx {{ $tab['icon'] }}"></i>
+                                @if (($badges[$value] ?? 0) > 0)
+                                    <span class="conversation-tab-badge" title="{{ number_format($badges[$value]) }}">{{ \App\Support\CompactNumber::format($badges[$value]) }}</span>
                                 @endif
                             </a>
                         </li>
@@ -151,4 +155,5 @@
     <script src="{{ asset('js/inbox-navigation.js') }}"></script>
     <script src="{{ asset('js/inbox-polling.js') }}"></script>
     <script src="{{ asset('js/inbox-selection.js') }}"></script>
+    <script src="{{ asset('js/inbox-time.js') }}"></script>
 @endpush

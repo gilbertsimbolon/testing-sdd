@@ -48,7 +48,12 @@
     }
 
     function normalized(element) {
-        return element.outerHTML.replace(/\s*bg-label-primary/g, '').replace(/\s+/g, ' ');
+        // The time text is rewritten in the browser (inbox-time.js), so it is not compared.
+        return element.outerHTML
+            .replace(/\s*bg-label-primary/g, '')
+            .replace(/(<time\b[^>]*?)\s+title="[^"]*"/g, '$1')
+            .replace(/(<time\b[^>]*>)[^<]*(<\/time>)/g, '$1$2')
+            .replace(/\s+/g, ' ');
     }
 
     function pollList() {

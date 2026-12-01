@@ -86,6 +86,24 @@
         });
     }
 
+    /* The search box is a flyout of the icon rail: closed by a click outside it or by Escape. */
+    function closeSearchFlyout(target) {
+        var flyout = document.getElementById('inboxSearchBox');
+        var toggle = document.getElementById('inboxSearchToggle');
+
+        if (!flyout || flyout.classList.contains('d-none')) {
+            return;
+        }
+
+        if (target && (flyout.contains(target) || toggle.contains(target))) {
+            return;
+        }
+
+        flyout.classList.add('d-none');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.classList.remove('is-open');
+    }
+
     function skeleton() {
         return '<div class="conversations-panel-body"><div class="skeleton-thread">'
             + '<div class="skeleton-line w-50"></div><div class="skeleton-line"></div><div class="skeleton-line w-75"></div>'
@@ -145,6 +163,8 @@
     }
 
     document.addEventListener('click', function (event) {
+        closeSearchFlyout(event.target);
+
         var link = event.target.closest('.conversation-item');
 
         if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
@@ -157,19 +177,20 @@
         var searchToggle = event.target.closest('[data-inbox-toggle="search"]');
 
         if (searchToggle) {
-            var box = document.getElementById(searchToggle.getAttribute('aria-controls'));
-            var open = box.classList.toggle('d-none') === false;
+            var flyout = document.getElementById(searchToggle.getAttribute('aria-controls'));
+            var open = flyout.classList.toggle('d-none') === false;
 
             searchToggle.setAttribute('aria-expanded', String(open));
-            searchToggle.classList.toggle('is-active', open);
+            searchToggle.classList.toggle('is-open', open);
             setView('list');
 
             if (open) {
-                box.querySelector('input[type="search"]').focus();
+                flyout.querySelector('input[type="search"]').focus();
             }
 
             return;
         }
+
 
         var back = event.target.closest('[data-inbox-back]');
 
@@ -238,6 +259,12 @@
             }).catch(function () {
                 select.value = previous;
             });
+        }
+    });
+
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
+            closeSearchFlyout(null);
         }
     });
 

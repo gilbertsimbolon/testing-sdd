@@ -64,8 +64,8 @@ class InboxController extends Controller
             'search' => $search,
             'ghlConfigured' => $this->ghlConfigured(),
             'ghlError' => $result['error'],
-            'unreadCount' => $this->ghlConfigured() ? $this->list->unreadCount() : null,
-            'tabs' => $this->tabLabels(),
+            'tabs' => $this->tabs(),
+            'badges' => ['unread' => $this->ghlConfigured() ? $this->list->unreadCount() : 0],
             'active' => $conversationId !== '' ? $this->activeConversationData($conversationId) : null,
         ]));
     }
@@ -230,15 +230,15 @@ class InboxController extends Controller
     }
 
     /**
-     * @return array<string, string>
+     * @return array<string, array{label: string, icon: string}>
      */
-    private function tabLabels(): array
+    private function tabs(): array
     {
         return [
-            'unread' => 'Unread',
-            'all' => 'All',
-            'recent' => 'Recent',
-            'starred' => 'Starred',
+            'unread' => ['label' => 'Unread', 'icon' => 'bx-envelope'],
+            'all' => ['label' => 'All', 'icon' => 'bx-conversation'],
+            'recent' => ['label' => 'Recent', 'icon' => 'bx-time-five'],
+            'starred' => ['label' => 'Starred', 'icon' => 'bx-star'],
         ];
     }
 }
