@@ -339,3 +339,9 @@
 | # | Fitur | Butir | Celah / asumsi agen |
 |---|---|---|---|
 | G57 | T6 | 08.3 | (1) Mode pencarian menyembunyikan seluruh kolom daftar (tab, Select all, baris) dan melebarkan rail menjadi 376 px (56 px ikon + panel); grid menjadi rail, thread, profil. (2) Sidebar selalu mulai tertutup; penyimpanan `localStorage` dihapus. (3) Pencarian lewat URL `?q=` tetap menyaring daftar saat mode tertutup. (4) Lebar 376 px tebakan agen karena screenshot tidak terlihat. |
+
+## Revisi pemilik setelah V20 (V21): sidebar kiri melebar seperti sidebar utama
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V21 | Pemilik: perilakunya seperti logo di sidebar utama (terbuka: ikon + teks; tertutup: hanya ikon). | **Membatalkan V20 (G57)**: kolom daftar dan tab tidak lagi disembunyikan; rail melebar 56 px ke 300 px dan di dalamnya bar pencarian + hasil. Kembali ke perilaku V18/V19. |

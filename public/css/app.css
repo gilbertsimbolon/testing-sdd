@@ -1071,14 +1071,9 @@ body {
     color: var(--bs-primary);
 }
 
-/* Search mode: the search panel replaces the list column (tabs, select all, rows) and joins the icon strip as one block. */
+/* Like the main sidebar: closed = icons only, open = wider with the search bar; the list column stays. */
 .conversations[data-rail="open"] {
-    --inbox-rail-width: 376px;
-    grid-template-columns: var(--inbox-rail-width) minmax(0, 1fr) 340px;
-}
-
-.conversations[data-rail="open"] > #conversationListPanel {
-    display: none;
+    --inbox-rail-width: 300px;
 }
 
 .inbox-rail-panel {
@@ -1134,20 +1129,6 @@ body {
 @media (max-width: 1199.98px) {
     .conversations[data-rail="open"] {
         --inbox-rail-width: auto;
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .conversations[data-view="list"][data-rail="open"] {
-        grid-template-rows: minmax(0, 1fr);
-    }
-
-    .conversations[data-view="list"][data-rail="open"] > .inbox-rail {
-        min-height: 0;
-        overflow: hidden;
-    }
-
-    .conversations[data-view="list"][data-rail="open"] .inbox-rail-panel {
-        overflow-y: auto;
     }
 
     .inbox-rail-icons {

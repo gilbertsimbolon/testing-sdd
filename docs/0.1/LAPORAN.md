@@ -459,3 +459,7 @@ Keputusan: `KEPUTUSAN.md` V17, G54.
 ### T6 — Revisi pemilik (V20): mode pencarian menggantikan kolom daftar
 
 Klik ikon search: tab dan kolom daftar hilang, panel pencarian menyatu dengan strip ikon (376 px), hasil di bawah input; klik ikon/panah/Esc mengembalikan daftar. Selalu mulai tertutup. Berkas: `public/css/app.css`, `public/js/inbox-navigation.js`, `public/js/inbox-search.js`, `resources/views/inbox/index.blade.php`, tes Inbox, SDD T6/08. **Belum dijalankan/diuji.** Perintah: `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
+
+### T6 — Revisi pemilik (V21): membatalkan V20
+
+Sidebar kiri hanya berubah lebar (ikon saja ↔ ikon + bar pencarian, 300 px); kolom daftar dan tab tetap tampil. **Belum dijalankan/diuji.**

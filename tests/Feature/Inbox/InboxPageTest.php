@@ -538,29 +538,16 @@ test('the arrow handle sits in the middle of the rail edge and points to the sid
         ->and($css)->toMatch('/@media \(max-width: 1199\.98px\) \{\s*\.conversations\[data-rail="open"\] \{[^}]*\}[^@]*\.inbox-rail-handle \{[^}]*left: 50%;[^}]*translateX\(-50%\)/s');
 });
 
-test('opening search replaces the list column with the search panel, joined to the icon strip', function () {
+test('opening search widens the left sidebar like the main sidebar, and the list column stays', function () {
     $css = file_get_contents(public_path('css/app.css'));
 
     expect($css)->toContain('grid-template-columns: var(--inbox-rail-width) 320px minmax(0, 1fr) 340px')
         ->and($css)->toContain('--inbox-rail-width: 56px')
-        ->and($css)->toContain('--inbox-rail-width: 376px')
-        ->and($css)->not->toContain('--inbox-rail-width: 300px')
-        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \{\s*--inbox-rail-width: 376px;\s*grid-template-columns: var\(--inbox-rail-width\) minmax\(0, 1fr\) 340px;/')
-        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] > #conversationListPanel \{\s*display: none;/')
+        ->and($css)->toContain('--inbox-rail-width: 300px')
+        ->and($css)->not->toContain('376px')
+        ->and($css)->not->toMatch('/data-rail="open"\] > #conversationListPanel/')
         ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \.inbox-rail-panel \{\s*display: block;/')
         ->and($css)->not->toContain('inbox-flyout');
-});
-
-test('the tabs and select all belong to the list column that search mode hides', function () {
-    fakeInboxGhl();
-
-    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
-
-    $list = substr($content, strpos($content, 'id="conversationListPanel"'), strpos($content, 'id="threadPanel"') - strpos($content, 'id="conversationListPanel"'));
-    $panel = substr($content, strpos($content, 'id="inboxSearchBox"'), strpos($content, 'id="inboxRailHandle"') - strpos($content, 'id="inboxSearchBox"'));
-
-    expect($list)->toContain('conversation-tabs')->toContain('id="selectAllConversations"')
-        ->and($panel)->not->toContain('conversation-tabs')->not->toContain('selectAllConversations')->not->toContain('conversation-row');
 });
 
 test('the search bar has gently rounded corners, not a pill and not square', function () {
