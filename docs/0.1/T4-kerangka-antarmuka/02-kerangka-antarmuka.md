@@ -96,8 +96,7 @@ Kepala: `app-brand` (logo + `config('app.name')`; teks disembunyikan saat `layou
 | *(tanpa judul grup)* | Dashboard (`dashboard`) | **hanya role `developer` (Admin)**; disembunyikan dari agent |
 | | **Conversations** (`inbox.index`) | `inbox` |
 | | **Eskalasi** (menu induk yang dapat dilipat; `menu-toggle` + `menu-sub`) | tampil bila ada satu anak yang boleh dilihat |
-| | ↳ Kasus Eskalasi (`escalations.index`) | `manage escalations` |
-| | ↳ **Template Eskalasi** (`escalations.types.index`; mengonfigurasi tipe eskalasi dan template teks/email, 07.1) | `manage escalations` **dan** `manage ai center` |
+| | (V24) **Eskalasi** adalah satu menu tanpa dropdown (`escalations.index`, aktif pada `escalations.*`); konfigurasi template dibuka dari **tombol "Template Eskalasi" di dalam halaman Eskalasi** (`escalations.types.index`; tombol hanya terlihat bila punya `manage ai center`; halaman itu punya tautan "Kembali ke Eskalasi") | `manage escalations`; template: `manage escalations` **dan** `manage ai center` |
 | *AI Knowledge* | Knowledge Base, Reply Templates, AI Instructions | `manage ai center` |
 | *Automation* | Workflows | `manage workflow` |
 | *Advanced* | Template Variables, AI Logs | `manage ai center` |
@@ -107,7 +106,7 @@ Kepala: `app-brand` (logo + `config('app.name')`; teks disembunyikan saat `layou
 - **Conversations adalah menu (tautan), bukan judul grup.** Tiga menu utama (Dashboard, Conversations, Eskalasi) berada di bagian paling atas tanpa teks judul grup. Conversations membuka halaman tiga kolom ala GoHighLevel (2.7; isi diisi T6, 08.3).
 - Grup tanpa satu pun item yang boleh dilihat **tidak dirender** (judul grup ikut hilang).
 - **Rute yang belum ada dilewati:** setiap item memiliki nama rute; item dirender hanya bila `Route::has(nama)` dan izin terpenuhi. Dengan begitu kerangka T4 berfungsi sebelum tugas pemilik halaman (T6, T8, T9, T10) selesai, dan menu "menyala" otomatis saat rutenya ada. Daftar menu disimpan sebagai satu array di `partials/sidebar` (bukan tersebar di Blade).
-- **Eskalasi** adalah menu induk: mengeklik judulnya melipat/membuka submenu (`aria-expanded` diperbarui); submenu otomatis terbuka bila salah satu anaknya aktif. Anak "Template Eskalasi" memerlukan dua izin sekaligus (`manage escalations` + `manage ai center`), sehingga agent hanya melihat "Kasus Eskalasi". Bila sidebar terlipat (ikon), submenu disembunyikan dan baru tampil saat sidebar di-hover.
+- **Eskalasi** (V24) adalah menu biasa tanpa submenu; konfigurasi template ada di dalam halamannya (tombol "Template Eskalasi", izin tambahan `manage ai center`).
 - Item `role` (Dashboard) dan `can` (satu izin atau daftar izin, semuanya wajib) dicek bersama pengecekan `Route::has`.
 - Item aktif: `menu-item active` bila `request()->routeIs(pola)`; grup dengan item aktif otomatis terbuka (`open`) bila memakai submenu.
 - Mengakses URL tanpa izin tetap **403** (dijaga middleware T2); menyembunyikan menu bukan pengamanan.
@@ -162,7 +161,7 @@ Halaman 403/404/419/500 memakai tampilan sederhana yang konsisten dengan kerangk
 6. `grep -rni sneat resources public` kosong; tidak ada folder `public/sneat`; tidak ada galat konsol karena `bootstrap`/`Swal` tidak terdefinisi.
 7. Logo bulat `logo-profil.jpg` tampil di panel sidebar. Halaman Conversations (kerangka) memuat tiga panel dan tertutup untuk pengguna tanpa izin `inbox`.
 8. Halaman Pengguna dan Profil dapat dipakai dengan kerangka ini (CRUD pengguna dan ganti password berfungsi seperti kriteria 09.6).
-9. Menu **Eskalasi** dapat dilipat dan berisi "Kasus Eskalasi" dan "Template Eskalasi"; agent hanya melihat "Kasus Eskalasi"; halaman Template Eskalasi 403 untuk agent; submenu terbuka otomatis pada halaman anaknya.
+9. Menu **Eskalasi** adalah satu tautan tanpa dropdown; tombol "Template Eskalasi" hanya tampil di halaman Eskalasi untuk yang punya `manage ai center`; halaman template 403 untuk agent; menu tetap aktif di halaman template.
 10. Navbar menampilkan **jam lokal** perangkat (zona waktu perangkat, tiap detik, berhenti saat tab tersembunyi, tanpa permintaan ke server) dan **tombol mode gelap/terang** yang menyimpan pilihan di `localStorage.theme`, diterapkan sebelum render pertama (tanpa berkedip), dan mengikuti `prefers-color-scheme` bila belum ada pilihan.
 11. **Agent langsung ke Conversations** setelah login; menu dan halaman Dashboard tidak tersedia untuk agent (`/dashboard` dialihkan); Admin tetap ke Dashboard.
 

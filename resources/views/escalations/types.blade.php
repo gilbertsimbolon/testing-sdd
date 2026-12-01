@@ -4,6 +4,8 @@
 @section('page-title', 'Template Eskalasi')
 
 @section('content')
+    <a href="{{ route('escalations.index') }}" class="btn btn-link px-0 mb-2"><i class="bx bx-chevron-left"></i>Kembali ke Eskalasi</a>
+
     <div class="card shadow-sm">
         <div class="card-header">Konfigurasi Template Eskalasi</div>
         <div class="card-body">

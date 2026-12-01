@@ -26,7 +26,7 @@ kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
 - Halaman terautentikasi memuat `viewport`, sidebar, navbar, `main`, overlay, dan form Logout.
 - Sidebar: developer melihat grup administrasi, agent tidak; grup tanpa item tidak dirender; item dengan rute yang belum ada dilewati (tidak error); URL tanpa izin tetap 403.
 - Jam lokal dan tombol tema ada di navbar; skrip `app-clock.js` dan `app-theme.js` berjalan di sisi klien (tema diterapkan sebelum render pertama).
-- Menu Eskalasi dapat dilipat; agent hanya melihat Kasus Eskalasi; Template Eskalasi 403 untuk agent.
+- Menu Eskalasi satu tautan tanpa dropdown (V24); konfigurasi template lewat tombol di halaman Eskalasi; halaman template 403 untuk agent.
 - Agent yang login diarahkan langsung ke Conversations dan tidak melihat Dashboard (`HomeRedirectTest`).
 - Navbar menampilkan nama dan label peran `Admin`/`Agent` sesuai role.
 - `public/css/app.css` memuat semua kelas tabel 02.2 dan media query `1199.98px`/`767.98px`.

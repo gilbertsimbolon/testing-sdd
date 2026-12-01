@@ -371,3 +371,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9j — T6 revisi pemilik (V22)
 - **Prompt (verbatim):** silahkan cek di folder public/img saya sudah tampilkan disitu
 - **Keluaran:** screenshot dibaca; sidebar terbuka default, dropdown hasil dibatalkan. Keputusan: V22.
+
+### Langkah 9k — T4 revisi pemilik (V24)
+- **Prompt (verbatim):** nah saya ada ide kalau untuk halaman daftar eskalasi kayanya dibuat dibawah itu saja. jadi yang di sidebar hanya Eskalasi tanpa dropdown yang didalamnya untuk mengonfigurasi Eskalasinya
+- **Keluaran:** menu tunggal Eskalasi; konfigurasi lewat tombol di halaman. Keputusan: V24.

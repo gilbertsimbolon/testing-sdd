@@ -154,36 +154,34 @@ test('conversations is a menu link and not a group header', function (string $ro
         ->not->toContain('menu-header-text">Conversations');
 })->with(['developer', 'agent']);
 
-test('the eskalasi menu is collapsible and holds the case list and the template configuration for a developer', function () {
+test('eskalasi is a single menu link without a dropdown', function () {
     $content = openHome('developer')->getContent();
 
     expect($content)
-        ->toContain('menu-link menu-toggle')
-        ->toContain('class="menu-sub"')
-        ->toMatch('/menu-toggle".*?menu-text">Eskalasi/s')
         ->toMatch('/<a href="'.preg_quote(route('escalations.index'), '/').'" class="menu-link"/')
-        ->toMatch('/<a href="'.preg_quote(route('escalations.types.index'), '/').'" class="menu-link"/')
-        ->toContain('Kasus Eskalasi')
-        ->toContain('Template Eskalasi');
+        ->toContain('menu-text">Eskalasi')
+        ->not->toContain('menu-link menu-toggle')
+        ->not->toContain('class="menu-sub"')
+        ->not->toContain('menu-text">Template Eskalasi')
+        ->not->toContain('menu-text">Kasus Eskalasi');
 });
 
-test('an agent sees the case list under eskalasi but not the template configuration', function () {
-    $content = openHome('agent')->getContent();
+test('the template configuration is reached from the eskalasi page, for those allowed', function () {
+    $developer = $this->actingAs(layoutUser('developer'))->get(route('escalations.index'));
 
-    expect($content)
-        ->toContain('Kasus Eskalasi')
-        ->not->toContain('Template Eskalasi')
-        ->not->toContain(route('escalations.types.index'));
+    $developer->assertOk()->assertSee(route('escalations.types.index'), false)->assertSee('Template Eskalasi');
+
+    $agent = $this->actingAs(layoutUser('agent'))->get(route('escalations.index'));
+
+    $agent->assertOk()->assertDontSee('Template Eskalasi')->assertDontSee(route('escalations.types.index'), false);
 });
 
-test('the active child opens its eskalasi parent', function () {
-    $developer = layoutUser('developer');
-
-    $content = $this->actingAs($developer)->get(route('escalations.types.index'))->getContent();
+test('the eskalasi menu stays active on the template configuration page', function () {
+    $content = $this->actingAs(layoutUser('developer'))->get(route('escalations.types.index'))->getContent();
 
     expect($content)
-        ->toMatch('/<li class="menu-item open">\s*<a href="#" class="menu-link menu-toggle" aria-expanded="true"/')
-        ->toMatch('/menu-item active[^>]*>\s*<a href="'.preg_quote(route('escalations.types.index'), '/').'"/');
+        ->toMatch('/menu-item active[^>]*>\s*<a href="'.preg_quote(route('escalations.index'), '/').'"/')
+        ->toContain('Kembali ke Eskalasi');
 });
 
 test('the escalation pages are permission protected', function () {

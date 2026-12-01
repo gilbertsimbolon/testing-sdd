@@ -53,7 +53,7 @@ selain itu bangun dari `whatsapp_template` (nama `Format Teks Eskalasi`) dan `sh
 
 **Dua jalur UI yang mengedit entitas yang sama (fakta, perilaku berbeda):**
 
-1. **Menu sidebar Eskalasi → "Template Eskalasi" ("Kelola Kasus & Template")** (`GET /escalations/types`, rute `escalations.types.index`, izin `manage escalations` + `manage ai center`; kerangka halamannya dibangun di T4 02.7 dan diganti T9; revisi V11):
+1. **Halaman Eskalasi → tombol "Template Eskalasi" (V24; bukan submenu sidebar) ("Kelola Kasus & Template")** (`GET /escalations/types`, rute `escalations.types.index`, izin `manage escalations` + `manage ai center`; kerangka halamannya dibangun di T4 02.7 dan diganti T9; revisi V11):
    - `POST /escalations/types` (`storeType`): validasi `name` (req ≤255), `description`, **`team` (req, `Rule::enum(EscalationTeam)`)**, `priority` (string bebas), `icon`, `ai_instructions`,
      `template_names[]`/`template_bodies[]`, `whatsapp_template`, `sheet_template`, email `in_progress_*`, `approved_*`, `rejected_*`, `reminder_*`, `resolved_*`.
      `key = Str::slug(name,'_')` dengan akhiran `_1`, `_2` … bila bentrok. Konfigurasi yang dibuat: `team, priority(default 'normal'), message_scope='entire_thread', output_format='custom', ai_instructions (default 'Summarize the customer issue, product, and key facts for {name}.'), output_template (teks template pertama, atau default berformat emoji), templates[], whatsapp_template, sheet_template, email *` (nilai `reminder_*` dan `resolved_*` dicerminkan dari `in_progress_*` dan `approved_*`). `icon` default `bx-layer`, `enabled=true`, `sort_order = max+1`. Flash: `Tipe kasus eskalasi "{name}" berhasil ditambahkan.`

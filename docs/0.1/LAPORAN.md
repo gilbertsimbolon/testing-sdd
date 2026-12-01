@@ -467,3 +467,7 @@ Sidebar kiri hanya berubah lebar (ikon saja ↔ ikon + bar pencarian, 300 px); k
 ### T6 — Revisi pemilik (V22): mengikuti screenshot GHL
 
 Sidebar kiri terbuka default dengan bar Search; panah di tengah tepi kanan menutupnya jadi ikon saja; Enter memfilter kolom conversations. Dihapus: `public/js/inbox-search.js`, `inbox.search`, area hasil, CSS hasil. **Belum dijalankan/diuji.**
+
+### T4 — Revisi pemilik (V24): menu Eskalasi tanpa dropdown
+
+Sidebar: satu tautan "Eskalasi"; tombol "Template Eskalasi" di halaman Eskalasi (izin `manage ai center`), tautan kembali di halaman template. Berkas: `partials/sidebar.blade.php`, `escalations/index.blade.php`, `escalations/types.blade.php`, `AppLayoutTest`. **Belum dijalankan/diuji.** Jalankan `php artisan test --filter=Layout`.

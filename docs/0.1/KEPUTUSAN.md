@@ -353,3 +353,9 @@
 | V22 | Pemilik menaruh `public/img/layout-halaman-conversations.png`. Di GHL, sidebar kiri terbuka secara default dan berisi bar Search; panah kecil di tengah tepi kanannya menutupnya. Daftar (Unread/All/Recent/Starred, Select all) di kolom sebelahnya. | Sidebar sekarang terbuka by default; dropdown hasil dan endpoint `inbox.search` (V19, G56) **dibatalkan**: Enter memfilter kolom conversations (V16). Tombol New conversation, Import, My inbox, Views di screenshot belum dibangun (G56 butir 2 tetap). |
 
 | V23 | Pemilik: ikon ganda di sidebar kiri. Terbuka kini hanya bar Search (ikon di dalam bar), 220 px; strip ikon hanya tampil saat tertutup. | Mengoreksi V22. |
+
+## Revisi pemilik setelah V23 (V24): menu Eskalasi tanpa dropdown
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V24 | Pemilik: di sidebar hanya **Eskalasi** tanpa dropdown; konfigurasi template eskalasi dibuka dari dalam halaman Eskalasi | Menggantikan sebagian V11 (submenu Kasus/Template). Rute tidak berubah. Tombol "Template Eskalasi" di halaman Eskalasi (hanya dengan `manage ai center`) dan "Kembali ke Eskalasi" di halaman template. Tafsiran agen atas "dibuat dibawah itu saja": halaman daftar eskalasi menjadi tujuan menu tunggal itu; bila yang dimaksud posisi lain di sidebar, beri tahu. SDD T4 (02.5, 02.6, 02.8, SDD.md) dan T9 (07) disesuaikan. |
