@@ -62,6 +62,8 @@ Memuat thread via `fetch` AJAX, mengganti `#threadPanel`/`#aiPanelBody` secara m
 
 ## 8.4 Composer (`inbox-composer.js`, `composer.blade.php`)
 
+> **Tahap 2 (V13):** composer dan toolbar AI (8.4–8.5) dibangun setelah endpoint draf/AI T7 ada. Pada tahap 1 halaman hanya menampilkan kotak balasan nonaktif.
+
 Atribut: `data-generate-url` (`inbox.drafts.generate`), `data-send-url` (`inbox.drafts.send`), `data-draft-update-url-template` (`inbox.drafts.update`, `__ID__`), `data-draft-id`.
 - **Autosave draf** 2500 ms setelah pengetikan (`PUT` draft; hanya bila `draftId` ada; JSON `{saved_at}`).
 - **Generate/Regenerate** memanggil endpoint 05.2; Regenerate menyediakan chip feedback (daftar chip di 05.2) + teks bebas + tombol "versi baru" (`as_new_version`); dapat dibatalkan lewat `AbortController`.
@@ -90,6 +92,8 @@ Didaftarkan **sebelum** `/{conversation}`. `EmailImageProxy::proxiedSrc(url)` me
 `InboxImageProxyController::show`: `verify(url, sig)` gagal → PNG 1×1 placeholder (cache 300 s). Lulus → cache `email_image_proxy:{sha256(url)}` **7 hari** (gagal: 300 detik); `fetch`: tolak bila bukan http/https atau hostname tidak resolve ke **IPv4 publik non-reserved** saja (`FILTER_FLAG_NO_PRIV_RANGE|NO_RES_RANGE`; satu A-record privat = tolak); koneksi dipin ke IP tervalidasi (`CURLOPT_RESOLVE`); timeout 10 s; header `User-Agent` Chrome 128 dan `Accept: image/*,*/*;q=0.8`; **Bearer GHL hanya ditambahkan bila host sama dengan host `ghl.base_url`**; respons harus 2xx, `Content-Type` diawali `image/`, ≤ 8 MiB. Respons: isi + `Content-Type`, `Cache-Control: public, max-age=604800`, `X-Content-Type-Options: nosniff`.
 
 ## 8.9 Komponen tabel (`<x-table-filter>`, `table-filter.js`)
+
+> **V13:** dibangun saat tabel pertama yang memakainya (T8/T9) ada, bukan pada tahap 1 T6.
 
 Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=&status=…`; debounce 300 ms) dan **server** (form GET; select submit otomatis; pencarian debounce 500 ms; pagination Laravel + `withQueryString`). Tidak berefek pada halaman tanpa toolbar. Komponen lain: `x-alert`, `x-empty-state`, `x-table-no-results`.
 

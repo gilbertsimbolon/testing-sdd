@@ -284,3 +284,40 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 **Usulan pesan komit:** `feat: add T5 GoHighLevel integration (API client, parser, thread loader, anchors, payments, send)`
 
 **Belum dijalankan/diuji.**
+
+## T6 — Inbox (tahap 1: Conversations dengan data GHL)
+
+**Cakupan:** lihat `KEPUTUSAN.md` V13. Tahap 2 (composer, toolbar AI, eskalasi, tab AI Case, `table-filter`) menunggu T7/T9.
+
+**Berkas dibuat/diubah**
+- Dibuat: `app/Http/Controllers/InboxImageProxyController.php`; `app/Http/Controllers/Concerns/AuthorizesConversationAccess.php`; `app/Http/Middleware/PreventJsonResponseCaching.php`; `app/Http/Requests/UpdateConversationStatusRequest.php`; `app/Services/Inbox/{EmailBodyRenderer,GhlInboxListService,InboxConversationService}.php`; `app/Services/AiCenter/Support/ConversationThreadFormatter.php`; `app/Support/{EmailImageProxy,PublicHostResolver}.php`; `resources/views/inbox/components/{conversation-item,message-bubble,thread,info-panel,composer}.blade.php`; `public/js/{inbox-navigation,inbox-polling}.js`.
+- Diubah: `app/Http/Controllers/InboxController.php` (menggantikan bingkai T4), `routes/web.php` (grup `inbox.*`), `resources/views/inbox/index.blade.php`, `public/css/app.css` (daftar, bubble, profil, satu-panel-per-layar), `app/Providers/AppServiceProvider.php` (`Paginator::useBootstrapFive()`), `tests/TestCase.php` (tanpa jaringan nyata).
+- Tes: `tests/Feature/Inbox/{InboxPageTest,ImageProxyTest,EmailBodyRendererTest,ConversationThreadFormatterTest}.php`.
+- Dokumen: `KEPUTUSAN.md` (V13, G42–G46), `JOURNEY.md`, SDD T6 dan 11 (pembagian tahap).
+
+**Tes dan kriteria 08.12**
+- #1 membuka percakapan = JSON `thread_html` + `ai_panel_html` tanpa memanggil `conversations/search` (`InboxPageTest`).
+- #2 polling 7 s/5 s, hanya saat tab terlihat, single-flight, tidak pernah reload: **ada di JS** (`inbox-polling.js`), hanya dapat dicek manual di peramban.
+- #4 body email berisi `<script>`, `<iframe>`, `onerror=`, `javascript:` tidak mengeksekusi apa pun (`InboxPageTest`, `EmailBodyRendererTest`).
+- #5 image proxy menolak `169.254.169.254` dan IP/host privat, tanda tangan salah → PNG 1×1 (`ImageProxyTest`).
+- #6 Bearer GHL hanya ke host `ghl.base_url` (`ImageProxyTest`).
+- Tambahan: daftar GHL tanpa baris lokal baru, filter, kursor, badge unread (cache 30 s), anchor lazy dan status kerja tidak tertimpa, `Cache-Control`/`Vary`, izin `inbox` (403/redirect), riwayat pembayaran dengan `REC67342` tanpa tautan receipt, `ConversationThreadFormatter`.
+
+**Cek manual di peramban** (login `agent@katalis.app`, `.env` berisi key GHL)
+1. `/inbox` menampilkan percakapan akun GHL Anda di kolom kiri; mencari nama dan filter "Belum dibaca" bekerja.
+2. Klik customer: thread muncul tanpa reload halaman (URL berubah), kolom kanan memuat kontak, pembayaran (`REC…`), tab AI Case kosong.
+3. Biarkan tab terbuka: pesan baru di GHL muncul dalam ±5 detik, daftar ter-update ±7 detik; pindah tab → polling berhenti.
+4. Bintang, tandai belum dibaca, ubah status berfungsi dan bertahan setelah muat ulang.
+5. Email HTML tampil di iframe (gambar lewat proxy); riwayat kutipan dilipat "Tampilkan riwayat sebelumnya".
+6. 375 px: satu panel per layar, tombol kembali dan tombol profil di header thread.
+
+**Perintah untuk pemilik (tidak dijalankan agen)**
+- `php artisan test --filter=Inbox`
+- `php artisan test` (karena `TestCase`, T4, T5 ikut berubah/terpengaruh)
+- `vendor/bin/pint --test`
+
+**Butir ambigu/asumsi:** `KEPUTUSAN.md` G42–G46.
+
+**Usulan pesan komit:** `feat: add T6 conversations inbox (GHL list, thread, profile, polling, safe email rendering, image proxy)`
+
+**Belum dijalankan/diuji.**

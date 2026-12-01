@@ -6,6 +6,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EscalationCaseController;
 use App\Http\Controllers\EscalationTypeController;
 use App\Http\Controllers\InboxController;
+use App\Http\Controllers\InboxImageProxyController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -27,9 +28,19 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
-    Route::get('/inbox', [InboxController::class, 'index'])
-        ->middleware('permission:inbox')
-        ->name('inbox.index');
+    Route::middleware('permission:inbox')->prefix('inbox')->name('inbox.')->group(function () {
+        // Registered before /{conversation} so "image-proxy" is not read as a conversation id.
+        Route::get('/image-proxy', [InboxImageProxyController::class, 'show'])->name('image-proxy');
+
+        Route::middleware('nostore.json')->group(function () {
+            Route::get('/', [InboxController::class, 'index'])->name('index');
+            Route::get('/{conversation}', [InboxController::class, 'show'])->name('show');
+            Route::get('/{conversation}/messages', [InboxController::class, 'messages'])->name('messages');
+            Route::put('/{conversation}/status', [InboxController::class, 'updateStatus'])->name('status');
+            Route::put('/{conversation}/star', [InboxController::class, 'toggleStar'])->name('star');
+            Route::put('/{conversation}/read', [InboxController::class, 'toggleRead'])->name('read.toggle');
+        });
+    });
 
     Route::get('/escalations', [EscalationCaseController::class, 'index'])
         ->middleware('permission:manage escalations')

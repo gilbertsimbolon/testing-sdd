@@ -1,0 +1,494 @@
+<?php
+
+use App\Enums\ConversationStatus;
+use App\Enums\DraftStatus;
+use App\Models\Conversation;
+use App\Models\Draft;
+use App\Models\User;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+
+beforeEach(function () {
+    $this->seed(RolePermissionSeeder::class);
+    configureGhl();
+    Cache::flush();
+    Sleep::fake();
+});
+
+function inboxAgent(): User
+{
+    return User::factory()->create(['name' => 'Rina Agent'])->assignRole('agent');
+}
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function ghlRow(string $id, array $overrides = []): array
+{
+    return array_merge([
+        'id' => $id,
+        'locationId' => 'loc_1',
+        'contactId' => 'ct_'.$id,
+        'contactName' => 'Customer '.$id,
+        'email' => $id.'@example.com',
+        'phone' => '+62811',
+        'lastMessageBody' => '<p>Pesan terakhir '.$id.'</p>',
+        'lastMessageType' => 'TYPE_EMAIL',
+        'unreadCount' => 1,
+        'dateUpdated' => '2026-08-16T10:00:00Z',
+    ], $overrides);
+}
+
+/**
+ * Fake a GHL account with conversation `c1` (and optionally others in the list).
+ *
+ * @param  array<int, array<string, mixed>>  $rows
+ * @param  array<string, mixed>  $extra
+ */
+function fakeInboxGhl(array $rows = [], array $extra = []): void
+{
+    $rows = $rows === [] ? [ghlRow('c1', ['contactId' => 'ct_1', 'contactName' => 'Budi Santoso', 'email' => 'budi@example.com'])] : $rows;
+
+    Http::fake(array_merge([
+        'ghl.test/conversations/search*' => Http::response(['conversations' => $rows, 'total' => count($rows), 'traceId' => 't']),
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+            ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Mohon bantuannya soal refund', 'dateAdded' => '2026-08-16T09:00:00Z'],
+            ['id' => 'm2', 'direction' => 'outbound', 'body' => 'Baik, kami cek dulu', 'dateAdded' => '2026-08-16T09:30:00Z'],
+        ]]]),
+        'ghl.test/conversations/c1' => Http::response(ghlRow('c1', ['contactId' => 'ct_1', 'contactName' => 'Budi Santoso', 'email' => 'budi@example.com'])),
+        'ghl.test/contacts/ct_1' => Http::response(['contact' => [
+            'id' => 'ct_1', 'firstName' => 'Budi', 'lastName' => 'Santoso', 'email' => 'budi@example.com', 'phone' => '+62811',
+            'tags' => ['vip'], 'city' => 'Jakarta', 'customFields' => [['id' => 'f1', 'key' => 'order_no', 'value' => 'A-100']],
+        ]]),
+        'ghl.test/payments/transactions?*' => Http::response(['data' => []]),
+    ], $extra));
+}
+
+function inboxJson(string $uri, string $method = 'GET', array $data = [])
+{
+    return test()->actingAs(inboxAgent())->json($method, $uri, $data);
+}
+
+test('the page lists the conversations of GHL without creating any local row', function () {
+    fakeInboxGhl([ghlRow('c1', ['contactName' => 'Budi Santoso', 'lastMessageBody' => '<p>Mohon <b>refund</b></p>', 'unreadCount' => 3]), ghlRow('c2', ['contactName' => 'Sari Dewi', 'unreadCount' => 0])]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index'))
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertSee('Sari Dewi')
+        ->assertSee('Mohon refund')
+        ->assertSee('Email')
+        ->assertSee('data-conversation-id="c1"', false)
+        ->assertSee('is-unread', false);
+
+    expect(Conversation::count())->toBe(0);
+
+    Http::assertSent(fn (Request $request) => str_starts_with($request->url(), 'https://ghl.test/conversations/search')
+        && ghlQuery($request)['locationId'] === 'loc_1' && ghlQuery($request)['limit'] === '20');
+});
+
+test('the page says GHL is not configured instead of calling it', function () {
+    configureGhl(['api_key' => null, 'location_id' => null]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index'))
+        ->assertOk()
+        ->assertSee('GoHighLevel belum dikonfigurasi')
+        ->assertSee('GHL_API_KEY');
+
+    Http::assertNothingSent();
+});
+
+test('a GHL failure keeps the page and shows an error', function () {
+    Http::fake(['ghl.test/conversations/search*' => Http::response([], 500)]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index'))
+        ->assertOk()
+        ->assertSee('Daftar percakapan tidak dapat dimuat dari GoHighLevel')
+        ->assertSee('id="threadPanel"', false);
+});
+
+test('an empty account shows the empty state', function () {
+    Http::fake(['ghl.test/conversations/search*' => Http::response(['conversations' => [], 'total' => 0])]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertOk()->assertSee('Belum ada percakapan.');
+});
+
+test('the search text and the unread filter are sent to GHL', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi', 'filter' => 'unread']))->assertOk();
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search')
+        && ghlQuery($request)['query'] === 'budi'
+        && ghlQuery($request)['status'] === 'unread');
+});
+
+test('the unread filter uses the read flag of the agent over the unread count of GHL', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 2]), ghlRow('c2', ['unreadCount' => 5])]);
+    Conversation::create(['ghl_conversation_id' => 'c2', 'is_read' => true]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['filter' => 'unread']))
+        ->assertSee('data-conversation-id="c1"', false)
+        ->assertDontSee('data-conversation-id="c2"', false);
+});
+
+test('the local work status of the agent is shown on the GHL list', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 0])]);
+    $anchor = Conversation::create(['ghl_conversation_id' => 'c1', 'is_starred' => true, 'is_read' => true]);
+    Draft::create(['conversation_id' => $anchor->id, 'content' => ['body' => 'Draf'], 'status' => DraftStatus::Active]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index'))
+        ->assertSee('bxs-star', false)
+        ->assertSee('Draf AI');
+});
+
+test('a full page of 20 conversations offers the next page with the cursor of the last one', function () {
+    $rows = array_map(fn (int $i) => ghlRow("c{$i}", ['dateUpdated' => '2026-08-16T10:00:'.str_pad((string) (60 - $i), 2, '0', STR_PAD_LEFT).'Z']), range(1, 20));
+    Http::fake(['ghl.test/conversations/search*' => Http::response(['conversations' => $rows, 'total' => 55])]);
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertSee('Muat lebih banyak');
+    expect($response->getContent())->toContain('startAfter=c20');
+});
+
+test('fewer than 20 conversations have no next page', function () {
+    fakeInboxGhl([ghlRow('c1')]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('Muat lebih banyak');
+});
+
+test('the cursor is only sent when both parts are present', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['startAfter' => 'c9']))->assertOk();
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['startAfter' => 'c9', 'startAfterDate' => '2026-08-16T10:00:00Z']))->assertOk();
+
+    $queries = [];
+    Http::assertSent(function (Request $request) use (&$queries) {
+        if (str_contains($request->url(), '/conversations/search')) {
+            $queries[] = ghlQuery($request);
+        }
+
+        return true;
+    });
+
+    expect($queries[0])->not->toHaveKeys(['startAfter', 'startAfterDate'])
+        ->and($queries[1])->toMatchArray(['startAfter' => 'c9', 'startAfterDate' => '2026-08-16T10:00:00Z']);
+});
+
+test('the unread badge comes from GHL and is cached for 30 seconds', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('title="Percakapan belum dibaca"', false);
+    $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $unreadCalls = 0;
+    Http::assertSent(function (Request $request) use (&$unreadCalls) {
+        if (str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['limit'] ?? null) === '1') {
+            $unreadCalls++;
+        }
+
+        return true;
+    });
+
+    expect($unreadCalls)->toBe(1);
+});
+
+test('the local filters read the anchors and refresh each one from GHL', function (string $filter, array $included, array $excluded) {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'contact_name' => 'Budi Lama'] + $included);
+    Conversation::create(['ghl_conversation_id' => 'cx', 'contact_name' => 'Tidak Termasuk'] + $excluded);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['filter' => $filter]))
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertDontSee('Tidak Termasuk');
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['limit'] ?? null) === '20');
+})->with([
+    'starred' => ['starred', ['is_starred' => true], ['is_starred' => false]],
+    'waiting agent' => ['waiting_agent', ['status' => ConversationStatus::PendingReview], ['status' => ConversationStatus::Closed]],
+    'waiting customer' => ['waiting_customer', ['status' => ConversationStatus::Replied], ['status' => ConversationStatus::Closed]],
+    'closed' => ['closed', ['status' => ConversationStatus::Closed], ['status' => ConversationStatus::Replied]],
+]);
+
+test('a local filter falls back to the stored data when GHL cannot refresh a conversation', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response([], 500)]);
+    Conversation::create(['ghl_conversation_id' => 'c1', 'contact_name' => 'Nama Tersimpan', 'is_starred' => true, 'channel' => 'email']);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['filter' => 'starred']))
+        ->assertOk()
+        ->assertSee('Nama Tersimpan');
+});
+
+test('the ai draft filter lists only conversations with an active or regenerated draft', function () {
+    fakeInboxGhl();
+    $withDraft = Conversation::create(['ghl_conversation_id' => 'c1']);
+    $sent = Conversation::create(['ghl_conversation_id' => 'c2', 'contact_name' => 'Sudah Terkirim']);
+    Draft::create(['conversation_id' => $withDraft->id, 'content' => ['body' => 'a'], 'status' => DraftStatus::Regenerated]);
+    Draft::create(['conversation_id' => $sent->id, 'content' => ['body' => 'b'], 'status' => DraftStatus::Sent]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['filter' => 'ai_draft']))
+        ->assertSee('Budi Santoso')
+        ->assertDontSee('Sudah Terkirim');
+});
+
+test('opening a conversation returns the thread and the profile as json without a list request', function () {
+    fakeInboxGhl();
+
+    $response = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    $response->assertJsonStructure(['thread_html', 'ai_panel_html', 'conversation_id', 'is_read'])
+        ->assertJsonPath('conversation_id', 'c1')
+        ->assertJsonPath('is_read', true);
+
+    expect($response->json('thread_html'))->toContain('Mohon bantuannya soal refund')->toContain('Baik, kami cek dulu')->toContain('data-message-id="m1"')
+        ->and($response->json('ai_panel_html'))->toContain('budi@example.com')->toContain('Jakarta')->toContain('order_no')->toContain('vip');
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/conversations/search'));
+});
+
+test('opening a conversation creates its anchor once and marks it read', function () {
+    fakeInboxGhl();
+    $agent = inboxAgent();
+
+    $this->actingAs($agent)->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+    $this->actingAs($agent)->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    $anchor = Conversation::where('ghl_conversation_id', 'c1')->sole();
+
+    expect($anchor->is_read)->toBeTrue()->and($anchor->contact_name)->toBe('Budi Santoso');
+});
+
+test('opening a conversation keeps the work status the agent already set', function () {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'status' => ConversationStatus::Replied, 'is_starred' => true]);
+
+    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    $anchor = Conversation::where('ghl_conversation_id', 'c1')->sole();
+
+    expect($anchor->status)->toBe(ConversationStatus::Replied)->and($anchor->is_starred)->toBeTrue();
+});
+
+test('a conversation GHL cannot load answers 502 with the documented message', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response([], 404)]);
+
+    inboxJson(route('inbox.index', ['conversation' => 'c1']))
+        ->assertStatus(502)
+        ->assertJsonPath('message', 'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.');
+});
+
+test('the full page opens the conversation from the query string', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['conversation' => 'c1']))
+        ->assertOk()
+        ->assertSee('data-active-conversation-id="c1"', false)
+        ->assertSee('Mohon bantuannya soal refund')
+        ->assertSee('data-status-select', false)
+        ->assertSee('data-action="toggle-star"', false)
+        ->assertSee('Detail Profil');
+});
+
+test('the list poll returns the rows as json', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 0])]);
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => true]);
+
+    $response = inboxJson(route('inbox.index'))->assertOk();
+
+    $response->assertJsonStructure(['items' => [['id', 'is_read', 'html']], 'nextCursor'])
+        ->assertJsonPath('items.0.id', 'c1')
+        ->assertJsonPath('items.0.is_read', true)
+        ->assertJsonPath('nextCursor', null);
+
+    expect($response->json('items.0.html'))->toContain('data-conversation-id="c1"');
+});
+
+test('every inbox response is marked not cacheable and varies by request type', function () {
+    fakeInboxGhl();
+    $agent = inboxAgent();
+
+    foreach ([
+        $this->actingAs($agent)->getJson(route('inbox.index')),
+        $this->actingAs($agent)->get(route('inbox.index')),
+        $this->actingAs($agent)->get(route('inbox.show', 'c1')),
+    ] as $response) {
+        expect($response->headers->get('Cache-Control'))->toContain('no-store')->toContain('no-cache')->toContain('must-revalidate')->toContain('private')
+            ->and($response->headers->get('Pragma'))->toBe('no-cache')
+            ->and($response->headers->get('Vary'))->toContain('X-Requested-With')->toContain('Accept');
+    }
+});
+
+test('the old permalink redirects to the inbox with the conversation opened', function () {
+    $this->actingAs(inboxAgent())
+        ->get('/inbox/c1')
+        ->assertRedirect(route('inbox.index', ['conversation' => 'c1']));
+});
+
+test('polling the thread returns only messages that are not older than since', function () {
+    fakeInboxGhl();
+    $since = \Carbon\CarbonImmutable::parse('2026-08-16T09:30:00Z')->getTimestamp();
+
+    $response = inboxJson(route('inbox.messages', ['conversation' => 'c1', 'since' => $since]))->assertOk()->assertJsonPath('success', true);
+
+    expect(collect($response->json('messages'))->pluck('id')->all())->toBe(['m2'])
+        ->and($response->json('messages.0.html'))->toContain('data-message-id="m2"')->toContain('data-last-message="1"');
+});
+
+test('polling the thread without since returns every message', function () {
+    fakeInboxGhl();
+
+    expect(collect(inboxJson(route('inbox.messages', 'c1'))->json('messages'))->pluck('id')->all())->toBe(['m1', 'm2']);
+});
+
+test('polling a conversation that GHL cannot load answers 502', function () {
+    Http::fake(['ghl.test/conversations/c9' => Http::response([], 404)]);
+
+    inboxJson(route('inbox.messages', 'c9'))
+        ->assertStatus(502)
+        ->assertExactJson(['success' => false, 'message' => 'Unable to load messages from GHL.']);
+});
+
+test('the star flag is toggled on the anchor, which is created when missing', function () {
+    fakeInboxGhl();
+    $agent = inboxAgent();
+
+    $this->actingAs($agent)->putJson(route('inbox.star', 'c1'))->assertOk()->assertExactJson(['is_starred' => true]);
+    $this->actingAs($agent)->putJson(route('inbox.star', 'c1'))->assertOk()->assertExactJson(['is_starred' => false]);
+
+    expect(Conversation::where('ghl_conversation_id', 'c1')->count())->toBe(1);
+});
+
+test('the read flag is toggled', function () {
+    fakeInboxGhl();
+    $agent = inboxAgent();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => false]);
+
+    $this->actingAs($agent)->putJson(route('inbox.read.toggle', 'c1'))->assertOk()->assertExactJson(['is_read' => true]);
+    $this->actingAs($agent)->putJson(route('inbox.read.toggle', 'c1'))->assertOk()->assertExactJson(['is_read' => false]);
+});
+
+test('the status is updated and a form request is redirected back with a message', function () {
+    fakeInboxGhl();
+    $agent = inboxAgent();
+
+    $this->actingAs($agent)->putJson(route('inbox.status', 'c1'), ['status' => 'closed'])->assertOk()->assertExactJson(['status' => 'closed']);
+
+    $this->actingAs($agent)
+        ->from(route('inbox.index'))
+        ->put(route('inbox.status', 'c1'), ['status' => 'replied'])
+        ->assertRedirect(route('inbox.index'))
+        ->assertSessionHas('success', 'Status percakapan berhasil diperbarui.');
+
+    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->status)->toBe(ConversationStatus::Replied);
+});
+
+test('an invalid status is rejected', function () {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1']);
+
+    $this->actingAs(inboxAgent())->putJson(route('inbox.status', 'c1'), ['status' => 'banana'])->assertUnprocessable();
+});
+
+test('the inbox is closed to users without the inbox permission and to guests', function () {
+    $nobody = User::factory()->create();
+
+    foreach ([
+        ['GET', route('inbox.index')],
+        ['GET', route('inbox.messages', 'c1')],
+        ['PUT', route('inbox.star', 'c1')],
+        ['PUT', route('inbox.read.toggle', 'c1')],
+        ['PUT', route('inbox.status', 'c1')],
+        ['GET', route('inbox.image-proxy', ['url' => 'https://x.test/a.png', 'sig' => 'x'])],
+    ] as [$method, $uri]) {
+        $this->actingAs($nobody)->call($method, $uri)->assertForbidden();
+    }
+
+    auth()->logout();
+
+    $this->get(route('inbox.index'))->assertRedirect(route('login.index'));
+
+    Http::assertNothingSent();
+});
+
+test('a message body with scripts and event handlers is neutralized in the thread', function () {
+    fakeInboxGhl(extra: [
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['nextPage' => false, 'messages' => [[
+            'id' => 'evil', 'direction' => 'inbound', 'dateAdded' => '2026-08-16T09:00:00Z',
+            'body' => '<p>Halo</p><script>alert(1)</script><iframe src="https://evil.test"></iframe><img src=x onerror="alert(2)"><a href="javascript:alert(3)">klik</a>',
+        ]]]]),
+    ]);
+
+    $html = inboxJson(route('inbox.index', ['conversation' => 'c1']))->json('thread_html');
+
+    preg_match_all('/srcdoc="([^"]*)"/', $html, $matches);
+
+    $documents = array_map('html_entity_decode', $matches[1]);
+    $body = implode('', $documents);
+
+    expect($documents)->not->toBe([])
+        ->and($body)->toContain('Halo')
+        ->and($body)->not->toContain('<script')
+        ->and($body)->not->toContain('alert(1)')
+        ->and($body)->not->toContain('evil.test')
+        ->and($body)->not->toContain('onerror')
+        ->and($body)->not->toContain('javascript:')
+        ->and($html)->toContain('sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"')
+        ->and($html)->not->toContain('<script>alert');
+});
+
+test('a plain text body is escaped and its links are safe anchors', function () {
+    fakeInboxGhl(extra: [
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['nextPage' => false, 'messages' => [[
+            'id' => 'plain', 'direction' => 'inbound', 'messageType' => 'TYPE_WHATSAPP', 'dateAdded' => '2026-08-16T09:00:00Z',
+            'body' => 'Cek 1 < 2 & 3 https://example.com/x?a=1&b=2 dan javascript:alert(1)',
+        ]]]]),
+    ]);
+
+    $html = inboxJson(route('inbox.index', ['conversation' => 'c1']))->json('thread_html');
+
+    expect($html)->toContain('1 &lt; 2 &amp; 3')
+        ->and($html)->toContain('<a href="https://example.com/x?a=1&amp;b=2" target="_blank" rel="noopener noreferrer nofollow">')
+        ->and($html)->not->toContain('href="javascript:');
+});
+
+test('the profile panel shows the payment history with the receipt number and no receipt link', function () {
+    fakeInboxGhl(extra: [
+        'backend.leadconnectorhq.com/payments/receipts/preview?receiptId=r1' => Http::response(['receipt' => ['prefix' => 'REC', 'receiptNumber' => 67342]]),
+        'ghl.test/payments/transactions/t1*' => Http::response([['receiptId' => 'r1']]),
+        'ghl.test/payments/transactions?*' => Http::response(['data' => [[
+            '_id' => 't1', 'status' => 'succeeded', 'amount' => 49, 'currency' => 'USD', 'createdAt' => '2026-08-10T10:00:00Z',
+            'productName' => 'Content360', 'chargeSnapshot' => ['receipt_url' => 'https://pay.stripe.com/receipts/x'],
+        ], ['_id' => 't2', 'status' => 'pending', 'productName' => 'Tidak Tampil']]]),
+    ]);
+
+    $panel = inboxJson(route('inbox.index', ['conversation' => 'c1']))->json('ai_panel_html');
+
+    expect($panel)->toContain('Content360')->toContain('REC67342')->toContain('USD 49')
+        ->not->toContain('Tidak Tampil')
+        ->not->toContain('stripe.com');
+});
+
+test('a contact that cannot be loaded does not break the thread', function () {
+    fakeInboxGhl(extra: ['ghl.test/contacts/ct_1' => Http::response([], 500)]);
+
+    $response = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    expect($response->json('ai_panel_html'))->toContain('Detail kontak tidak tersedia.')
+        ->and($response->json('thread_html'))->toContain('Mohon bantuannya soal refund');
+});

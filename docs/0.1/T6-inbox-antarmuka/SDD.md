@@ -18,7 +18,7 @@
 `InboxController` (menggantikan kerangka dari T4), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter`; view/JS `inbox/index` (mengisi `layouts.app` dari T4, kelas `lockViewport`), `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-composer.js`, `inbox-toolbar.js`, `table-filter.js`. Tampilan Inbox pada < 1200 px berupa **satu panel per layar** (daftar → thread → info) dengan tombol kembali, mengikuti kontrak responsif 02.6.
 
 ## Selesai bila
-kriteria 08.12 butir 1–6 lolos (butir 7 ada di T10; butir 8–9 ada di T4).
+kriteria 08.12 butir 1, 2, 4, 5, 6 lolos pada tahap 1 (butir 3 composer di tahap 2; butir 7 di T10; butir 8–9 di T4).
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
 - Kontrak AJAX `GET /inbox` (`thread_html` + `ai_panel_html`) tanpa memanggil `conversations/search`.

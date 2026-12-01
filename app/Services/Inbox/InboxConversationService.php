@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Services\Inbox;
+
+use App\DataTransferObjects\ParsedGhlContactData;
+use App\Models\Conversation;
+use App\Services\Ghl\GhlConversationAnchorService;
+use App\Services\Ghl\GhlParserService;
+use App\Services\Ghl\GhlPaymentService;
+use App\Services\Ghl\GhlThreadLoader;
+use App\Services\Ghl\GoHighLevelApiService;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * What the inbox needs about one conversation: the anchor (created lazily when
+ * an agent interacts), the live thread, the contact and the payment history.
+ */
+class InboxConversationService
+{
+    public function __construct(
+        private GoHighLevelApiService $api,
+        private GhlParserService $parser,
+        private GhlConversationAnchorService $anchors,
+        private GhlThreadLoader $threads,
+        private GhlPaymentService $payments,
+    ) {}
+
+    /**
+     * The anchor for a GHL conversation id (or a local numeric id). A missing
+     * anchor is created from the live conversation; GHL failures are thrown.
+     *
+     * @throws Throwable
+     */
+    public function resolveAnchor(string $value): Conversation
+    {
+        $existing = (new Conversation)->resolveRouteBinding($value);
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $response = $this->api->getConversation($value);
+        $raw = is_array($response['conversation'] ?? null) ? $response['conversation'] : $response;
+        $raw['id'] = $raw['id'] ?? $value;
+
+        return $this->anchors->findOrCreate($this->parser->conversationFromSearchApi($raw));
+    }
+
+    /**
+     * Same as resolveAnchor() but refreshes the identity from GHL (used when a
+     * conversation is opened) and returns null when GHL cannot be reached.
+     */
+    public function open(string $value): ?Conversation
+    {
+        try {
+            $response = $this->api->getConversation($value);
+            $raw = is_array($response['conversation'] ?? null) ? $response['conversation'] : $response;
+            $raw['id'] = $raw['id'] ?? $value;
+
+            return $this->anchors->findOrCreate($this->parser->conversationFromSearchApi($raw));
+        } catch (Throwable $e) {
+            Log::warning('GHL conversation could not be opened', ['conversation_id' => $value, 'message' => $e->getMessage()]);
+
+            return null;
+        }
+    }
+
+    /**
+     * @return Collection<int, \App\Models\Message>
+     */
+    public function messages(Conversation $anchor, ?int $sinceTimestamp = null): Collection
+    {
+        return $this->threads->messages((string) $anchor->ghl_conversation_id, $sinceTimestamp);
+    }
+
+    /**
+     * Always fetched fresh (a cached DTO once broke unserialization). A contact
+     * name or email missing on the anchor is filled from it.
+     */
+    public function contactDetails(Conversation $anchor): ?ParsedGhlContactData
+    {
+        if (blank($anchor->contact_id)) {
+            return null;
+        }
+
+        try {
+            $contact = $this->parser->contactFromApi($this->api->getContact($anchor->contact_id));
+        } catch (Throwable $e) {
+            Log::warning('GHL contact could not be loaded', ['contact_id' => $anchor->contact_id, 'message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $changed = false;
+
+        if (blank($anchor->contact_name) && $contact->fullName() !== null) {
+            $anchor->contact_name = $contact->fullName();
+            $changed = true;
+        }
+
+        if (blank($anchor->contact_email) && $contact->email !== null) {
+            $anchor->contact_email = $contact->email;
+            $changed = true;
+        }
+
+        if ($changed) {
+            $anchor->saveQuietly();
+        }
+
+        return $contact;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function paymentHistory(Conversation $anchor): array
+    {
+        return blank($anchor->contact_id) ? [] : $this->payments->getAllPaymentDetails($anchor->contact_id);
+    }
+}

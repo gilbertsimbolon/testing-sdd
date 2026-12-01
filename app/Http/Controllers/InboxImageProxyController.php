@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\EmailImageProxy;
+use App\Support\PublicHostResolver;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpFoundation\Response;
+use Throwable;
+
+class InboxImageProxyController extends Controller
+{
+    private const PLACEHOLDER_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+
+    private const SUCCESS_TTL_SECONDS = 604800;
+
+    private const FAILURE_TTL_SECONDS = 300;
+
+    private const MAX_BYTES = 8 * 1024 * 1024;
+
+    public function __construct(private PublicHostResolver $resolver) {}
+
+    public function show(Request $request): Response
+    {
+        $url = (string) $request->query('url', '');
+
+        if (! EmailImageProxy::verify($url, $request->query('sig'))) {
+            return $this->placeholder();
+        }
+
+        $cacheKey = 'email_image_proxy:'.hash('sha256', $url);
+        $cached = Cache::get($cacheKey);
+
+        if (! is_array($cached)) {
+            $image = $this->fetch($url);
+
+            Cache::put($cacheKey, $image ?? ['failed' => true], $image === null ? self::FAILURE_TTL_SECONDS : self::SUCCESS_TTL_SECONDS);
+
+            $cached = $image ?? ['failed' => true];
+        }
+
+        if (isset($cached['failed'])) {
+            return $this->placeholder();
+        }
+
+        return response($cached['body'], 200, [
+            'Content-Type' => $cached['type'],
+            'Cache-Control' => 'public, max-age='.self::SUCCESS_TTL_SECONDS,
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        ]);
+    }
+
+    /**
+     * @return ?array{body: string, type: string}
+     */
+    private function fetch(string $url): ?array
+    {
+        $parts = parse_url($url);
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = (string) ($parts['host'] ?? '');
+
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return null;
+        }
+
+        $ips = $this->resolver->resolve($host);
+
+        if ($ips === []) {
+            Log::info('Email image refused: host is not public', ['host' => $host]);
+
+            return null;
+        }
+
+        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+        $headers = [
+            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+            'Accept' => 'image/*,*/*;q=0.8',
+        ];
+
+        // The GHL token only ever goes to the GHL host itself.
+        if (strcasecmp($host, (string) parse_url((string) config('ghl.base_url'), PHP_URL_HOST)) === 0 && filled(config('ghl.api_key'))) {
+            $headers['Authorization'] = 'Bearer '.config('ghl.api_key');
+        }
+
+        try {
+            $response = Http::withHeaders($headers)
+                ->timeout(10)
+                ->withOptions(['curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ips[0]}"]], 'allow_redirects' => false])
+                ->get($url);
+        } catch (Throwable $e) {
+            Log::info('Email image could not be fetched', ['host' => $host, 'message' => $e->getMessage()]);
+
+            return null;
+        }
+
+        $type = strtolower((string) $response->header('Content-Type'));
+        $body = $response->body();
+
+        if (! $response->successful() || ! str_starts_with($type, 'image/') || strlen($body) > self::MAX_BYTES) {
+            return null;
+        }
+
+        return ['body' => $body, 'type' => trim(explode(';', $type)[0])];
+    }
+
+    private function placeholder(): Response
+    {
+        return response(base64_decode(self::PLACEHOLDER_PNG), 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age='.self::FAILURE_TTL_SECONDS,
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+}

@@ -2,17 +2,223 @@
 
 namespace App\Http\Controllers;
 
+use App\DataTransferObjects\GhlConversationListItem;
+use App\Enums\ConversationStatus;
+use App\Http\Controllers\Concerns\AuthorizesConversationAccess;
+use App\Http\Requests\UpdateConversationStatusRequest;
+use App\Models\Conversation;
+use App\Models\Message;
+use App\Services\Ghl\GoHighLevelApiService;
+use App\Services\Inbox\GhlInboxListService;
+use App\Services\Inbox\InboxConversationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Throwable;
 
 class InboxController extends Controller
 {
+    use AuthorizesConversationAccess;
+
+    private const LOAD_ERROR = 'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.';
+
+    public function __construct(
+        private GhlInboxListService $list,
+        private InboxConversationService $conversations,
+        private GoHighLevelApiService $api,
+    ) {}
+
     /**
-     * Frame of the Conversations page (three columns like GoHighLevel). The
-     * panels are filled by the Inbox task (T6); until then they show an empty
-     * state so the menu, route and responsive layout can be checked.
+     * One URL, three answers: the full page, the JSON of one opened
+     * conversation (`?conversation=ID`) and the JSON list used by polling.
      */
-    public function index(): View
+    public function index(Request $request): View|JsonResponse
     {
-        return view('inbox.index');
+        $filter = in_array($request->query('filter'), GhlInboxListService::FILTERS, true) ? (string) $request->query('filter') : 'all';
+        $search = trim((string) $request->query('q', ''));
+        $conversationId = trim((string) $request->query('conversation', ''));
+
+        if ($request->expectsJson() && $conversationId !== '') {
+            return $this->openedConversationJson($conversationId);
+        }
+
+        $result = $this->ghlConfigured()
+            ? $this->list->list($filter, $search, $request->string('startAfterDate')->toString(), $request->string('startAfter')->toString())
+            : ['items' => collect(), 'nextCursor' => null, 'localPaginator' => null, 'error' => false];
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'items' => $result['items']->map(fn (GhlConversationListItem $item): array => [
+                    'id' => $item->ghlConversationId,
+                    'is_read' => $item->isRead,
+                    'html' => view('inbox.components.conversation-item', ['item' => $item->toArray()])->render(),
+                ])->values(),
+                'nextCursor' => $result['nextCursor'],
+            ]);
+        }
+
+        return view('inbox.index', array_merge($result, [
+            'filter' => $filter,
+            'search' => $search,
+            'ghlConfigured' => $this->ghlConfigured(),
+            'ghlError' => $result['error'],
+            'unreadCount' => $this->ghlConfigured() ? $this->list->unreadCount() : null,
+            'filters' => $this->filterLabels(),
+            'active' => $conversationId !== '' ? $this->activeConversationData($conversationId) : null,
+        ]));
+    }
+
+    /**
+     * Old permalinks (`/inbox/{id}`) all end up on the inbox with the conversation opened.
+     */
+    public function show(string $conversation): RedirectResponse
+    {
+        return redirect()->route('inbox.index', ['conversation' => $conversation]);
+    }
+
+    /**
+     * Polling of the open thread: only messages not older than `since`.
+     */
+    public function messages(Request $request, string $conversation): JsonResponse
+    {
+        try {
+            $anchor = $this->conversations->resolveAnchor($conversation);
+        } catch (Throwable) {
+            return response()->json(['success' => false, 'message' => 'Unable to load messages from GHL.'], 502);
+        }
+
+        $this->authorizeConversation($anchor);
+
+        $since = $request->integer('since') > 0 ? $request->integer('since') : null;
+
+        try {
+            $messages = $this->conversations->messages($anchor, $since);
+        } catch (Throwable) {
+            return response()->json(['success' => false, 'message' => 'Unable to load messages from GHL.'], 502);
+        }
+
+        return response()->json([
+            'success' => true,
+            'messages' => $messages->map(fn (Message $message): array => [
+                'id' => $message->ghl_message_id,
+                'html' => view('inbox.components.message-bubble', ['message' => $message, 'isLastMessage' => true])->render(),
+            ])->values(),
+        ]);
+    }
+
+    public function updateStatus(UpdateConversationStatusRequest $request, string $conversation): RedirectResponse|JsonResponse
+    {
+        $anchor = $this->anchorOrFail($conversation);
+
+        $anchor->update(['status' => ConversationStatus::from($request->validated('status'))]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['status' => $anchor->status->value]);
+        }
+
+        return back()->with('success', 'Status percakapan berhasil diperbarui.');
+    }
+
+    public function toggleStar(string $conversation): JsonResponse
+    {
+        $anchor = $this->anchorOrFail($conversation);
+
+        $anchor->update(['is_starred' => ! $anchor->is_starred]);
+
+        return response()->json(['is_starred' => $anchor->is_starred]);
+    }
+
+    public function toggleRead(string $conversation): JsonResponse
+    {
+        $anchor = $this->anchorOrFail($conversation);
+
+        $anchor->update(['is_read' => ! $anchor->is_read]);
+
+        return response()->json(['is_read' => $anchor->is_read]);
+    }
+
+    private function openedConversationJson(string $conversationId): JsonResponse
+    {
+        $data = $this->activeConversationData($conversationId);
+
+        if ($data === null || isset($data['error'])) {
+            return response()->json(['message' => self::LOAD_ERROR], 502);
+        }
+
+        return response()->json([
+            'thread_html' => view('inbox.components.thread', $data)->render(),
+            'ai_panel_html' => view('inbox.components.info-panel', $data)->render(),
+            'conversation_id' => $data['conversation']->ghl_conversation_id,
+            'is_read' => $data['conversation']->is_read,
+        ]);
+    }
+
+    /**
+     * Opening a conversation creates its anchor, marks it read and loads the
+     * thread, the contact and the payments live from GHL.
+     *
+     * @return ?array<string, mixed>
+     */
+    private function activeConversationData(string $conversationId): ?array
+    {
+        if (! $this->ghlConfigured()) {
+            return null;
+        }
+
+        $anchor = $this->conversations->open($conversationId);
+
+        if ($anchor === null) {
+            return ['error' => true];
+        }
+
+        $this->authorizeConversation($anchor);
+
+        if (! $anchor->is_read) {
+            $anchor->update(['is_read' => true]);
+        }
+
+        return [
+            'conversation' => $anchor,
+            'messages' => $this->conversations->messages($anchor),
+            'contactDetails' => $this->conversations->contactDetails($anchor),
+            'paymentHistory' => $this->conversations->paymentHistory($anchor),
+            'statuses' => ConversationStatus::cases(),
+        ];
+    }
+
+    private function anchorOrFail(string $conversation): Conversation
+    {
+        try {
+            $anchor = $this->conversations->resolveAnchor($conversation);
+        } catch (Throwable) {
+            abort(502, self::LOAD_ERROR);
+        }
+
+        $this->authorizeConversation($anchor);
+
+        return $anchor;
+    }
+
+    private function ghlConfigured(): bool
+    {
+        return $this->api->isConfigured();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function filterLabels(): array
+    {
+        return [
+            'all' => 'Semua',
+            'unread' => 'Belum dibaca',
+            'starred' => 'Berbintang',
+            'recent' => 'Terbaru (24 jam)',
+            'waiting_agent' => 'Menunggu agent',
+            'waiting_customer' => 'Menunggu customer',
+            'ai_draft' => 'Ada draf AI',
+            'closed' => 'Selesai',
+        ];
     }
 }

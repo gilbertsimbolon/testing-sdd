@@ -7,6 +7,7 @@ use App\Services\AI\AiClientService;
 use App\Services\AI\EmbeddingClientInterface;
 use App\Services\AI\OpenAiEmbeddingClient;
 use App\Services\Ghl\GhlParserService;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +30,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Paginator::useBootstrapFive();
+
         if ($this->app->environment('production') || request()->server('HTTP_X_FORWARDED_PROTO') === 'https') {
             URL::forceScheme('https');
         }

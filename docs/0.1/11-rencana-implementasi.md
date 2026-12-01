@@ -48,6 +48,7 @@
 ### T6 — Inbox (kontroler + UI inti)
 - `InboxController` (menggantikan kerangka T4; halaman tiga kolom Conversations: daftar customer, percakapan, detail profil; daftar GHL + filter lokal + kontrak AJAX), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter` (08.3, 08.6–08.7, 05.4).
 - Layout, sidebar, navbar, dan CSS **sudah dibangun di T4**; Inbox hanya mengisi `@section('content')` dengan kelas `lockViewport`.
+- **Tahap 1 (dibangun):** daftar GHL, thread, panel profil, polling, star/read/status, `EmailBodyRenderer` + image proxy. **Tahap 2 (setelah T7):** composer, toolbar AI, eskalasi, tab AI Case, `table-filter` (V13).
 - View + JS: `inbox/index` dan komponen, `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-composer.js`, `inbox-toolbar.js` (tanpa jalur mati D17 bila diputuskan), `table-filter.js` (08).
 - **Selesai bila:** kriteria 08.12 butir 1–6 lolos.
 

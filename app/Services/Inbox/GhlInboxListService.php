@@ -1,0 +1,205 @@
+<?php
+
+namespace App\Services\Inbox;
+
+use App\DataTransferObjects\GhlConversationListItem;
+use App\DataTransferObjects\ParsedGhlConversationData;
+use App\Enums\ConversationStatus;
+use App\Enums\DraftStatus;
+use App\Models\Conversation;
+use App\Services\Ghl\GhlParserService;
+use App\Services\Ghl\GoHighLevelApiService;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * The conversation list of the inbox. "all" and "unread" come live from GHL;
+ * the other filters only exist locally (work status of the agent) and are read
+ * from the anchor table, then refreshed live one by one.
+ */
+class GhlInboxListService
+{
+    public const PAGE_SIZE = 20;
+
+    public const LOCAL_PAGE_SIZE = 15;
+
+    public const FILTERS = ['all', 'unread', 'starred', 'recent', 'waiting_agent', 'waiting_customer', 'ai_draft', 'closed'];
+
+    private const LOCAL_ONLY_FILTERS = ['recent', 'starred', 'waiting_agent', 'waiting_customer', 'ai_draft', 'closed'];
+
+    public function __construct(
+        private GoHighLevelApiService $api,
+        private GhlParserService $parser,
+    ) {}
+
+    /**
+     * @return array{items: Collection<int, GhlConversationListItem>, nextCursor: ?array{startAfterDate: mixed, startAfter: string}, localPaginator: ?LengthAwarePaginator, error: bool}
+     */
+    public function list(string $filter, ?string $search, ?string $startAfterDate, ?string $startAfter): array
+    {
+        $filter = in_array($filter, self::FILTERS, true) ? $filter : 'all';
+
+        if (in_array($filter, self::LOCAL_ONLY_FILTERS, true)) {
+            return $this->localList($filter, $search);
+        }
+
+        return $this->ghlList($filter, $search, $startAfterDate, $startAfter);
+    }
+
+    /**
+     * Number of unread conversations in GHL, cached for 30 seconds. Only the
+     * full page uses it; polling and thread navigation never do.
+     */
+    public function unreadCount(): int
+    {
+        return (int) Cache::remember('ghl_unread_conversations_total', 30, function (): int {
+            try {
+                return (int) ($this->api->getConversations(['limit' => 1, 'status' => 'unread'])['total'] ?? 0);
+            } catch (Throwable $e) {
+                Log::warning('GHL unread count could not be loaded', ['message' => $e->getMessage()]);
+
+                return 0;
+            }
+        });
+    }
+
+    /**
+     * @return array{items: Collection<int, GhlConversationListItem>, nextCursor: ?array{startAfterDate: mixed, startAfter: string}, localPaginator: ?LengthAwarePaginator, error: bool}
+     */
+    private function ghlList(string $filter, ?string $search, ?string $startAfterDate, ?string $startAfter): array
+    {
+        $params = ['limit' => self::PAGE_SIZE];
+
+        if (filled($search)) {
+            $params['query'] = $search;
+        }
+
+        if ($filter === 'unread') {
+            $params['status'] = 'unread';
+        }
+
+        if (filled($startAfterDate) && filled($startAfter)) {
+            $params['startAfterDate'] = $startAfterDate;
+            $params['startAfter'] = $startAfter;
+        }
+
+        try {
+            $response = $this->api->getConversations($params);
+        } catch (Throwable $e) {
+            Log::warning('GHL conversation list could not be loaded', ['message' => $e->getMessage()]);
+
+            return ['items' => collect(), 'nextCursor' => null, 'localPaginator' => null, 'error' => true];
+        }
+
+        $rows = array_values(array_filter((array) ($response['conversations'] ?? []), 'is_array'));
+        $parsed = array_map(fn (array $row): ParsedGhlConversationData => $this->parser->conversationFromSearchApi($row), $rows);
+
+        $anchors = $this->anchorsFor(array_map(fn (ParsedGhlConversationData $data): string => $data->ghlConversationId, $parsed));
+
+        $items = collect($parsed)
+            ->map(fn (ParsedGhlConversationData $data): GhlConversationListItem => GhlConversationListItem::fromParsed($data, $anchors->get($data->ghlConversationId)));
+
+        // The agent's own read flag wins over GHL's unread count, so filter afterwards.
+        if ($filter === 'unread') {
+            $items = $items->reject(fn (GhlConversationListItem $item): bool => $item->isRead);
+        }
+
+        $last = $rows !== [] ? end($rows) : null;
+        $nextCursor = count($rows) >= self::PAGE_SIZE && is_array($last) && isset($last['id'])
+            ? ['startAfterDate' => $last['dateUpdated'] ?? null, 'startAfter' => (string) $last['id']]
+            : null;
+
+        return ['items' => $items->values(), 'nextCursor' => $nextCursor, 'localPaginator' => null, 'error' => false];
+    }
+
+    /**
+     * @return array{items: Collection<int, GhlConversationListItem>, nextCursor: null, localPaginator: LengthAwarePaginator, error: bool}
+     */
+    private function localList(string $filter, ?string $search): array
+    {
+        $query = Conversation::query()
+            ->whereNotNull('ghl_conversation_id')
+            ->withExists(['drafts as has_draft' => fn ($drafts) => $drafts->whereIn('status', [DraftStatus::Active->value, DraftStatus::Regenerated->value])])
+            ->orderByDesc('updated_at');
+
+        match ($filter) {
+            'recent' => $query->where('updated_at', '>=', now()->subDay()),
+            'starred' => $query->where('is_starred', true),
+            'waiting_agent' => $query->where('status', ConversationStatus::PendingReview->value),
+            'waiting_customer' => $query->where('status', ConversationStatus::Replied->value),
+            'closed' => $query->where('status', ConversationStatus::Closed->value),
+            'ai_draft' => $query->whereHas('drafts', fn ($drafts) => $drafts->whereIn('status', [DraftStatus::Active->value, DraftStatus::Regenerated->value])),
+        };
+
+        if (filled($search)) {
+            $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $search).'%';
+
+            $query->where(fn ($inner) => $inner
+                ->where('contact_name', 'like', $like)
+                ->orWhere('contact_email', 'like', $like)
+                ->orWhere('contact_phone', 'like', $like));
+        }
+
+        $paginator = $query->paginate(self::LOCAL_PAGE_SIZE)->withQueryString();
+
+        $items = $paginator->getCollection()->map(function (Conversation $anchor): GhlConversationListItem {
+            return GhlConversationListItem::fromParsed($this->liveOrAnchorData($anchor), $anchor);
+        });
+
+        $paginator->setCollection($items->values());
+
+        return ['items' => $items->values(), 'nextCursor' => null, 'localPaginator' => $paginator, 'error' => false];
+    }
+
+    /**
+     * Refresh one anchor from GHL; when GHL fails the item uses the stored data.
+     */
+    private function liveOrAnchorData(Conversation $anchor): ParsedGhlConversationData
+    {
+        try {
+            $response = $this->api->getConversation((string) $anchor->ghl_conversation_id);
+            $raw = is_array($response['conversation'] ?? null) ? $response['conversation'] : $response;
+            $raw['id'] = $raw['id'] ?? $anchor->ghl_conversation_id;
+
+            return $this->parser->conversationFromSearchApi($raw);
+        } catch (Throwable $e) {
+            Log::warning('GHL conversation refresh failed; using the stored data', [
+                'conversation_id' => $anchor->ghl_conversation_id,
+                'message' => $e->getMessage(),
+            ]);
+
+            return new ParsedGhlConversationData(
+                ghlConversationId: (string) $anchor->ghl_conversation_id,
+                ghlLocationId: $anchor->ghl_location_id,
+                contactId: $anchor->contact_id,
+                contactName: $anchor->contact_name,
+                contactEmail: $anchor->contact_email,
+                contactPhone: $anchor->contact_phone,
+                subject: $anchor->subject,
+                channel: $anchor->channel,
+                unreadCount: $anchor->is_read ? 0 : 1,
+                lastActivityAt: $anchor->updated_at,
+            );
+        }
+    }
+
+    /**
+     * @param  array<int, string>  $ids
+     * @return Collection<string, Conversation>
+     */
+    private function anchorsFor(array $ids): Collection
+    {
+        if ($ids === []) {
+            return collect();
+        }
+
+        return Conversation::query()
+            ->whereIn('ghl_conversation_id', $ids)
+            ->withExists(['drafts as has_draft' => fn ($drafts) => $drafts->whereIn('status', [DraftStatus::Active->value, DraftStatus::Regenerated->value])])
+            ->get()
+            ->keyBy('ghl_conversation_id');
+    }
+}

@@ -25,7 +25,7 @@
 | 6 | T3 ai-provider | 13.3 | [x] kode ditulis, belum diuji |
 | 7 | T4 kerangka-antarmuka (dulu T4 gmail, V9) | 13.3 | [x] kode ditulis, belum diuji |
 | 8 | T5 ghl | 13.3 | [x] kode ditulis, belum diuji |
-| 9 | T6 inbox-antarmuka | 13.3 | |
+| 9 | T6 inbox-antarmuka (tahap 1) | 13.3 | [x] tahap 1 kode ditulis, belum diuji; tahap 2 menunggu T7 |
 | 10 | T7 pipeline-generate-reply | 13.3 | |
 | 11 | T8 ai-center | 13.3 | |
 | 12 | T9 eskalasi | 13.3 | |
@@ -249,6 +249,20 @@
 - **Review manual:** (diisi pemilik)
 - **Keputusan baru:** `KEPUTUSAN.md` V12 (D12 diperbaiki), G37–G41.
 - **Revisi SDD yang diusulkan:** penyesuaian kecil 03.2 (sudah diterapkan, aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 9 — T6 inbox-antarmuka (tahap 1)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  mulai T6 sekarang
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt singkat; menjawab tawaran agen "mulai dari daftar customer atau T6 penuh". Agen membagi T6 menjadi tahap 1 dan 2 (V13).
+- **Keluaran agen (ringkas):** Conversations tiga kolom dengan data GHL, polling, render email aman, image proxy, `ConversationThreadFormatter`, dan 4 berkas tes `tests/Feature/Inbox`. Rincian di `LAPORAN.md`. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik; lihat daftar cek manual di LAPORAN)
+- **Keputusan baru:** `KEPUTUSAN.md` V13, G42–G46.
+- **Revisi SDD yang diusulkan:** pembagian tahap T6 (sudah diterapkan, aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt
