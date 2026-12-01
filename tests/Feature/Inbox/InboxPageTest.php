@@ -493,17 +493,40 @@ test('a contact that cannot be loaded does not break the thread', function () {
         ->and($response->json('thread_html'))->toContain('Mohon bantuannya soal refund');
 });
 
-test('the list has an icon rail left of it whose first button is the search', function () {
+test('the rail is a collapsible sidebar left of the list: search icon, search panel and an arrow handle', function () {
     fakeInboxGhl();
 
     $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
 
     $response->assertOk()
-        ->assertSeeInOrder(['id="inboxRail"', 'id="inboxSearchToggle"', 'id="conversationListPanel"'], false)
-        ->assertSee('aria-controls="inboxSearchBox"', false)
-        ->assertSee('aria-label="Cari percakapan"', false);
+        ->assertSeeInOrder(['id="inboxRail"', 'id="inboxSearchToggle"', 'id="inboxSearchBox"', 'id="inboxRailHandle"', 'id="conversationListPanel"'], false)
+        ->assertSee('data-rail="closed"', false)
+        ->assertSee('aria-label="Cari percakapan"', false)
+        ->assertSee('aria-label="Buka atau tutup panel pencarian"', false)
+        ->assertDontSee('inbox-flyout', false);
 
-    expect($response->getContent())->toMatch('/id="inboxSearchBox" class="inbox-flyout d-none"/');
+    expect(substr_count($response->getContent(), 'data-inbox-toggle="rail"'))->toBe(2)
+        ->and($response->getContent())->toMatch('/id="inboxRailHandle"[^>]*aria-controls="inboxSearchBox" aria-expanded="false"/')
+        ->and($response->getContent())->toMatch('/id="inboxRailHandle".*?<i class="bx bx-chevron-right"><\/i>/s');
+});
+
+test('the arrow handle sits in the middle of the rail edge and points to the side the panel opens', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.inbox-rail-handle \{[^}]*top: 50%;[^}]*right: -\.75rem;[^}]*transform: translateY\(-50%\);/s')
+        ->and($css)->toContain('.conversations[data-rail="open"] .inbox-rail-handle .bx')
+        ->and($css)->toContain('rotate(180deg)')
+        ->and($css)->toMatch('/@media \(max-width: 1199\.98px\) \{\s*\.conversations\[data-rail="open"\] \{[^}]*\}[^@]*\.inbox-rail-handle \{[^}]*left: 50%;[^}]*translateX\(-50%\)/s');
+});
+
+test('opening the rail widens its column instead of floating over the list', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toContain('grid-template-columns: var(--inbox-rail-width) 320px minmax(0, 1fr) 340px')
+        ->and($css)->toContain('--inbox-rail-width: 56px')
+        ->and($css)->toContain('--inbox-rail-width: 300px')
+        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \.inbox-rail-panel \{\s*display: block;/')
+        ->and($css)->not->toContain('inbox-flyout');
 });
 
 test('the search field belongs to the rail and is not in the conversation column', function () {
@@ -518,17 +541,18 @@ test('the search field belongs to the rail and is not in the conversation column
         ->and($list)->not->toContain('name="q"')->not->toContain('inboxSearchForm')->not->toContain('type="search"');
 });
 
-test('an active search highlights the rail icon, fills the field and offers to clear it', function () {
+test('an active search keeps the rail open, highlights the icon, fills the field and offers to clear it', function () {
     fakeInboxGhl();
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi', 'filter' => 'starred']))->getContent();
 
     expect($content)
+        ->toContain('data-rail="open"')
         ->toMatch('/id="inboxSearchToggle" class="inbox-rail-btn is-active"/')
+        ->toMatch('/id="inboxRailHandle"[^>]*aria-expanded="true"/')
         ->toContain('name="q" value="budi"')
         ->toContain('Hapus pencarian')
-        ->toContain(e(route('inbox.index', ['filter' => 'starred'])))
-        ->toMatch('/id="inboxSearchBox" class="inbox-flyout d-none"/');
+        ->toContain(e(route('inbox.index', ['filter' => 'starred'])));
 });
 
 test('without a search there is no clear link', function () {
@@ -543,15 +567,16 @@ test('the old filter dropdown is gone', function () {
     $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('data-auto-submit', false)->assertDontSee('Filter percakapan');
 });
 
-test('the four tabs are icons: unread, all, recent and starred in that order, all is the default', function () {
+test('the four tabs are icons with their name underneath: unread, all, recent and starred, all is the default', function () {
     fakeInboxGhl();
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
 
-    preg_match_all('/class="conversation-tab[^"]*"[^>]*aria-label="(\w+)"[^>]*>\s*<i class="bx (bx-[a-z-]+)"/', $content, $tabs);
+    preg_match_all('/class="conversation-tab[^"]*"[^>]*aria-label="(\w+)"[^>]*>\s*<span class="conversation-tab-icon">\s*<i class="bx (bx-[a-z-]+)"><\/i>(?:.*?)<\/span>\s*<span class="conversation-tab-label">(\w+)<\/span>/s', $content, $tabs);
 
     expect($tabs[1])->toBe(['Unread', 'All', 'Recent', 'Starred'])
         ->and($tabs[2])->toBe(['bx-envelope', 'bx-conversation', 'bx-time-five', 'bx-star'])
+        ->and($tabs[3])->toBe(['Unread', 'All', 'Recent', 'Starred'])
         ->and(substr_count($content, 'class="conversation-tab '))->toBe(4)
         ->and($content)->toMatch('/conversation-tab active"\s+href="'.preg_quote(route('inbox.index'), '/').'"\s+title="All"/')
         ->and($content)->not->toContain('nav-link');
@@ -569,13 +594,13 @@ test('the active tab follows the filter and every tab keeps the search text', fu
         ->toContain(e(route('inbox.index', ['q' => 'budi'])));
 });
 
-test('the unread count is a badge on the unread icon', function () {
+test('the unread count is a badge on the unread icon, above the label', function () {
     fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
 
     expect($content)
-        ->toMatch('/title="Unread"[^>]*>\s*<i class="bx bx-envelope"><\/i>\s*<span class="conversation-tab-badge" title="2">2<\/span>/')
+        ->toMatch('/title="Unread"[^>]*>\s*<span class="conversation-tab-icon">\s*<i class="bx bx-envelope"><\/i>\s*<span class="conversation-tab-badge" title="2">2<\/span>\s*<\/span>\s*<span class="conversation-tab-label">Unread<\/span>/')
         ->and(substr_count($content, 'conversation-tab-badge'))->toBe(1);
 });
 
@@ -831,8 +856,9 @@ test('the browser re-renders the time in the local time zone and the poll ignore
         ->and($polling)->toContain('<time')->toContain('title=');
 });
 
-test('the search flyout closes on Escape and on an outside click', function () {
+test('the rail script opens and closes the panel from the icon and the arrow and remembers the choice', function () {
     $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
 
-    expect($navigation)->toContain('closeSearchFlyout')->toContain("'Escape'")->toContain('inboxSearchBox');
+    expect($navigation)->toContain('data-inbox-toggle="rail"')->toContain('setRail')->toContain("'inbox:rail-open'")->toContain('data-rail')->toContain('restoreRail')
+        ->and($navigation)->not->toContain('closeSearchFlyout');
 });

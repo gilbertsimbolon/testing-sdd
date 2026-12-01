@@ -86,22 +86,33 @@
         });
     }
 
-    /* The search box is a flyout of the icon rail: closed by a click outside it or by Escape. */
-    function closeSearchFlyout(target) {
-        var flyout = document.getElementById('inboxSearchBox');
-        var toggle = document.getElementById('inboxSearchToggle');
+    /*
+     * The icon rail is a collapsible sidebar: the search icon and the arrow handle
+     * both open and close its panel (data-rail on #inboxApp). The choice is remembered.
+     */
+    var RAIL_KEY = 'inbox:rail-open';
 
-        if (!flyout || flyout.classList.contains('d-none')) {
-            return;
+    function setRail(open, remember) {
+        app.setAttribute('data-rail', open ? 'open' : 'closed');
+
+        document.querySelectorAll('[data-inbox-toggle="rail"]').forEach(function (button) {
+            button.setAttribute('aria-expanded', String(open));
+        });
+
+        if (remember) {
+            try {
+                localStorage.setItem(RAIL_KEY, open ? '1' : '0');
+            } catch (e) { /* storage unavailable */ }
         }
+    }
 
-        if (target && (flyout.contains(target) || toggle.contains(target))) {
-            return;
-        }
-
-        flyout.classList.add('d-none');
-        toggle.setAttribute('aria-expanded', 'false');
-        toggle.classList.remove('is-open');
+    function restoreRail() {
+        // A search in the URL keeps the panel open; otherwise the last choice comes back.
+        try {
+            if (app.getAttribute('data-rail') !== 'open' && localStorage.getItem(RAIL_KEY) === '1') {
+                setRail(true, false);
+            }
+        } catch (e) { /* storage unavailable */ }
     }
 
     function skeleton() {
@@ -163,8 +174,6 @@
     }
 
     document.addEventListener('click', function (event) {
-        closeSearchFlyout(event.target);
-
         var link = event.target.closest('.conversation-item');
 
         if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
@@ -174,18 +183,16 @@
             return;
         }
 
-        var searchToggle = event.target.closest('[data-inbox-toggle="search"]');
+        var railToggle = event.target.closest('[data-inbox-toggle="rail"]');
 
-        if (searchToggle) {
-            var flyout = document.getElementById(searchToggle.getAttribute('aria-controls'));
-            var open = flyout.classList.toggle('d-none') === false;
+        if (railToggle) {
+            var willOpen = app.getAttribute('data-rail') !== 'open';
 
-            searchToggle.setAttribute('aria-expanded', String(open));
-            searchToggle.classList.toggle('is-open', open);
+            setRail(willOpen, true);
             setView('list');
 
-            if (open) {
-                flyout.querySelector('input[type="search"]').focus();
+            if (willOpen) {
+                document.querySelector('#inboxSearchBox input[type="search"]').focus();
             }
 
             return;
@@ -262,12 +269,6 @@
         }
     });
 
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-            closeSearchFlyout(null);
-        }
-    });
-
     window.addEventListener('popstate', function (event) {
         if (event.state && event.state.conversation) {
             openConversation(window.location.href, event.state.conversation, false);
@@ -280,6 +281,7 @@
         fitFrames(event.detail.container);
     });
 
+    restoreRail();
     window.history.replaceState({ conversation: activeId() || null }, '', window.location.href);
     fitFrames(threadPanel);
     scrollThreadToBottom();

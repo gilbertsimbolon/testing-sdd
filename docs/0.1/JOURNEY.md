@@ -293,6 +293,20 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9d — T6 revisi pemilik (rail sebagai sidebar, keterangan tab)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  revisi. 1. maksud saya yang kolom yang ada icon search itu seperti sidebar yang bisa dibuka tutup loh bukan mengambang. jadi kalo dibuka ya sidebarnya itu kebuka dan bisa ditutup juga. buatkan tanda panah nya pas ditengah2; 2. dibawah icon2 tab itu buatkan teks keterangannya contoh Unread dll.
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** rail menjadi sidebar yang melebar, tombol panah di tengah tepi, teks keterangan di bawah ikon tab; tes dan SDD (T6, T4) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V16, G52–G53.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

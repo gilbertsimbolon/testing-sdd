@@ -17,7 +17,7 @@
 @endphp
 
 @section('content')
-    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}"
+    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="{{ $search !== '' ? 'open' : 'closed' }}"
          data-star-url-template="{{ route('inbox.star', '__ID__') }}"
          data-read-url-template="{{ route('inbox.read.toggle', '__ID__') }}"
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
@@ -26,27 +26,38 @@
          data-active-conversation-id="{{ $activeId }}">
 
         <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
-            <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
-                    data-inbox-toggle="search" aria-controls="inboxSearchBox" aria-expanded="false"
-                    aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
-                <i class="bx bx-search"></i>
-            </button>
+            <div class="inbox-rail-icons">
+                <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
+                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                        aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
+                    <i class="bx bx-search"></i>
+                </button>
+            </div>
 
-            <div id="inboxSearchBox" class="inbox-flyout d-none" role="search">
+            <div id="inboxSearchBox" class="inbox-rail-panel" role="search">
+                <h2 class="h6 mb-2">Cari</h2>
                 <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm">
                     @if ($filter !== 'all')
                         <input type="hidden" name="filter" value="{{ $filter }}">
                     @endif
                     <div class="input-group input-group-sm">
                         <span class="input-group-text"><i class="bx bx-search"></i></span>
-                        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Cari nama, email, atau telepon" aria-label="Cari customer">
-                        <button type="submit" class="btn btn-primary">Cari</button>
+                        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Nama, email, atau telepon" aria-label="Cari customer">
                     </div>
-                    @if ($search !== '')
-                        <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}" class="small d-inline-block mt-2">Hapus pencarian</a>
-                    @endif
+                    <div class="d-flex align-items-center gap-2 mt-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+                        @if ($search !== '')
+                            <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}" class="small">Hapus pencarian</a>
+                        @endif
+                    </div>
                 </form>
             </div>
+
+            <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"
+                    aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
+                    aria-label="Buka atau tutup panel pencarian" title="Buka/tutup panel">
+                <i class="bx bx-chevron-right"></i>
+            </button>
         </nav>
 
         <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
@@ -58,10 +69,13 @@
                                href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search])) }}"
                                title="{{ $tab['label'] }}" aria-label="{{ $tab['label'] }}"
                                @if ($filter === $value) aria-current="page" @endif>
-                                <i class="bx {{ $tab['icon'] }}"></i>
-                                @if (($badges[$value] ?? 0) > 0)
-                                    <span class="conversation-tab-badge" title="{{ number_format($badges[$value]) }}">{{ \App\Support\CompactNumber::format($badges[$value]) }}</span>
-                                @endif
+                                <span class="conversation-tab-icon">
+                                    <i class="bx {{ $tab['icon'] }}"></i>
+                                    @if (($badges[$value] ?? 0) > 0)
+                                        <span class="conversation-tab-badge" title="{{ number_format($badges[$value]) }}">{{ \App\Support\CompactNumber::format($badges[$value]) }}</span>
+                                    @endif
+                                </span>
+                                <span class="conversation-tab-label">{{ $tab['label'] }}</span>
                             </a>
                         </li>
                     @endforeach

@@ -368,3 +368,25 @@ Keputusan: `KEPUTUSAN.md` V15, G49–G51.
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V16): rail sebagai sidebar yang dapat dibuka, keterangan tab
+
+**Perubahan**
+1. **Rail = sidebar buka/tutup.** Strip ikon (56 px) + panel pencarian yang membuka ke samping: kolom rail melebar jadi 300 px, kolom lain menyempit; bukan lagi kotak mengambang. **Tombol panah bulat tepat di tengah (vertikal) tepi kanan rail**, menghadap kanan saat tertutup dan kiri saat terbuka; ikon search juga membuka/menutup. Pilihan diingat; terbuka otomatis saat ada pencarian. Di layar kecil: baris ikon, panel di bawahnya, panah di tengah tepi bawah.
+2. **Tab ikon diberi teks keterangan di bawahnya** (Unread, All, Recent, Starred); badge jumlah (format K) tetap di ikon.
+Keputusan: `KEPUTUSAN.md` V16, G52–G53.
+
+**Berkas diubah:** `resources/views/inbox/index.blade.php` (rail: ikon, panel, handle; tab dengan label), `public/js/inbox-navigation.js` (logika rail menggantikan flyout), `public/css/app.css` (grid `--inbox-rail-width`, panel, handle, tab berlabel, aturan layar kecil), `tests/Feature/Inbox/InboxPageTest.php`, `tests/Feature/Layout/AppLayoutTest.php`, SDD `T6/08` (8.3) dan `T4/02` (02.2, 02.7).
+
+**Tes baru/diubah:** urutan rail (ikon, panel, panah, daftar) dan `data-rail`; panah ada di tengah tepi (CSS) dan arah panah; membuka rail melebarkan kolom, tidak ada flyout; pencarian aktif membuka rail; tab: ikon + teks di bawahnya berurutan; badge di ikon di atas label; skrip rail (`inbox:rail-open`).
+
+**Cek manual di peramban**
+1. Klik ikon search: sidebar kecil itu **melebar** ke kanan (daftar menyempit) menampilkan kolom cari; klik lagi menutup.
+2. Tombol panah bulat ada **pas di tengah tinggi** tepi kanan rail; klik membuka/menutup, panah berputar.
+3. Muat ulang: pilihan terbuka/tutup diingat; mencari membuat panel terbuka.
+4. Di bawah tiap ikon tab ada teks Unread / All / Recent / Starred; badge `1.2K` ada di ikon.
+5. 375 px: baris ikon di atas daftar, panel terbuka di bawahnya, panah di tengah tepi bawah.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
+
+**Belum dijalankan/diuji.**

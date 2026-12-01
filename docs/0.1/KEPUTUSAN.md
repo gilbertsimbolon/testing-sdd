@@ -261,3 +261,21 @@
 |---|---|
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (pencarian di rail, tab ikon + badge K, tata letak dan format waktu baris, data item) |
 | `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (`inbox-flyout`), 02.7 (rail dengan flyout) |
+
+## Revisi pemilik setelah V15 (V16): rail sebagai sidebar dan keterangan tab
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V16 | (1) Kolom berisi ikon search harus **seperti sidebar yang dapat dibuka dan ditutup**, bukan kotak mengambang: bila dibuka, sidebarnya terbuka (melebar) berisi pencarian dan dapat ditutup; **tanda panah ada tepat di tengah-tengah**. (2) Di **bawah ikon-ikon tab** ditulis teks keterangan (Unread, dll.) | Menggantikan flyout V15 (G49 butir 1). |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G52 | T6 | 08.3 | (1) "Tengah-tengah" ditafsirkan **tengah vertikal pada tepi kanan rail** (tombol bulat kecil yang menumpang ke kolom sebelahnya); di layar < 1200 px (rail menjadi baris ikon) panah berada di tengah horizontal tepi bawah. (2) Lebar panel terbuka 300 px (nilai acuan); kolom daftar/thread/profil menyempit mengikuti grid, tidak ada animasi lebar. (3) Ikon search **dan** tombol panah sama-sama membuka/menutup panel; pilihan diingat di `localStorage` (`inbox:rail-open`) dan panel terbuka otomatis bila ada `q`. (4) Panel hanya berisi pencarian; tempat ikon lain di strip ikon dan isi panelnya menyusul. (5) Esc/klik di luar **tidak** menutup panel (bukan lagi flyout). |
+| G53 | T6 | 08.3 | Teks keterangan tab ditulis di bawah ikon dengan huruf kecil (±11 px); badge jumlah dipindah dari sudut anchor ke **ikon** (di atas ikon). Nama tab tetap juga ada di `title`/`aria-label`. |
+
+### Revisi SDD yang diterapkan langsung (V16, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (rail sebagai sidebar yang dapat dibuka, tombol panah, tab dengan teks) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (`inbox-rail-icons/-panel/-handle`), 02.7 |

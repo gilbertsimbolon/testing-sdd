@@ -317,6 +317,6 @@ test('the conversations frame stacks on small screens and uses three columns on 
     $css = file_get_contents(public_path('css/app.css'));
 
     expect($css)->toContain('.conversations')
-        ->and($css)->toContain('grid-template-columns: 56px 320px minmax(0, 1fr) 340px')
+        ->and($css)->toContain('grid-template-columns: var(--inbox-rail-width) 320px minmax(0, 1fr) 340px')
         ->and($css)->toContain('grid-template-columns: minmax(0, 1fr)');
 });
