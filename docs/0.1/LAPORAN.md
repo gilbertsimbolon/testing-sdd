@@ -479,3 +479,7 @@ Ikon (tertutup) dan baris "Eskalasi" (terbuka) di bawah Search, menaut ke `escal
 ### T6 — Revisi pemilik (V26): Daftar Eskalasi
 
 Teks reguler (400). Entri bernama "Daftar Eskalasi" berupa dropdown berisi template eskalasi aktif (model `Escalation`), tiap butir menaut ke `escalations.index?type=key`. Berkas: `InboxController`, `inbox/index.blade.php`, `app.css`, `InboxPageTest`. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
+
+### T6 — Revisi pemilik (V27): menu Inbox dan jarak
+
+Search, **Inbox**, Daftar Eskalasi (ikon saat tertutup, baris saat terbuka); jarak antar baris lebih lega. Berkas: `inbox/index.blade.php`, `app.css`, `InboxPageTest`. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.

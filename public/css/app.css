@@ -1175,15 +1175,15 @@ body {
 .inbox-rail-links {
     display: flex;
     flex-direction: column;
-    gap: .15rem;
-    margin-top: .75rem;
+    gap: .4rem;
+    margin-top: 1.25rem;
 }
 
 .inbox-rail-link {
     display: flex;
     align-items: center;
     gap: .6rem;
-    padding: .5rem .6rem;
+    padding: .65rem .75rem;
     border-radius: .5rem;
     color: inherit;
     font-weight: 400;
@@ -1221,13 +1221,13 @@ body {
 }
 
 .inbox-rail-sub {
-    margin: .1rem 0 0;
+    margin: .4rem 0 .2rem;
     padding: 0 0 0 1.75rem;
     list-style: none;
 }
 
 .inbox-rail-sub .inbox-rail-link {
-    padding: .4rem .6rem;
+    padding: .5rem .75rem;
     font-size: .9rem;
 }
 
@@ -1235,4 +1235,20 @@ body {
     padding: .4rem .6rem;
     color: var(--app-muted);
     font-size: .85rem;
+}
+
+.inbox-rail-sub {
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+}
+
+.inbox-rail-link.is-active {
+    background-color: rgba(var(--bs-primary-rgb), .12);
+    color: var(--bs-primary);
+}
+
+.inbox-rail-icons {
+    gap: .6rem;
+    padding-top: .75rem;
 }

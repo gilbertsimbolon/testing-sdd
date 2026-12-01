@@ -966,3 +966,32 @@ test('Daftar Eskalasi and its templates are hidden from users without the escala
         ->assertDontSee('id="inboxEscalationGroup"', false)
         ->assertDontSee('Refund');
 });
+
+test('the left sidebar has Inbox between the search and Daftar Eskalasi, as an icon when closed and a row when open', function () {
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertOk()
+        ->assertSeeInOrder(['id="inboxSearchToggle"', 'id="inboxInboxIcon"', 'id="inboxEscalationIcon"'], false)
+        ->assertSeeInOrder(['id="inboxSearchForm"', 'id="inboxMenuLink"', 'id="inboxEscalationGroup"'], false)
+        ->assertSee('<span>Inbox</span>', false);
+
+    expect($response->getContent())->toMatch('/id="inboxMenuLink" class="inbox-rail-link is-active" aria-current="page"/')
+        ->and($response->getContent())->toContain('href="'.route('inbox.index').'" id="inboxMenuLink"');
+});
+
+test('Inbox stays visible to users without the escalation permission', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(User::factory()->create()->givePermissionTo('inbox'))->get(route('inbox.index'))->assertOk()
+        ->assertSee('id="inboxMenuLink"', false)
+        ->assertSee('id="inboxInboxIcon"', false);
+});
+
+test('the sidebar menu rows have breathing room above and below', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.inbox-rail-links \{[^}]*gap: \.4rem;[^}]*margin-top: 1\.25rem;/s')
+        ->and($css)->toMatch('/\.inbox-rail-link \{[^}]*padding: \.65rem \.75rem;/s');
+});

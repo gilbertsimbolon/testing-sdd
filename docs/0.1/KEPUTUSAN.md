@@ -371,3 +371,9 @@
 | # | Perubahan | Catatan |
 |---|---|---|
 | V26 | Pemilik: (1) teks entri tidak terlalu tebal; (2) namanya **Daftar Eskalasi**, berupa dropdown yang isinya nama template konfigurasi eskalasi | Teks `font-weight: 400`. Dropdown (`<details>`, tanpa JS) di sidebar kiri Conversations berisi `Escalation` yang `enabled`, urut `sort_order` lalu nama; tiap butir menaut ke `escalations.index?type={key}`; kosong → "Belum ada template eskalasi.". Hanya dengan izin `manage escalations`. **Catatan agen:** halaman daftar eskalasi belum menyaring menurut `type` (itu isi T9); saat ini tautan membuka daftar yang sama. Ikon saat tertutup berlabel "Daftar Eskalasi". Mengganti nama entri V25. |
+
+## Revisi pemilik setelah V26 (V27): menu Inbox dan jarak
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V27 | Pemilik: (1) jarak atas-bawah antar menu sidebar kiri lebih lega; (2) menu ketiga **Inbox** di antara Search dan Daftar Eskalasi, isinya conversation (daftar percakapan) yang sekarang | Urutan: Search, Inbox, Daftar Eskalasi. Inbox = halaman ini sendiri (menaut ke `inbox.index`, tersorot aktif; kolom daftar dengan tab adalah isinya); ikon `bx-envelope` saat tertutup. Terlihat untuk semua pengguna inbox (tanpa izin eskalasi). Tafsiran agen: karena daftar percakapan sudah tampil di kolom sebelahnya, Inbox belum mengganti isi kolom; bila ingin Daftar Eskalasi mengganti isi kolom daftar saat dipilih (Inbox ↔ Eskalasi), itu revisi berikutnya. Jarak: gap menu .4rem, padding baris .65rem, jarak dari bar 1.25rem. |

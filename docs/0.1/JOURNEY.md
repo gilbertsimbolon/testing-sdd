@@ -383,3 +383,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9m — T6 revisi pemilik (V26)
 - **Prompt (verbatim):** revisi. 1; teksnya jangan terlalu tebal; 2. namanya Daftar Eskalasi yang ada dropdownnya sesuai dengan nama template konfigurasi eskalasi yang sudah dibuat;
 - **Keluaran:** dropdown Daftar Eskalasi dari tabel `escalations`. Keputusan: V26.
+
+### Langkah 9n — T6 revisi pemilik (V27)
+- **Prompt (verbatim):** nah buatkan jaraknya atas bawah sedikit jangan terlalu mepet. nah baru ada menu yang ketiga ini buatkan diantara search dan daftar eskalasi yaitu Inbox nah itulah isinya conversation yang sekarang.
+- **Keluaran:** menu Inbox + jarak lebih lega. Keputusan: V27.
