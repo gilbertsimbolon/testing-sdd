@@ -112,3 +112,33 @@
 | `T7-pipeline-generate-reply/05-pipeline-generate-reply.md` | kolom `AiLog` (`provider`, `model`) |
 | `T8-ai-center/06-ai-center.md` | seeder `ai_models` dihapus, kolom log, catatan AI Center |
 | `T10-dashboard-reports/08-dashboard-reports.md` | `ai_provider`/`active_model`, `model_usage` |
+
+## Revisi pemilik setelah T3 (lanjutan: Gmail dihapus, T4 diganti kerangka antarmuka)
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V9 | Gmail tidak dihubungkan ke sistem; percakapan langsung dari API GHL. **T4 "Integrasi Gmail" diganti "Kerangka antarmuka"** (layout, sidebar, navbar, CSS, responsif) | Folder `T4-gmail/` dihapus; folder baru `T4-kerangka-antarmuka/` (`SDD.md` + `02-kerangka-antarmuka.md`). Layout/sidebar/navbar/8.1/8.1a dipindah dari T6 (`08`) ke T4 (02.1–02.9). T6 kini hanya Inbox GHL dan membutuhkan T4. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G27 | T4 | 02.5, 02.7 | (1) Sidebar dibangun dari satu array menu; item dirender hanya bila izin terpenuhi **dan** `Route::has(nama)`, sehingga kerangka berfungsi sebelum T6/T8/T9/T10 selesai (nama rute item belum dibangun: `inbox.index`, `escalations.index`, `reports.index`, rute AI Center/Workflows dll. ditentukan di tugas pemiliknya). (2) T4 juga membangun halaman yang controller-nya sudah ada dari T2 dan sebelumnya ditunda ke T6 (G13): Dashboard sementara, `users/index`, `users/form`, `profile/index` (menambah rute `GET /profil`), dan `errors/*`. (3) Breakpoint, lebar panel (`min(280px,85vw)`), target sentuh 44 px, dan aturan `100dvh` adalah nilai acuan agen; teks sidebar/navbar Indonesia; label peran `Admin`/`Agent` mengikuti V2. (4) Perilaku JS responsif tidak diuji Pest; diperiksa manual pada 1280/1024/375/320 px. |
+| G28 | T1/T10 | 01.3, 08.8, D16 | Tanpa Gmail, tabel `messages` tidak punya penulis (pesan GHL tidak disimpan, batasan 7). Akibatnya `incoming_today`, `outgoing_today`, `email_chart.incoming/outgoing`, `avg_response_minutes`, dan `ResponseTimeCalculator` tidak punya sumber data. Asumsi agen: SDD menandainya "tanpa sumber, bernilai 0 dan disembunyikan"; **butuh keputusan pemilik** (mis. hitung dari `drafts`/`ai_logs`, ambil dari pesan GHL live, atau hapus metrik itu). Tabel `messages` dan model `Message` tidak dihapus dari SDD agar tidak melebar. |
+| G29 | T0/T1/T2 | kode yang sudah dibangun | **Sudah dibersihkan (lihat LAPORAN "Pembersihan sisa kode Gmail").** Semula kode lama masih memuat sisa Gmail yang belum dibersihkan (SDD sudah direvisi, kode belum): `config/gmail.php`; migrasi T1 `..._000001_create_gmail_tables`, kolom `gmail_*` pada `conversations`/`messages`, model `GmailAccount`/`GmailSetting`, relasi `Conversation::gmailAccount`, enum/tes terkait di `tests/Feature/ModelData/*`; izin `manage gmail` di `RolePermissionSeeder` (tetap, 20 izin); variabel `GOOGLE_*`/`GMAIL_*` di `.env.example`; entri jadwal Gmail bila ada. Pembersihan kode dikerjakan atas perintah pemilik; sisa yang sengaja dipertahankan: izin `manage gmail` (jumlah 20 izin) dan probe-nya di `PermissionTest`. |
+
+### Revisi SDD yang diterapkan langsung (V9, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T4-gmail/` (dihapus) → `T4-kerangka-antarmuka/SDD.md`, `02-kerangka-antarmuka.md` (baru) | seluruh T4 |
+| `T6-inbox-antarmuka/SDD.md`, `08-antarmuka-dan-operasional.md` | 8.1/8.1a dipindah ke T4, inventaris halaman tanpa Gmail, sidebar dipindah, kriteria 8–9 dipindah, prasyarat T4 |
+| `11-rencana-implementasi.md` | batasan #2, T0 (config), T1, T4 (baru), T6, peta dependensi |
+| `00-pendahuluan.md` | ringkasan, tabel folder, D16, 0.5/0.6 |
+| `T1-model-data/01-model-data.md`, `SDD.md` | 1.2 dihapus, kolom `gmail_*`, `messages`, diagram, indeks unik |
+| `T0-fondasi-deployment/10-konfigurasi-dan-deployment.md`, `SDD.md` | jadwal, antrean, env Gmail, kriteria 10.8, daftar tes |
+| `T2-autentikasi/09-autentikasi-dan-izin.md`, `SDD.md` | peta izin (`inbox`, `manage gmail`), otorisasi percakapan, tabel rahasia, 09.6 #1 dan #6 |
+| `T3-ai-provider/04-ai-provider-layer.md` | catatan APP_KEY |
+| `T5-ghl/03-ghl-integration.md` | catatan scheduler |
+| `T7-pipeline-generate-reply/05-pipeline-generate-reply.md`, `SDD.md` | sumber pesan, pesan target, kanal kirim, prasyarat |
+| `T9-eskalasi/07-escalation.md` | kanal kirim |
+| `T10-dashboard-reports/08-dashboard-reports.md`, `SDD.md` | percakapan terbaru, metrik tanpa sumber |
+| `cara-menjalankan-sdd-0.1.md` | rujukan 8.1a, jaringan di tes, D16 |

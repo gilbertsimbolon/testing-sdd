@@ -6,55 +6,15 @@
 >
 > **Batas dokumen ini (jujur):** SDD menetapkan **kontrak antarmuka** — rute, data yang dirender, atribut `data-*`, endpoint yang dipanggil JS, interval polling, aturan keamanan render.
 > Ia **tidak** mereproduksi markup/CSS piksel-per-piksel dari 10 ribu baris Blade; file view, `public/js/*`, dan `public/css/app.css` diperlakukan sebagai artefak sumber yang harus dibangkitkan dari kontrak ini dan dapat berbeda secara visual.
-> **Keputusan front-end (revisi):** sistem hasil bangun ulang **tidak memakai template Sneat**. Yang dipakai hanya **Bootstrap 5.3.x** (CSS + JS bundle) ditambah beberapa pustaka CDN dan satu berkas CSS kustom kecil (8.1a).
-> Kode asli memang bergantung pada Sneat, tetapi hanya untuk beberapa kelas CSS dan satu skrip sidebar; seluruhnya didaftar dan diganti di 8.1a, sehingga **tidak ada folder `public/sneat` dan tidak ada aset pihak ketiga yang perlu disediakan di luar CDN**.
+> **Keputusan front-end (revisi):** sistem hasil bangun ulang **tidak memakai template Sneat**. Yang dipakai hanya **Bootstrap 5.3.x** (CSS + JS bundle) ditambah beberapa pustaka CDN dan satu berkas CSS kustom kecil (02.2, T4).
+> Kode asli memang bergantung pada Sneat, tetapi hanya untuk beberapa kelas CSS dan satu skrip sidebar; seluruhnya didaftar dan diganti di T4 (`../T4-kerangka-antarmuka/02-kerangka-antarmuka.md` 02.2), sehingga **tidak ada folder `public/sneat` dan tidak ada aset pihak ketiga yang perlu disediakan di luar CDN**.
 
 
 ---
+## 8.1 Kerangka antarmuka dipindah ke T4
 
-## 8.1 Stack front-end yang sebenarnya (koreksi terhadap CLAUDE.md)
+Stack front-end, kontrak tanpa template (Bootstrap 5.3 CDN, Boxicons, Chart.js, SweetAlert2, `public/css/app.css`, skrip sidebar), layout, navbar, sidebar per izin, dan kontrak **responsif** kini ada di `../T4-kerangka-antarmuka/02-kerangka-antarmuka.md` (02.1–02.9). Dokumen ini hanya memakai kerangka itu; halaman Inbox mengisi `@section('content')` dan menambah kelas `lockViewport` (02.3).
 
-CLAUDE.md menyebut "Blade + Tailwind 4 + Vite". **Fakta dari kode:**
-- Layout asli `layouts/app.blade.php` memuat (kondisi kode asli; pengganti di 8.1a): Bootstrap 5.3.3 (CDN jsDelivr), animate.css 4.1.1 (CDN cdnjs), font Google, **Sneat** (`public/sneat/assets/vendor/css/core.css`, `iconify-icons.css`, `demo.css`, perfect-scrollbar, apex-charts), `public/css/app.css`; skrip: jQuery, popper, Bootstrap, perfect-scrollbar, `menu.js`, apexcharts, Sneat `main.js` + `dashboards-analytics.js`, SweetAlert2 11 (CDN), `public/js/table-filter.js`.
-- Vite + Tailwind hanya membangun `resources/css/app.css` (9 baris) dan `resources/js/app.js` (1 baris), yang hanya dipakai `welcome.blade.php` (`@vite`). `package.json`: `vite ^8`, `tailwindcss ^4`, `@tailwindcss/vite`, `laravel-vite-plugin ^3.1`, `concurrently`.
-- JS tulisan tangan (vanilla, tanpa bundler) di `public/js/`: `inbox-navigation.js` (736), `inbox-polling.js` (196), `inbox-composer.js` (1213), `inbox-toolbar.js` (2212), `table-filter.js` (249), `workflow-editor.js` (1836).
-- Ikon memakai kelas `bx-*` (Boxicons, disuplai Sneat) dan badge `bg-label-*` (Sneat). Pagination: `Paginator::useBootstrapFive()` (`AppServiceProvider`).
-- Teks UI berbahasa **Indonesia** (label, placeholder, validasi, flash), identifier kode dan komentar berbahasa Inggris.
-- **Ketergantungan nyata pada Sneat (diverifikasi `grep` pada `resources/views` dan `public/js`):** hanya (a) kelas CSS shell layout dan menu sidebar, `bg-label-*`, `avatar*`, `btn-icon`, `app-brand*`; (b) ikon Boxicons (88 ikon `bx-*` berbeda dipakai); (c) skrip `menu.js` untuk perilaku sidebar. **Tidak bergantung** pada: jQuery (JS aplikasi tidak memakainya), ApexCharts (dimuat tetapi tidak dipakai; grafik dashboard memakai **Chart.js 4** dari CDN pada `<canvas id="emailAnalyticsChart">`), perfect-scrollbar, `main.js`, `dashboards-analytics.js`. JS aplikasi memakai API Bootstrap (`bootstrap.Modal` 12×, `bootstrap.Tooltip` 11×, `bootstrap.Dropdown` 2×, `bootstrap.Tab` 1×, plus `data-bs-toggle` untuk offcanvas/collapse) dan `Swal.fire` (SweetAlert2, 25×).
-
-## 8.1a Kontrak front-end tanpa template (yang HARUS dibangun)
-
-**Pustaka (semua dari CDN, tanpa build front-end):**
-
-| Pustaka | Versi | Dipakai untuk |
-|---|---|---|
-| Bootstrap CSS + **`bootstrap.bundle.min.js`** (sudah memuat Popper) | 5.3.3 | seluruh komponen; JS bundle menyediakan `window.bootstrap` yang dibutuhkan `public/js/*` |
-| Boxicons CSS | 2.1.x | kelas `bx bx-*` tetap dipakai apa adanya (88 ikon; daftar diambil dari view/JS saat membangun) |
-| Chart.js | 4.x | grafik dashboard (`#emailAnalyticsChart`; data `email_chart`: `labels`, `incoming`, `outgoing`, `pending`, `replied`) |
-| SweetAlert2 | 11.x | dialog konfirmasi/galat (`Swal.fire`) |
-| Font Google (opsional) | — | tipografi |
-
-Tidak ada Sneat, jQuery, ApexCharts, perfect-scrollbar, Tailwind, maupun Vite untuk UI. (Vite/Tailwind hanya boleh dipertahankan bila ingin mereproduksi halaman `welcome` bawaan Laravel; tidak berpengaruh pada fungsi.)
-
-**CSS kustom yang wajib ditulis sendiri** (`public/css/app.css`) karena sebelumnya berasal dari Sneat — nama kelas dipertahankan agar Blade dan JS tidak berubah. Angka ukuran/opasitas di tabel adalah **nilai acuan, bukan kontrak** (tidak diverifikasi dari kode; yang diverifikasi adalah nama kelas dan perannya):
-
-| Kelas | Perilaku yang harus dipenuhi |
-|---|---|
-| `bg-label-{primary,secondary,success,danger,warning,info,dark}` | badge/latar "lembut": latar berwarna transparan (±16% opasitas warna tema Bootstrap) + teks warna tema penuh. Dipakai sebagai badge status (mis. `EscalationStatus::badgeClass()` → `bg-label-primary/info/warning/secondary/success/dark`), dan sebagai highlight item aktif daftar (`bg-label-primary`). Bobot pemakaian di view: primary 26, secondary 21, success 17, warning 7, danger 7, info 6 |
-| `avatar`, `avatar-initial`, `avatar-sm`, `avatar-online` | lingkaran berinisial (ukuran dasar ±40 px, `-sm` ±32 px), `-online` menambah titik hijau |
-| `btn-icon` | tombol persegi/bulat berisi satu ikon (padding seragam, tanpa teks) |
-| `layout-wrapper`, `layout-container`, `layout-page`, `layout-menu`, `layout-navbar`, `layout-menu-fixed`, `layout-navbar-fixed`, `layout-compact`, `layout-menu-collapsed`, `layout-menu-hover`, `layout-menu-toggle` | shell: sidebar kiri tetap (lebar ±260 px; ±78 px saat `layout-menu-collapsed`, kembali melebar saat `layout-menu-hover`), navbar atas tetap, area konten menyisa. Di bawah 1200 px sidebar tersembunyi dan dibuka lewat tombol (`layout-menu-toggle`) sebagai panel geser |
-| `menu-vertical`, `menu-inner`, `menu-item`, `menu-link`, `menu-icon`, `menu-header`, `menu-header-text`, `menu-toggle`, `menu-sub`, `menu-divider`, `menu-inner-shadow`, `menu-inner-bottom`, `menu-theme`, `menu-start`, `menu-end` | gaya daftar menu: item dengan ikon + teks, judul grup huruf kapital kecil, submenu yang dapat dilipat (`menu-toggle` membuka/menutup `menu-sub`), status `.active`/`.open` |
-| `app-brand`, `app-brand-link`, `app-brand-text` | blok logo/nama aplikasi di kepala sidebar |
-| `lockViewport` (`vh-100 overflow-hidden`) | halaman Inbox mengunci tinggi viewport; hanya panel (daftar, thread, info) yang menggulir |
-
-**Perilaku skrip (menggantikan `menu.js`/`main.js`, ditulis sendiri ≤ ±80 baris vanilla):**
-1. Tombol toggle sidebar: di ≥ 1200 px menambah/mencabut kelas `layout-menu-collapsed` pada `<html>` dan menyimpan `localStorage.sidebarCollapsed` (`'true'`); skrip kecil di `<head>` memulihkan kelas itu **sebelum render pertama** bila nilainya `'true'` (agar tidak berkedip) — perilaku ini sudah ada di `layouts/app.blade.php` dan dipertahankan.
-2. Di < 1200 px tombol yang sama membuka/menutup sidebar sebagai panel geser dengan latar penutup.
-3. `menu-toggle` melipat/membuka `menu-sub`; item yang rute-nya aktif otomatis terbuka.
-4. Inisialisasi tooltip Bootstrap untuk `[data-bs-toggle="tooltip"]` (juga dipanggil ulang oleh `inbox-navigation.js` setelah tiap penggantian panel).
-
-**Aturan kesetiaan antarmuka (penentu "sama" untuk front-end):** yang wajib identik adalah **struktur dan perilaku**: rute, data yang dirender, id/kelas/atribut `data-*` yang dibaca JS (8.3–8.5), kontrak JSON, interval polling, aturan keamanan render (8.6–8.7), teks Indonesia untuk label/pesan, dan hierarki menu per-izin (8.2). Yang **boleh berbeda**: warna persis, jarak, bayangan, dan font — selama kelas di atas terpenuhi dan halaman dapat dipakai pada layar desktop dan seluler.
 
 ## 8.2 Inventaris halaman
 
@@ -66,17 +26,13 @@ Tidak ada Sneat, jQuery, ApexCharts, perfect-scrollbar, Tailwind, maupun Vite un
 | Profil | `GET /profil`, `POST /profil/update`, `POST /profil/password` | auth | `profile/index` |
 | Dashboard | `GET /dashboard` | auth | `dashboard` |
 | Inbox GHL | `GET /inbox` + sub-rute | `inbox` | `inbox/index` + `inbox/components/*` |
-| Inbox Gmail | `GET /gmail-inbox` | `inbox` | `gmail-inbox/index`, `…/components/*` |
 | Escalations | `/escalations/*` | `manage escalations` | `escalations/index` (2046 baris), `escalations/show` |
 | AI Center | `/ai-center/*` | `manage ai center` / `manage workflow` | `ai-center/**` |
 | Reports | `GET /reports` | `view reports` | `reports/overview` |
-| Settings (Gmail akun) | `/settings`, `/settings/gmail/*` | auth | `settings/index` |
-| Gmail OAuth config | `/settings/gmail-config` | `manage gmail` | `settings/gmail-config` |
 | Pengguna | `/users` (resource kecuali `show`) | `manage users` | `users/index`, `users/form` |
 | Health | `GET /up` | publik | (Laravel health) |
 
-Sidebar (`partials/sidebar`) — kelompok menu: *Conversations* (Dashboard, Inbox GHL, Inbox Gmail dengan badge unread, Escalations bila `@can('manage escalations')`), *AI Knowledge* (Knowledge Base, Reply Templates, AI Instructions bila `manage ai center`), *Automation* (Workflows bila `manage workflow`; Escalations bila `manage ai center`), *Advanced* (Template Variables, AI Logs bila `manage ai center`), *Reports* (bila `view reports`), *Administration* (Users bila `manage users`; Settings & Gmail Config bila `manage gmail`), Profil.
-Badge Gmail unread = jumlah percakapan `is_read=false` pada akun Gmail milik user login (view composer di `AppServiceProvider`).
+Sidebar dan navbar: lihat `../T4-kerangka-antarmuka/02-kerangka-antarmuka.md` (02.4–02.5). Tidak ada Inbox Gmail, badge unread Gmail, maupun menu Settings/Gmail (V9).
 
 ## 8.3 Inbox GHL (`/inbox`)
 
@@ -91,7 +47,7 @@ Atribut `#inboxApp`: `data-star-url-template` (`inbox.star` dengan `__ID__`), `d
 - **Poll daftar** (JSON tanpa `conversation`): `{items:[{id, is_read, html}], nextCursor:{startAfterDate,startAfter}|null}`.
 - **Halaman penuh**: Blade `inbox.index` dengan `conversations, nextCursor, localPaginator, filter, search, ghlConfigured, ghlError, unreadCount, activeConversation, activeDraft, contactDetails, paymentHistory, case, mergeFieldGroups`.
 - Seluruh rute `inbox.*` diberi middleware `nostore.json` (header `Cache-Control: no-store, no-cache, must-revalidate, private`, `Pragma: no-cache`, `Vary: X-Requested-With, Accept` untuk respons JSON) agar JSON tidak pernah dipakai sebagai halaman navigasi.
-- `GET /inbox/{conversation}` (permalink lama) → redirect: percakapan Gmail numerik → `gmail-inbox.index?conversation=`; selain itu → `inbox.index?conversation=`.
+- `GET /inbox/{conversation}` (permalink lama) → redirect: semua permalink → `inbox.index?conversation=`.
 - `GET /inbox/{conversation}/messages?since=ts` (polling thread) → `{success:true, messages:[{id (ghl_message_id), html}]}`; `html` dirender `inbox.components.message-bubble` dengan `isLastMessage=true`; gagal → HTTP 502 `{success:false, message:'Unable to load messages from GHL.'}`.
 - `PUT /inbox/{conversation}/status` (`UpdateConversationStatusRequest`) → flash `Status percakapan berhasil diperbarui.`; `PUT …/star` → `{is_starred}`; `PUT …/read` → `{is_read}` (keduanya membalik nilai lokal).
 
@@ -121,7 +77,7 @@ Atribut: `data-generate-url` (`inbox.drafts.generate`), `data-send-url` (`inbox.
 
 ## 8.6 Render email (`EmailBodyRenderer`) — aturan keamanan
 
-Dipakai thread (`message-bubble.blade.php`), `ConversationThreadFormatter`, dan parser Gmail.
+Dipakai thread (`message-bubble.blade.php`), `ConversationThreadFormatter`.
 - **`sanitizeHtml(raw, messageId)`**: ambil isi `<body>` bila dokumen penuh (`extractBodyContent`); parse dengan `DOMDocument` dalam akar sintetis; **tag diizinkan** (`ALLOWED_TAGS`): `p, div, span, br, strong, b, em, i, u, s, ul, ol, li, table, thead, tbody, tr, td, th, blockquote, a, img, h1–h6`; **tag dibuang beserta isinya** (`DROPPED_TAGS`): `script, style, iframe, object, embed, applet, form, input, button, select, option, textarea, link, meta, base, title, noscript, svg, math, audio, video, source, track, canvas, frame, frameset, noframes, xml`; tag lain di-*unwrap* menjadi teks; atribut event-handler dan URL `javascript:`/`vbscript:`/`data:` non-gambar dibersihkan; `src` gambar `http(s)` ditulis ulang ke proxy bertanda tangan (8.7). Tidak pernah memodifikasi body asli (kembalikan terpisah).
 - `toIframeSrcdoc` membungkus HTML bersih ke dokumen `srcdoc` iframe (tipografi, link `target` baru); `splitQuotedHistory` memisahkan riwayat kutipan HTML (`blockquote`, `.gmail_quote/.gmail_attr/.gmail_signature`, `#divRplyFwdMsg`, `.yahoo_quoted`, `.moz-cite-prefix`); `splitQuotedPlainText` hanya memotong pada penanda tunggal yang jelas (`-----Original Message-----`, `On … wrote:`) atau gugus ≥2 label header (From/Sent/To/Cc/Subject/Date), bukan satu `From:`; `toPlainText` mengubah HTML ke teks (blok→paragraf, `<br>`→baris, `<a href>`→`teks (href)`, tabel→baris `label: value`), output hanya untuk Blade ber-escape `{{ }}`; `normalizeEmailText` (kolaps spasi, ≥3 newline → 2); `formatPlainTextToHtml`, `formatEmailHtmlForSending`, `linkifyPlainText` (termasuk konversi tautan Markdown `[label](url)` dan bentuk ganda `[[url]](url)` serta `\&`).
 
@@ -151,5 +107,4 @@ Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=
 5. `GET /inbox/image-proxy?url=http://169.254.169.254/…` (dengan atau tanpa tanda tangan valid) tidak pernah menghasilkan respons dari host internal; tanda tangan salah → PNG 1×1.
 6. Bearer GHL tidak pernah dikirim ke host selain host `ghl.base_url`.
 7. (dipindah ke `../T10-dashboard-reports/08-dashboard-reports.md`: Dashboard dan Reports menampilkan angka dari agregat SQL yang sama.)
-8. Menu sidebar hanya menampilkan grup yang diizinkan izin pengguna; mengakses URL tanpa izin → 403.
-9. **Front-end tanpa template:** `grep -rni sneat resources public/js public/css` kosong; tidak ada folder `public/sneat`; semua kelas pada tabel 8.1a (`bg-label-*`, `avatar*`, `btn-icon`, `layout-*`, `menu-*`, `app-brand*`) terdefinisi di `public/css/app.css`; sidebar dapat dilipat di ≥1200 px (tersimpan di `localStorage.sidebarCollapsed`, pulih tanpa berkedip) dan menjadi panel geser di <1200 px; grafik dashboard tampil lewat Chart.js; dialog memakai SweetAlert2; tidak ada galat konsol akibat objek `bootstrap`/`Swal` tidak terdefinisi pada halaman Inbox, Escalations, dan Dashboard.
+8–9. (dipindah ke T4: menu sidebar per izin, front-end tanpa template, dan responsif; lihat `../T4-kerangka-antarmuka/02-kerangka-antarmuka.md` 02.9.)

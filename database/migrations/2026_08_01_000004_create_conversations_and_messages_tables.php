@@ -10,8 +10,6 @@ return new class extends Migration
     {
         Schema::create('conversations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('gmail_account_id')->nullable()->constrained()->cascadeOnDelete();
-            $table->string('gmail_thread_id')->nullable();
             $table->string('ghl_conversation_id')->nullable()->unique();
             $table->string('ghl_location_id')->nullable();
             $table->string('contact_id')->nullable();
@@ -28,7 +26,6 @@ return new class extends Migration
             $table->timestamp('synced_at')->nullable();
             $table->timestamps();
 
-            $table->unique(['gmail_account_id', 'gmail_thread_id']);
             $table->index('status');
             $table->index('last_message_at');
             $table->index('contact_email');
@@ -41,7 +38,6 @@ return new class extends Migration
         Schema::create('messages', function (Blueprint $table) {
             $table->id();
             $table->foreignId('conversation_id')->constrained()->cascadeOnDelete();
-            $table->string('gmail_message_id')->nullable()->unique();
             $table->string('ghl_message_id')->nullable()->unique();
             $table->string('message_id_header')->nullable();
             $table->enum('sender_type', ['customer', 'agent', 'system']);

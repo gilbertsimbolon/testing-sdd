@@ -23,7 +23,7 @@
 | 4 | T1 model-data | 13.3 | [x] kode ditulis, belum diuji |
 | 5 | T2 autentikasi | 13.3 | [x] kode ditulis, belum diuji |
 | 6 | T3 ai-provider | 13.3 | [x] kode ditulis, belum diuji |
-| 7 | T4 gmail | 13.3 | |
+| 7 | T4 kerangka-antarmuka (dulu T4 gmail, V9) | 13.3 | SDD direvisi, kode belum ditulis |
 | 8 | T5 ghl | 13.3 | |
 | 9 | T6 inbox-antarmuka | 13.3 | |
 | 10 | T7 pipeline-generate-reply | 13.3 | |
@@ -178,6 +178,20 @@
 - **Pengujian lokal (oleh saya):** (diisi pemilik)
 - **Review manual:** (diisi pemilik)
 - **Keputusan baru:** `KEPUTUSAN.md` V8, G26.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 7a — T4 direvisi (Gmail diganti kerangka antarmuka)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  nah T4 itu kan Gmail. kita ga perlu menghubungkan gmail ke sistem ini karena langsung mengambil data conversation dari api ghl langsung. jadi T4-gmail ini diganti menjadi T4 yang berisi untuk membangun struktur tampilan seperti sidebar, navbar. dll dan pastikan responsif tolong direvisi
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik (revisi SDD, bukan eksekusi fitur).
+- **Keluaran agen (ringkas):** folder `T4-gmail` dihapus, `T4-kerangka-antarmuka` dibuat (layout, navbar, sidebar per izin, kontrak responsif, halaman pembungkus), T6 dan dokumen lain dibersihkan dari Gmail. Tidak ada kode, tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V9, G27–G29 (G28 dan G29 menunggu keputusan pemilik).
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 

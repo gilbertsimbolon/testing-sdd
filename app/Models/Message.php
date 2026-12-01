@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 #[Fillable([
-    'conversation_id', 'gmail_message_id', 'ghl_message_id', 'message_id_header', 'sender_type', 'message_type', 'body', 'attachments', 'label_ids', 'sent_at',
+    'conversation_id', 'ghl_message_id', 'message_id_header', 'sender_type', 'message_type', 'body', 'attachments', 'label_ids', 'sent_at',
 ])]
 class Message extends Model
 {

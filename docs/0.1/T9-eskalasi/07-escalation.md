@@ -201,7 +201,7 @@ Pengisian kasus baru:
 | `addUpdate(update, refundStage?)` | set `refund_stage` bila ada; event `update_added` |
 | `resolve(resolution)` | `status=resolved`, `resolved_at ??= now`; event `resolved` |
 | `close` | `status=closed`, `closed_at`/`resolved_at ??= now`; event `closed` |
-| `sendCustomerUpdate(subject, body)` | buat `Draft` (`provider='escalation'`, `status=active`, `version=1`), kirim via `GhlSendService` (GHL) atau `GmailSendService`; `last_notified_at=now`; event `customer_update {subject}`. Subjek kosong → `ReplySubjectFormatter::build` |
+| `sendCustomerUpdate(subject, body)` | buat `Draft` (`provider='escalation'`, `status=active`, `version=1`), kirim via `GhlSendService`; `last_notified_at=now`; event `customer_update {subject}`. Subjek kosong → `ReplySubjectFormatter::build` |
 | `sendApprovedNotification` | render `getApprovedSubject/Body` dengan placeholder (`case_name, subject, customer_name, customer_email, product_name, reason, problem_details, summary, agent_name (nama aktor/'Tim Support'), team, priority, date`), kirim, lalu `resolve(body)` |
 | `sendInProgressNotification` | render `getInProgress*`, kirim; bila status `open` → `changeStatus(in_progress, 'Pemberitahuan dikirim ke customer: Sedang Diproses.')` |
 | `sendRejectedNotification` | render `getRejected*`, kirim, lalu `close` |
@@ -238,6 +238,6 @@ Nilai kosong ditampilkan `-`.
 4. Tipe tanpa `configuration.team` (mis. dibuat dari AI Center → Escalations) → precheck/confirm HTTP 422 dengan `UNKNOWN_TEAM_MESSAGE`; klien yang mengirim `team=other` tidak mengubah tim kasus.
 5. Kasus `resolved` tidak dapat dipindah ke `open` (`DomainException` → flash error pada `PUT …/status`).
 6. Tiap mutasi (status, prioritas, catatan, update, resolve, close, email ke customer) menambah satu event pada linimasa.
-7. `action-approved` mengirim email via kanal percakapan (GHL/Gmail), mencatat `customer_update`, dan menjadikan kasus `resolved`; `action-rejected` menjadikan `closed`; `action-in-progress` mengubah `open → in_progress`.
+7. `action-approved` mengirim email via kanal percakapan GHL, mencatat `customer_update`, dan menjadikan kasus `resolved`; `action-rejected` menjadikan `closed`; `action-in-progress` mengubah `open → in_progress`.
 8. `receipt_number` yang tersimpan/ditampilkan pada kasus selalu berawalan `REC` (kecuali `-`, kosong, atau berawalan `{`).
 9. Pengguna tanpa `manage escalations` mendapat 403 pada semua rute di atas; pengguna tanpa `manage ai center` mendapat 403 pada `settings` dan `types.*`.

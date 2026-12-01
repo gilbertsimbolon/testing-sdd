@@ -9,8 +9,8 @@
 | **Tugas** | T10 |
 | **Prasyarat (harus selesai dulu)** | T7, T8, T9 |
 | **Spesifikasi di folder ini** | `08-dashboard-reports.md` |
-| **Rujukan silang (bagian di folder lain)** | 08.1a (layout, di folder T6), 01.3–01.4 (tabel sumber agregat), 04.9 (biaya) |
-| **Cacat terkait (lihat KEPUTUSAN.md)** | D16 (incoming/outgoing hanya dari Gmail), D17 (paket dompdf/excel tanpa pemakai) |
+| **Rujukan silang (bagian di folder lain)** | 02 (layout, di folder T4), 01.3–01.4 (tabel sumber agregat), 04.9 (biaya) |
+| **Cacat terkait (lihat KEPUTUSAN.md)** | D16 (incoming/outgoing: sumber Gmail dihapus, V9/G28), D17 (paket dompdf/excel tanpa pemakai) |
 
 ## Yang dibangun
 `DashboardStatsService`, `ResponseTimeCalculator`, `DashboardController`, `ReportsController::overview` (hanya baca) + view.

@@ -31,8 +31,8 @@ Di belakang proxy: `bootstrap/app.php` `trustProxies(at: '*')` (jangan dihapus; 
 **Antrian dan scheduler berjalan di container sendiri**: job yang dihapus dari kode dapat tetap berada di `failed_jobs`/dikirim scheduler lama; periksa `routes/console.php` saat mengganti nama/menghapus job.
 
 ### Jadwal (`routes/console.php`)
-Satu entri: `Schedule::call(...)->name('gmail-sync-dispatch')->everyThirtySeconds()->withoutOverlapping()` — dispatch `SyncGmailAccountJob` untuk tiap `GmailAccount` (02.4). Command `inspire` bawaan. Tidak ada scheduler GHL.
-Antrian: `QUEUE_CONNECTION=database` (`jobs`, `job_batches`, `failed_jobs`); satu-satunya job: `SyncGmailAccountJob` (`ShouldQueue`, `ShouldBeUnique`, `uniqueFor=120`, `uniqueId='gmail-sync-{id}'`). Cache memakai `database` (tabel `cache`, `cache_locks`; dipakai juga oleh `Cache::lock` Generate Reply — 05.3 — dan cache payment/unread/AI tools/image proxy).
+Tidak ada jadwal aplikasi (Gmail dihapus, V9; GHL dibaca live). `routes/console.php` hanya berisi command `inspire` bawaan.
+Antrian: `QUEUE_CONNECTION=database` (`jobs`, `job_batches`, `failed_jobs`); saat ini tidak ada job aplikasi (job Gmail dihapus, V9); antrean tetap disiapkan untuk pemakaian berikutnya. Cache memakai `database` (tabel `cache`, `cache_locks`; dipakai juga oleh `Cache::lock` Generate Reply — 05.3 — dan cache payment/unread/AI tools/image proxy).
 
 ## 10.4 nginx host (`deploy/nginx/email-support.katalis.app.conf`)
 
@@ -47,22 +47,21 @@ Kendala host (dari `DEPLOY.md`): port 8080 dipakai cadvisor stack lain; pakai 80
 | DB | `DB_CONNECTION=mysql`, `DB_HOST`, `DB_PORT`, `DB_DATABASE=ai_email_assistant`, `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ATTR_SSL_CA` |
 | Session/Cache/Queue | `SESSION_DRIVER=database`, `SESSION_LIFETIME=120`, `SESSION_ENCRYPT=false`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database` |
 | Mail | `MAIL_MAILER=log`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` |
-| Gmail | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI="${APP_URL}/settings/gmail/callback"`, `GMAIL_SYNC_INTERVAL_SECONDS=30`, `GMAIL_HISTORY_MAX_RESULTS=100` (hanya fallback; DB menang) |
 | GHL | `GHL_BASE_URL`, `GHL_API_KEY`, `GHL_LOCATION_ID`, `GHL_CONVERSATION_PROVIDER_ID`, `GHL_API_VERSION=2021-07-28`, `GHL_CONVERSATIONS_API_VERSION=2021-04-15`, `GHL_TIMEOUT=10`, `GHL_CONNECT_TIMEOUT=5`, `GHL_RETRY_TIMES=2` |
 | AI (provider, model, parameter) | `AI_ENABLED`, `AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS`, `AI_TIMEOUT`, `AI_TOP_P`, `AI_REASONING_EFFORT`, `AI_PRESENCE_PENALTY`, `AI_FREQUENCY_PENALTY`, `AI_RESPONSE_FORMAT` — **hanya di `.env`**, tidak ada di DB/UI (04.1a) |
 | AI (rahasia) | `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY` — hanya `.env`; hanya key provider aktif yang dipakai (04.1a) |
 | AI (embedding/KB) | `AI_EMBEDDINGS_ENABLED`, `AI_EMBEDDINGS_MODEL`, `AI_EMBEDDINGS_BATCH_SIZE`, `AI_CASE_ANALYSIS_ENABLED`, `AI_KB_SEMANTIC_RETRIEVAL`, `AI_KB_*` (04.8) |
 | Produksi tambahan (DEPLOY.md) | `LOG_CHANNEL=stderr` (**wajib**: `entrypoint.sh` menjalankan artisan sebagai root sementara Apache sebagai www-data; log berbasis file meninggalkan `laravel.log` milik root dan semua request web berikutnya 500) |
 
-Aturan yang mengikat (CLAUDE.md): **baris DB menang atas env** untuk Gmail; **konfigurasi AI sebaliknya hanya di env** (V8; tidak ada tabel AI); jangan menambah "perbaikan" berbasis env untuk hal yang otoritatifnya DB. Cadangan `.env` bernama **`.env.backup`** (`.env.bak` tidak di-gitignore dan akan ter-commit).
+Aturan yang mengikat (CLAUDE.md): **konfigurasi AI hanya di env** (V8; tidak ada tabel AI); tidak ada konfigurasi Gmail (V9). Cadangan `.env` bernama **`.env.backup`** (`.env.bak` tidak di-gitignore dan akan ter-commit).
 
 ## 10.6 Provisioning dan redeploy (ringkas dari `DEPLOY.md`)
 
-Ubuntu 22.04: (1) pasang Docker; (2) clone cabang `deploy` ke `/opt/email-support-ai` (default clone = `main` tidak punya file deploy); (3) buat `certs/aiven-ca.pem`; (4) `cp .env.example .env` dan isi minimal (APP_*, `LOG_CHANNEL=stderr`, DB Aiven, `MYSQL_ATTR_SSL_CA`, driver `database`, Google, `GHL_API_KEY`…); **database Aiven sudah berisi skema+pengguna → jangan regenerate `APP_KEY`, jangan seed**; (5) `docker compose -f docker-compose.prod.yml up -d --build`; (6) pasang vhost nginx + certbot. Redeploy: `git pull` (butuh PAT untuk repo privat), rebuild/`up -d`.
+Ubuntu 22.04: (1) pasang Docker; (2) clone cabang `deploy` ke `/opt/email-support-ai` (default clone = `main` tidak punya file deploy); (3) buat `certs/aiven-ca.pem`; (4) `cp .env.example .env` dan isi minimal (APP_*, `LOG_CHANNEL=stderr`, DB Aiven, `MYSQL_ATTR_SSL_CA`, driver `database`, `GHL_API_KEY`…); **database Aiven sudah berisi skema+pengguna → jangan regenerate `APP_KEY`, jangan seed**; (5) `docker compose -f docker-compose.prod.yml up -d --build`; (6) pasang vhost nginx + certbot. Redeploy: `git pull` (butuh PAT untuk repo privat), rebuild/`up -d`.
 
 ## 10.7 Pengujian dan CI
 
-- Tes: Pest 4 (`pestphp/pest ^4.7`, `pest-plugin-laravel ^4.1`). `phpunit.xml`: `APP_ENV=testing`, `BCRYPT_ROUNDS=4`, `CACHE_STORE=array`, `DB_CONNECTION=sqlite` `DB_DATABASE=:memory:`, `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`, `SESSION_DRIVER=array`. `tests/Feature` memakai `RefreshDatabase` otomatis (`tests/Pest.php`). Suite: `tests/Feature/*` (mis. `GhlInboxTest`, `GmailSyncTest`, `DraftGenerationTest`, `EscalationCaseTest`, `EscalationUniquenessTest`, `DynamicEscalationFeatureTest`, `AiClientServiceTest`, `AiSettingsTest`, `InboxImageProxyTest`, …), `tests/Feature/Case/*` (29 file; 19 file Feature tingkat atas, 9 file Unit: konteks, memori, prompt, validator, retriever, embedding, skenario dukungan), `tests/Unit/*` (`GhlParserServiceTest`, `GhlPaymentServiceTest`, `GhlThreadLoaderTest`, `GmailParserServiceTest`, `EmailBodyRendererTest`, `TemplateVariableResolverTest`, `ConversationThreadFormatterTest`, `CaseNextActionTest`), `tests/Support/FakeEmbeddingClient.php`.
+- Tes: Pest 4 (`pestphp/pest ^4.7`, `pest-plugin-laravel ^4.1`). `phpunit.xml`: `APP_ENV=testing`, `BCRYPT_ROUNDS=4`, `CACHE_STORE=array`, `DB_CONNECTION=sqlite` `DB_DATABASE=:memory:`, `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`, `SESSION_DRIVER=array`. `tests/Feature` memakai `RefreshDatabase` otomatis (`tests/Pest.php`). Suite: `tests/Feature/*` (mis. `GhlInboxTest`, `DraftGenerationTest`, `EscalationCaseTest`, `EscalationUniquenessTest`, `DynamicEscalationFeatureTest`, `AiClientServiceTest`, `AiSettingsTest`, `InboxImageProxyTest`, …), `tests/Feature/Case/*` (29 file; 19 file Feature tingkat atas, 9 file Unit: konteks, memori, prompt, validator, retriever, embedding, skenario dukungan), `tests/Unit/*` (`GhlParserServiceTest`, `GhlPaymentServiceTest`, `GhlThreadLoaderTest`, `EmailBodyRendererTest`, `TemplateVariableResolverTest`, `ConversationThreadFormatterTest`, `CaseNextActionTest`), `tests/Support/FakeEmbeddingClient.php`.
 - Perintah (`composer.json`): `setup` (install, copy `.env`, `key:generate`, `migrate --force`, `npm install --ignore-scripts`, `npm run build`), `dev` (`concurrently`: `php artisan serve`, `php artisan queue:listen --tries=1`, `npm run dev`), `test` (`config:clear` lalu `php artisan test`). Format: `vendor/bin/pint` (preset `laravel`; CI menjalankan `pint --test`).
 - CI (`.github/workflows/ci.yml`, push/PR ke `main` dan `deploy`; `concurrency` membatalkan run lama; `permissions: contents: read`): job `php` (PHP 8.3; ekstensi `mbstring, pdo_sqlite, sqlite3, bcmath, intl, zip, gd, dom`; `cp .env.example .env`, `composer install`, `key:generate`, `php artisan test`, lalu `pint --test` dan PHPStan **hanya bila** `phpstan.neon`/`.dist` ada), job `assets` (Node 22, `npm ci`, `npm run build`), job `audit` (`continue-on-error`: `composer audit --locked`, `npm audit --audit-level=high --package-lock-only`; tidak untuk required checks). Workflow lain: `claude.yml`, `claude-code-review.yml`, `claude-review.yml`.
 - Static analysis opsional: tambah Larastan `^3.0` + `phpstan.neon` (level 4) + `composer.lock` untuk mengaktifkan langkah PHPStan.
@@ -73,7 +72,7 @@ Ubuntu 22.04: (1) pasang Docker; (2) clone cabang `deploy` ke `/opt/email-suppor
 1. `docker compose -f docker-compose.prod.yml up -d --build` menghasilkan tiga container; `app` healthy (`/up`), terikat hanya ke `127.0.0.1:8081`.
 2. Start `app` menjalankan `config:cache`, `route:cache`, `view:cache`, `migrate --force` lalu Apache mendengarkan `$PORT` (80).
 3. Di belakang nginx dengan `X-Forwarded-Proto: https`, `url()`/`route()` menghasilkan URL `https://`.
-4. Scheduler men-dispatch `SyncGmailAccountJob` tiap 30 detik; worker memprosesnya; job ganda untuk satu akun tidak menumpuk (unique lock 120 s).
+4. Container `scheduler` dan `queue` tetap berjalan (kosong sementara; tidak ada job aplikasi, V9).
 5. `php artisan test` hijau pada sqlite in-memory tanpa MySQL; CI menjalankan test + `pint --test` + build aset.
-6. Mengubah `.env` `GOOGLE_CLIENT_ID` tidak mengubah perilaku bila baris `gmail_settings` ada.
+6. Mengubah `.env` `AI_PROVIDER` atau key provider berlaku setelah `config:clear` dan restart worker (04.10 #10).
 7. Perubahan pada `Dockerfile`/`entrypoint.sh`/`CLAUDE.md`/`ci.yml` memerlukan review CODEOWNERS.

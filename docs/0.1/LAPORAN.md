@@ -154,3 +154,20 @@
 - **SDD direvisi langsung:** lihat tabel di `KEPUTUSAN.md` (04, T3/SDD, 11, 00, 01, 10, 09, T6 08, T7 05, T8 06, T10 08).
 - **Perintah untuk pemilik:** isi `.env` (`AI_PROVIDER`, key provider), **`php artisan migrate:fresh --seed`** (migrasi T1 diedit; hanya untuk DB dev/lokal), `php artisan config:clear`, `php artisan test --filter=Ai`, `php artisan test --filter=ModelData`, `php artisan test --filter=Auth`, `vendor/bin/pint --test`.
 - **Belum dijalankan/diuji.**
+
+## T4 — direvisi: dari "Integrasi Gmail" menjadi "Kerangka antarmuka" (V9)
+
+**Hanya SDD yang direvisi; belum ada kode T4.** Gmail tidak dihubungkan; percakapan langsung dari API GHL.
+- **Baru:** `docs/0.1/T4-kerangka-antarmuka/SDD.md` dan `02-kerangka-antarmuka.md` (layout, navbar, sidebar per izin, kontrak responsif 320–1280 px, halaman Dashboard/Pengguna/Profil, aksesibilitas, kriteria 02.9).
+- **Dihapus:** `docs/0.1/T4-gmail/` (SDD dan `02-gmail-integration.md`).
+- **Diubah:** T6 (layout dipindah ke T4, Inbox Gmail dihapus), 11, 00, 01, 10, 09, 04, 03, 05, 07, 08 (T10), `cara-menjalankan-sdd-0.1.md`. Rincian di `KEPUTUSAN.md` (V9, G27–G29).
+- **Keputusan terbuka:** G28 (metrik incoming/outgoing dan waktu respons tanpa sumber data). **Sisa kode Gmail belum dibersihkan:** G29.
+- **Belum ada kode untuk diuji.**
+
+## Pembersihan sisa kode Gmail (V9, G29)
+
+Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
+- **Dihapus:** `config/gmail.php`, `app/Models/GmailAccount.php`, `app/Models/GmailSetting.php`, migrasi `database/migrations/2026_08_01_000001_create_gmail_tables.php`, blok Gmail/Google di `.env.example`.
+- **Diubah:** migrasi `..._000004_create_conversations_and_messages_tables.php` (tanpa `gmail_account_id`, `gmail_thread_id`, unik `(gmail_account_id, gmail_thread_id)`, `messages.gmail_message_id`), `app/Models/Conversation.php` (fillable, relasi `gmailAccount`, impor `BelongsTo`), `app/Models/Message.php` (fillable), `tests/Feature/ModelData/SchemaTest.php` (tabel, kolom, indeks unik, tes nullable), `tests/Feature/ModelData/EncryptedCastsTest.php` (dua tes enkripsi Gmail diganti tes "tidak ada tabel/kolom Gmail").
+- **Sengaja dipertahankan:** izin `manage gmail` di `RolePermissionSeeder` dan probe `/probe/gmail-config` di `PermissionTest` (jumlah 20 izin tetap; tidak dipakai rute mana pun).
+- **Perintah untuk pemilik:** karena migrasi T1 diedit langsung, jalankan `php artisan migrate:fresh --seed` (hanya dev/lokal), lalu `php artisan config:clear`, `php artisan test --filter=ModelData`, `php artisan test --filter=Auth`, `vendor/bin/pint --test`.

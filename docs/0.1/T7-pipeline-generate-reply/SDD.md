@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Tugas** | T7 |
-| **Prasyarat (harus selesai dulu)** | T3, T5, T6 (dan T4 untuk percakapan Gmail) |
+| **Prasyarat (harus selesai dulu)** | T3, T5, T6 |
 | **Spesifikasi di folder ini** | `05-pipeline-generate-reply.md`, `05a-lampiran-teks-prompt-dan-pola.md` |
 | **Rujukan silang (bagian di folder lain)** | 03 (thread, kontak, receipt), 04 (`AiClientService`), 07 (`ActionExecutor::recordHumanEscalation` dipakai T9) |
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D2 (aksi sukses palsu), D5 (thread dipotong 8000), D6 (status `waiting`), D14 (regenerate menimpa), D15 (prefiks REC), D17 (kode mati), D7 (`forbidden_actions`) |

@@ -103,12 +103,12 @@ nilai non-numerik → `ghl_conversation_id`; tidak ketemu → 404. Pemeriksaan k
 ## 5.4 Perakitan konteks (`CaseContextBuilder`, `ContextResolver`)
 
 **Pesan**: `InboxToolsService::messagesFor(conversation)` — percakapan GHL → `GhlThreadLoader::messages(ghl_id)` (live, lihat 03.4);
-lainnya (Gmail) → `conversation.messages()` urut `sent_at`. Diurutkan `sent_at` naik.
+Diurutkan `sent_at` naik. (Tidak ada sumber pesan lokal; Gmail dihapus, V9.)
 - `cut = case.last_message_at`; `delta` = pesan dengan `sent_at > cut` (tanpa cut → semua).
 - `lastMessageAt/lastMessageKey` dari pesan terakhir; key = `ghl_message_id ?: id ?: sent_at ISO8601 ?: ''`.
 - `hasAnyCustomerMessage` / `hasNewCustomerMessage` = ada `sender_type=Customer` di semua / delta.
 
-**Pesan target** (`reply_to_message_id`): dicari di semua pesan dengan kecocokan `id`, `ghl_message_id`, atau `gmail_message_id` (string).
+**Pesan target** (`reply_to_message_id`): dicari di semua pesan dengan kecocokan `id` atau `ghl_message_id` (string).
 
 **Mode `delta` vs `full`**:
 - `needsRebuild(case, deltaText)` bernilai `true` bila: tidak ada case/`last_message_at`; **atau** `confidence < 0.45` (`REBUILD_CONFIDENCE_FLOOR`);
@@ -396,7 +396,7 @@ Enum kasus: `CaseStage` (`information_gathering, processing, awaiting_customer, 
 
 Dua pintu kirim, keduanya memakai `guardReplyAgainstState`:
 - `POST /inbox/{conversation}/drafts/send` (`permission:send email`): validasi `body` (required string), `subject` (sometimes nullable string ≤998). Subjek: composer → draft.subject → `ReplySubjectFormatter::build(...)`. Draft aktif **diperbarui** (`subject`, `body`, `quoted=null`) atau dibuat draft manual (`provider='manual'`, `version=1`, `status=active`, `tone/confidence=null`).
-  `dispatchSend`: percakapan GHL → `GhlSendService::sendDraft` (mengembalikan id pesan), selain itu `GmailSendService::sendDraft`. Gagal → HTTP 422 `{success:false, error_code:'SEND_FAILED', message:'Balasan gagal dikirim: {pesan}'}` (+ `report`).
+  `dispatchSend`: semua percakapan → `GhlSendService::sendDraft` (mengembalikan id pesan; tidak ada kanal Gmail, V9). Gagal → HTTP 422 `{success:false, error_code:'SEND_FAILED', message:'Balasan gagal dikirim: {pesan}'}` (+ `report`).
   Sukses → `markConversationRead` (jika belum), respons `{success:true, status:'sent', was_unread:bool}` + `sent_message_html` (render `inbox.components.message-bubble`) **hanya** bila percakapan GHL dan GHL mengembalikan id pesan.
 - `POST /inbox/drafts/{draft}/approve` (`permission:approve draft`): guard yang sama, lalu kirim; respons `{status:'sent'}` atau redirect `back()` dengan flash "Balasan berhasil dikirim." Gagal → 422 JSON `Gagal mengirim balasan: …` atau `withErrors(['draft'=>…])`.
 - `PUT /inbox/drafts/{draft}` (`permission:edit draft`, `UpdateDraftRequest`): merge `body` (+`subject` bila ada, di-trim); JSON → `{saved_at}`; lainnya flash "Draft berhasil disimpan.".

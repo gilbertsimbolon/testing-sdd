@@ -5,12 +5,11 @@ namespace App\Models;
 use App\Enums\ConversationStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable([
-    'gmail_account_id', 'gmail_thread_id', 'ghl_conversation_id', 'ghl_location_id',
+    'ghl_conversation_id', 'ghl_location_id',
     'contact_id', 'contact_name', 'contact_email', 'contact_phone', 'channel',
     'subject', 'status', 'is_read', 'is_starred', 'metadata', 'last_message_at', 'synced_at',
 ])]
@@ -60,11 +59,6 @@ class Conversation extends Model
     public function channelValue(): ?string
     {
         return $this->channel;
-    }
-
-    public function gmailAccount(): BelongsTo
-    {
-        return $this->belongsTo(GmailAccount::class);
     }
 
     public function messages(): HasMany

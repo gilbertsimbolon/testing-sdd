@@ -29,7 +29,7 @@ Izin (`RolePermissionSeeder`, idempoten `firstOrCreate` + `syncPermissions`):
 | Kelompok | Izin |
 |---|---|
 | **Agent (10)** | `inbox`, `generate ai`, `regenerate ai`, `summarize thread`, `translate email`, `approve draft`, `edit draft`, `send email`, `view reports`, `manage escalations` |
-| **Developer-only (10)** | `manage everything`, `manage ai center`, `manage models`, `manage workflow`, `manage users`, `manage gmail`, `manage settings`, `manage reports`, `view ai logs`, `manage template variables` |
+| **Developer-only (10)** | `manage everything`, `manage ai center`, `manage models`, `manage workflow`, `manage users`, `manage gmail` (tidak dipakai rute mana pun sejak Gmail dihapus, V9), `manage settings`, `manage reports`, `view ai logs`, `manage template variables` |
 
 Developer memegang gabungan seluruh 20 izin.
 **Fakta:** `manage settings`, `manage reports`, `view ai logs`, `manage template variables` dibuat tetapi **tidak dipakai** oleh rute mana pun; `AI Logs` dan `Template Variables` dilindungi `manage ai center`.
@@ -38,7 +38,7 @@ Developer memegang gabungan seluruh 20 izin.
 
 | Izin | Rute |
 |---|---|
-| `inbox` | seluruh `/inbox/*` dan `/gmail-inbox/*` (+ `nostore.json`) |
+| `inbox` | seluruh `/inbox/*` (+ `nostore.json`) |
 | `edit draft` | `PUT /inbox/drafts/{draft}` |
 | `approve draft` | `POST /inbox/drafts/{draft}/approve`, `…/reject` |
 | `generate ai` **atau** `regenerate ai` | `POST /inbox/{conversation}/drafts/generate` |
@@ -48,21 +48,19 @@ Developer memegang gabungan seluruh 20 izin.
 | *(hanya `inbox`)* | `POST …/ai-tools/extract-info`, `…/sentiment` |
 | `manage escalations` | `POST /inbox/{c}/escalate-dynamic|escalate-precheck|escalate-confirm`; seluruh `/escalations/*` |
 | `manage escalations` **+** `manage ai center` | `POST /escalations/settings`, `POST|PUT|DELETE /escalations/types…` |
-| `manage gmail` | `/settings/gmail-config/*` |
+| `manage gmail` | (tidak dipakai rute mana pun sejak Gmail dihapus, V9; izin tetap di seeder agar jumlah 20 tetap) |
 | `manage models` | (tidak dipakai rute mana pun sejak halaman AI Configuration dihapus, V8; izin tetap di seeder agar jumlah 20 tetap) |
 | `manage ai center` | `/ai-center/*` kecuali Workflow |
 | `manage workflow` | `/ai-center/workflows/*` |
 | `view reports` | `GET /reports` |
 | `manage users` | `/users` (resource kecuali `show`) |
-| *(hanya `auth`)* | `/dashboard`, `/profil/*`, `/settings` (index), `/settings/gmail/{connect,callback}` dan `DELETE /settings/gmail/{gmailAccount}` |
+| *(hanya `auth`)* | `/dashboard`, `/profil/*` |
 
 Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureUserIsAdmin` (`abort_unless($user?->isAdmin(), 403)`; **tidak dipakai** di rute), `role` → Spatie `RoleMiddleware`, `permission` → Spatie `PermissionMiddleware`, `nostore.json` → `App\Http\Middleware\PreventJsonResponseCaching` (dibuat di T6).
 
 ## 9.3 Otorisasi data
 
-- **Percakapan** (`AuthorizesConversationAccess::authorizeConversation`): percakapan dengan `ghl_conversation_id` **lolos untuk semua pengguna ber-izin `inbox`** (tidak ada kepemilikan per-pengguna di GHL); percakapan Gmail wajib `gmailAccount.user_id === auth user` atau 403.
-- **Akun Gmail**: `DELETE /settings/gmail/{gmailAccount}` hanya pemilik (403 bila bukan). Daftar `/gmail-inbox`, dashboard "recent", dan badge sidebar hanya akun milik pengguna.
-- **Kasus eskalasi**: tidak ada pembatasan per-pengguna selain izin `manage escalations`; siapa pun ber-izin dapat melihat/mengelola/**menghapus** semua kasus (`DELETE /escalations/{id}` — 07.5).
+- **Percakapan** (`AuthorizesConversationAccess::authorizeConversation`): percakapan dengan `ghl_conversation_id` **lolos untuk semua pengguna ber-izin `inbox`** (tidak ada kepemilikan per-pengguna di GHL).
 - **Manajemen pengguna** (`UserController`): `StoreUserRequest`/`UpdateUserRequest` — `name` req ≤255; `email` req email ≤255 unik (update mengabaikan diri sendiri); `password` (store: required, update: nullable) `Password::defaults()`; `role` ∈ {`developer`,`agent`}. `store` membuat user dengan `is_admin = (role==='developer')` lalu `syncRoles([role])`; `update` memperbarui nama/email/`is_admin` (+ password bila diisi) dan `syncRoles`; `destroy` menolak menghapus diri sendiri (`abort 403 'Tidak dapat menghapus akun Anda sendiri.'`). Flash: `Pengguna berhasil dibuat.` / `…diperbarui.` / `…dihapus.`
   `index` urut `name` dengan `roles`.
 - `is_admin` pada `users` adalah legacy (kolom dipertahankan, tidak otoritatif).
@@ -77,22 +75,19 @@ Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureU
 | Rahasia | Penyimpanan | Perlindungan |
 |---|---|---|
 | Konfigurasi AI (`AI_*`) dan API key AI (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`) | `.env` saja | `config/ai.php`; tidak disimpan di DB, tidak ada UI untuk mengubahnya, key tidak pernah di-render/dilog (V7/V8) |
-| `gmail_accounts.access_token/refresh_token` | DB | `encrypted`, `$hidden` |
-| `gmail_settings.client_secret` | DB | `encrypted`, `$hidden`; form tak menampilkan; kosong = pertahankan |
 | `GHL_API_KEY` | `.env` saja | hanya di header `Authorization`; log hanya fingerprint 12 hex + panjang; `redactSensitive()` pada log payload/respons |
-| `GOOGLE_CLIENT_SECRET` (env fallback) | `.env` | hanya terbaca bila tidak ada baris `gmail_settings` |
 | `APP_KEY` | `.env` | **jangan regenerate pada database berisi data** (semua nilai `encrypted` tak terbaca); juga dasar HMAC image proxy |
 
 AI Logs menampilkan `prompt/response` dengan `SecretRedactor` (06.9); prompt memuat data pelanggan (bukan kredensial).
 
 ## 9.6 Kriteria penerimaan (autentikasi & izin)
 
-1. Pengguna `agent` login mendapat 403 pada `/ai-center/*`, `/users`, `/settings/gmail-config`, dan `POST /escalations/types`; dapat membuka `/inbox`, `/escalations`, `/reports`.
+1. Pengguna `agent` login mendapat 403 pada `/ai-center/*`, `/users`, dan `POST /escalations/types`; dapat membuka `/inbox`, `/escalations`, `/reports`.
 2. Pengguna `developer` lolos semua rute (termasuk bila izin tertentu dihapus dari role, karena `manage everything` + `Gate::before`).
 3. Developer tidak dapat menghapus akunnya sendiri; email pengguna unik.
 4. Login gagal menampilkan tepat pesan `Email atau password yang Anda masukkan salah.` dan mempertahankan input email.
 5. Reset password dengan token salah/tidak ada/kedaluwarsa (>60 menit) gagal dengan pesan Indonesia di atas; token dihapus setelah dipakai.
-6. Pengguna A tidak dapat membaca/mengunduh lampiran percakapan Gmail milik pengguna B (403); percakapan GHL tidak dibatasi per pengguna. *(Diuji setelah T4/T6: butuh `AuthorizesConversationAccess` dan rute Gmail.)*
+6. Percakapan GHL tidak dibatasi per pengguna: semua pengguna ber-izin `inbox` dapat membukanya; tanpa izin → 403. *(Diuji di T6: butuh `AuthorizesConversationAccess`.)*
 7. Membuka `/` sebagai tamu menampilkan halaman login; login sebagai developer/agent menampilkan "Anda berhasil login sebagai Admin"/"…Agent"; tombol Logout mengembalikan ke login; judul kartu login mengikuti `APP_NAME`; `db:seed` hanya membuat `administrator@katalis.app` dan `agent@katalis.app` (password `password`).
 8. Login dibatasi 5 kegagalan/menit per email+IP.
 

@@ -11,7 +11,7 @@
 
 1. **PHP 8.3 + Composer + Node 20/22 harus terpasang.** Lingkungan audit tidak punya PHP, sehingga tes tidak pernah dijalankan. Tanpa PHP, TDD dan verifikasi di bawah tidak bisa berjalan. Cek: `php -v && composer -V && node -v`.
 2. **Repo kosong/terpisah untuk hasil bangun ulang.** Jangan membangun di atas `main` produksi. Buat repo atau cabang baru (mis. `rebuild/sdd-0.1`) dan salin hanya `docs/0.1/` ke dalamnya.
-3. **Front-end: Bootstrap saja, tanpa template.** Tidak ada aset yang perlu disiapkan: Bootstrap 5.3, Boxicons, Chart.js, dan SweetAlert2 dimuat dari CDN, dan kelas pengganti Sneat ditulis sendiri di `public/css/app.css` (08.1a). Jangan menyalin template Sneat ke repo bangun ulang.
+3. **Front-end: Bootstrap saja, tanpa template.** Tidak ada aset yang perlu disiapkan: Bootstrap 5.3, Boxicons, Chart.js, dan SweetAlert2 dimuat dari CDN, dan kelas pengganti Sneat ditulis sendiri di `public/css/app.css` (002.2 (T4)). Jangan menyalin template Sneat ke repo bangun ulang.
 4. **Bahan data:** salin file seeder yang dirujuk di 06.10 (teks KB tidak diulang di SDD).
 5. **Putuskan cacat D1–D19 lebih dulu** (`00-pendahuluan.md` 0.4): per cacat tulis "reproduksi" atau "perbaiki". Simpan keputusan di `docs/0.1/KEPUTUSAN.md`. Skill tidak boleh memutuskannya sendiri.
 6. **Rahasia:** jangan masukkan `GHL_API_KEY`, kunci AI, atau `APP_KEY` produksi ke repo/percakapan. Jangan `key:generate` pada database berisi data.
@@ -114,7 +114,7 @@ Gunakan skill finishing-a-development-branch. Semua tugas T0–T12 lolos verifik
 3. Satu tugas = satu komit (atau satu PR kecil); pesan komit berbahasa Inggris; UI berbahasa Indonesia.
 4. Jangan menyentuh `Dockerfile`, `entrypoint.sh`, `CLAUDE.md`, `.github/workflows/ci.yml` tanpa konfirmasi eksplisit (dilindungi CODEOWNERS).
 5. Jangan jalankan `db:seed` pada database berisi data (mereset password dev — D9). Jangan `key:generate` pada database berisi data.
-6. Tidak ada panggilan jaringan nyata di tes (GHL, Gmail, LLM) — semuanya `Http::fake`/fake client.
+6. Tidak ada panggilan jaringan nyata di tes (GHL, LLM) — semuanya `Http::fake`/fake client.
 7. Teks yang berasal dari seeder/lampiran disalin, tidak ditulis ulang dari ingatan.
 
 ## 12.5 Template tugas untuk subagen
@@ -130,7 +130,7 @@ Larangan: menebak perilaku yang tidak tertulis; menambah fitur; menyentuh file t
 
 ## 12.6 Yang tidak akan dijamin oleh cara ini
 
-Sama seperti `00-pendahuluan.md` 0.6: UI hanya setingkat kontrak (hasil visual dapat berbeda), isi seeder harus disediakan (front-end tanpa Sneat, cukup Bootstrap — 08.1a), teks LLM tidak identik, dan perilaku API pihak ketiga dapat berubah. Hasil bangun ulang dianggap "sama" bila seluruh Kriteria penerimaan bagian 02–10 lolos dan batasan global (11) terpenuhi — bukan bila setiap baris kode identik.
+Sama seperti `00-pendahuluan.md` 0.6: UI hanya setingkat kontrak (hasil visual dapat berbeda), isi seeder harus disediakan (front-end tanpa Sneat, cukup Bootstrap — 002.2 (T4)), teks LLM tidak identik, dan perilaku API pihak ketiga dapat berubah. Hasil bangun ulang dianggap "sama" bila seluruh Kriteria penerimaan bagian 02–10 lolos dan batasan global (11) terpenuhi — bukan bila setiap baris kode identik.
 
 ---
 
@@ -202,7 +202,7 @@ Gunakan skill superpowers:brainstorming dalam mode penegasan, bukan perancangan 
 Desain sistem sudah final dan tertulis di docs/0.1/ (00, 11, dan folder T0 sampai T10 beserta SDD.md-nya) plus docs/0.1/KEPUTUSAN.md.
 Jangan mengusulkan arsitektur, framework, atau pendekatan baru. Tugasmu hanya: menegaskan pemahamanmu,
 menyebut celah/ambiguitas yang kamu temukan di SDD (kutip bagiannya), lalu meminta persetujuan saya.
-Aturan yang berlaku: frontend memakai Bootstrap 5.3 CDN saja tanpa template (docs/0.1/T6-inbox-antarmuka/08-antarmuka-dan-operasional.md, bagian 8.1a);
+Aturan yang berlaku: frontend memakai Bootstrap 5.3 CDN saja tanpa template (docs/0.1/T4-kerangka-antarmuka/02-kerangka-antarmuka.md, bagian 02.2);
 bila SDD dan perilaku yang tertulis bertentangan, laporkan, jangan menebak.
 
 Setelah saya menjawab "setuju":
@@ -296,7 +296,7 @@ Isi tiap baris dengan: reproduksi | perbaiki (+ catatan singkat).
 | D13 | AiCenterSeeder/AiCenterEscalationSeeder tidak ikut DatabaseSeeder | | |
 | D14 | Regenerate tanpa as_new_version menimpa draf | | |
 | D15 | Receipt dipaksa berawalan REC pada beberapa jalur | | |
-| D16 | Dashboard incoming/outgoing hanya dari Gmail | | |
+| D16 | Dashboard incoming/outgoing hanya dari Gmail (sumber Gmail dihapus, V9: perlu keputusan) | | |
 | D17 | Kode mati (daftar di 00 0.4): bangun atau lewati | | |
 | D18 | Event MessageReceived tanpa listener | | |
 | D19 | AiConfigurationService::save() tanpa pemanggil | | |

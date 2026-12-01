@@ -13,8 +13,7 @@ File sumber: `config/ghl.php`, `app/Services/Ghl/*`, `app/DataTransferObjects/{P
 
 1. **GHL tidak pernah dicerminkan (mirror) ke database.** Daftar percakapan, isi
    thread, detail kontak, dan riwayat pembayaran dibaca langsung dari API GHL
-   pada setiap request. Tidak ada scheduler GHL (`routes/console.php` hanya
-   menjadwalkan sinkronisasi Gmail).
+   pada setiap request. Tidak ada scheduler GHL maupun sumber percakapan lain (`routes/console.php` tanpa jadwal; Gmail dihapus, V9).
 2. **Satu-satunya baris lokal untuk percakapan GHL adalah "anchor"**
    (`conversations.ghl_conversation_id`). Anchor dibuat *lazy* — hanya saat agent
    benar-benar berinteraksi (membuka percakapan, menjalankan AI tool,

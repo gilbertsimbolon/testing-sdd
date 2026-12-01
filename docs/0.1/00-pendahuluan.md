@@ -10,7 +10,7 @@
 
 ## 0.1 Tujuan
 
-Dokumen ini adalah **baseline** yang menggambarkan sistem *apa adanya sekarang*: sebuah aplikasi Laravel 13 (PHP 8.3) yang menarik percakapan pelanggan dari **GoHighLevel (GHL)** dan **Gmail**, membuat draf balasan dengan LLM lewat pipeline dua tahap berbasis "kasus" (case-centric), lalu meneruskannya melalui peninjauan agen, pengiriman, dan manajemen eskalasi.
+Dokumen ini adalah **baseline** yang menggambarkan sistem *apa adanya sekarang*: sebuah aplikasi Laravel 13 (PHP 8.3) yang menarik percakapan pelanggan dari **GoHighLevel (GHL)** (langsung lewat API; **tanpa Gmail**, revisi V9), membuat draf balasan dengan LLM lewat pipeline dua tahap berbasis "kasus" (case-centric), lalu meneruskannya melalui peninjauan agen, pengiriman, dan manajemen eskalasi.
 Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun ulang sistem, hasilnya berperilaku sama.
 
 **Hubungan dengan SDD 0.2 (`docs/0.2`):** 0.2 (SPEC-001) adalah perubahan atas fitur eskalasi. Kode yang diaudit **sudah memuat** perubahan itu, sehingga 0.1 mendokumentasikannya sebagai perilaku sekarang (tombol "Sudah di eskalasi" sebagai satu-satunya pembuat kasus, aturan satu kasus belum selesai per percakapan+tim, dst. — 07). 0.1 tidak bergantung pada 0.2 dan tidak mengikuti formatnya.
@@ -35,9 +35,9 @@ Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun u
 | `T1-model-data/` | `SDD.md` + `01-model-data.md` — skema 76 migrasi, enum, relasi | `database/migrations`, `app/Models`, `app/Enums`, dump SQL |
 | `T2-autentikasi/` | `SDD.md` + `09-autentikasi-dan-izin.md` — login, peran, izin, pengguna, rahasia | `routes/web.php`, seeders |
 | `T3-ai-provider/` | `SDD.md` + `04-ai-provider-layer.md` — 5 provider, adapter, konfigurasi, embedding, biaya | `app/Services/AI`, `config/ai*.php` |
-| `T4-gmail/` | `SDD.md` + `02-gmail-integration.md` — OAuth, sinkronisasi, kirim, lampiran | `app/Services/Gmail`, `app/Jobs` |
+| `T4-kerangka-antarmuka/` | `SDD.md` + `02-kerangka-antarmuka.md` — layout, sidebar, navbar, CSS, responsif | `resources/views/layouts`, `partials`, `public/css` |
 | `T5-ghl/` | `SDD.md` + `03-ghl-integration.md` — API GHL, thread, kontak, pembayaran & receipt | `app/Services/Ghl`, `config/ghl.php` |
-| `T6-inbox-antarmuka/` | `SDD.md` + `08-antarmuka-dan-operasional.md` — layout, inbox, composer, polling, render email, image proxy, tabel | `resources/views`, `public/js`, `EmailBodyRenderer` |
+| `T6-inbox-antarmuka/` | `SDD.md` + `08-antarmuka-dan-operasional.md` — inbox, composer, polling, render email, image proxy, tabel | `resources/views`, `public/js`, `EmailBodyRenderer` |
 | `T7-pipeline-generate-reply/` | `SDD.md` + `05-pipeline-generate-reply.md` + `05a-lampiran-teks-prompt-dan-pola.md` — pipeline dua-LLM, validator, draf, AI tools; prompt & regex verbatim | `app/Services/Case`, `DraftController`, `CasePromptFactory` |
 | `T8-ai-center/` | `SDD.md` + `06-ai-center.md` — KB, instruksi, template, workflow builder, AI logs, seeder | `app/Http/Controllers/AiCenter`, seeders |
 | `T9-eskalasi/` | `SDD.md` + `07-escalation.md` — tipe, konfirmasi, kasus, linimasa, email ke customer | `app/Services/Escalation` |
@@ -69,7 +69,7 @@ Dicatat apa adanya; tidak diubah oleh SDD ini. Referensi ke bagian yang membahas
 | D13 | `AiCenterSeeder` dan `AiCenterEscalationSeeder` tidak dipanggil `DatabaseSeeder` | setelah `migrate:fresh --seed`, tabel `escalations` kosong (picker tak punya tipe) | 06.10 |
 | D14 | Regenerate tanpa `as_new_version` memperbarui (menimpa) draf aktif yang sama | tidak ada versi baru kecuali flag dikirim | 05.13 |
 | D15 | Nomor receipt dipaksa berawalan `REC` pada beberapa jalur (`InboxToolsService`, `EscalationAiService`, `EscalationCaseService`, `EscalationCaseController`) bila belum diawali "rec" | nilai receipt GHL yang tidak berawalan REC menjadi `REC{nilai}` | 03.7, 05.10, 07 |
-| D16 | Kartu/grafik dashboard "incoming/outgoing" dihitung dari tabel `messages` (hanya Gmail) | lalu lintas GHL tidak tercermin | 08.8 |
+| D16 | Kartu/grafik dashboard "incoming/outgoing" dihitung dari tabel `messages` (hanya Gmail) | **dalam bangun ulang tanpa sumber** (Gmail dihapus, V9/G28): perlu keputusan | 08.8 |
 | D17 | Kode mati (tidak dirujuk jalur produksi): `ReplyTemplateRetriever`, `LegacyCaseStateAdapter`, `DynamicActionRegistry`, `AiCenterPipeline`, `WorkflowEngine`, `WorkflowMatchingEngine`, `IntentDetectionEngine`, `PromptBuilder`, `ReplyTemplateResolver`, `TemplateVariableResolver`, evaluator kondisi, `AnalysisService`, `EscalationCaseService::assign`, `GoHighLevelApiService::getOrders/getOrder`, handler JS `detect-intent`/`dynamic-action`/workflow di `inbox-toolbar.js`, tabel `workflow_executions*`, paket `dompdf`/`excel` | tidak berpengaruh pada perilaku; menambah ukuran | 05.16, 06.8, 08.5 |
 | D18 | Event `MessageReceived` di-dispatch tetapi tidak punya listener | tanpa efek | 02.4 |
 | D19 | `AiConfigurationService::save()` (menulis ke `ai_settings`) tak punya pemanggil | **tidak berlaku pada bangun ulang**: tabel `ai_settings`/`ai_models` tidak ada, konfigurasi AI hanya di `.env` (V8) | 04.3 |
@@ -79,17 +79,17 @@ Dicatat apa adanya; tidak diubah oleh SDD ini. Referensi ke bagian yang membahas
 > **Revisi pemilik (V7/V8, G25–G26):** pada bangun ulang, seluruh konfigurasi AI (termasuk API key) hanya ada di `.env` → `config/ai.php`; tabel `ai_models`/`ai_settings` dan halaman *Settings → AI Configuration* **tidak ada** (04). Butir 1 di bawah merekam kondisi kode asli sebelum revisi.
 
 1. **"AI configuration lives in two tables that disagree"** — pada kode saat ini halaman *Settings → AI Configuration* menulis ke `ai_models` (baris yang dibaca `AiConfigurationService`). Hanya `AiConfigurationService::save()` yang masih menulis ke `ai_settings` dan tidak dipanggil. Invarian tetap berlaku: baca dan tulis harus menuju baris yang sama.
-2. **"Blade + Tailwind 4 + Vite; no SPA framework"** — benar untuk "tanpa SPA", tetapi UI kode asli memakai template **Sneat** (di atas Bootstrap 5) + JS vanilla di `public/js`; Vite/Tailwind hanya membangun halaman `welcome` (08.1). **Keputusan untuk bangun ulang: tanpa Sneat — cukup Bootstrap 5.3 dari CDN + Boxicons + Chart.js + SweetAlert2 + satu CSS kustom kecil; seluruh kelas Sneat yang dipakai sudah didaftar beserta penggantinya di 08.1a.**
+2. **"Blade + Tailwind 4 + Vite; no SPA framework"** — benar untuk "tanpa SPA", tetapi UI kode asli memakai template **Sneat** (di atas Bootstrap 5) + JS vanilla di `public/js`; Vite/Tailwind hanya membangun halaman `welcome` (08.1). **Keputusan untuk bangun ulang: tanpa Sneat — cukup Bootstrap 5.3 dari CDN + Boxicons + Chart.js + SweetAlert2 + satu CSS kustom kecil; seluruh kelas Sneat yang dipakai sudah didaftar beserta penggantinya di 002.2 (T4).**
 3. Peringatan lain di CLAUDE.md (jangan `key:generate` pada DB berisi data; jangan log/render rahasia; DB menang atas env; nama cadangan `.env.backup`; queue/scheduler container terpisah; `Dockerfile` dibagikan di kedua cabang; `trustProxies`) **dikonfirmasi** oleh kode/konfigurasi.
 
 ## 0.6 Batas audit (yang SDD ini TIDAK menjamin)
 
 Agar "sama" tidak diklaim berlebihan:
 - **Tidak ada eksekusi.** Tes tidak dijalankan; perilaku diturunkan dari pembacaan kode.
-- **Antarmuka pada tingkat kontrak**, bukan markup/CSS/JS baris-per-baris (Blade 10.053 baris; JS 6.442 baris; CSS 1.306 baris). **Front-end dibangun dengan Bootstrap saja (tanpa template Sneat)**, mengikuti kontrak 08.1a; tampilan visual boleh berbeda selama struktur, kelas, atribut `data-*`, endpoint, dan perilaku sama.
+- **Antarmuka pada tingkat kontrak**, bukan markup/CSS/JS baris-per-baris (Blade 10.053 baris; JS 6.442 baris; CSS 1.306 baris). **Front-end dibangun dengan Bootstrap saja (tanpa template Sneat)**, mengikuti kontrak T4 (02.2); tampilan visual boleh berbeda selama struktur, kelas, atribut `data-*`, endpoint, dan perilaku sama.
 - **Tidak dibaca rinci:** isi `EmailBodyRenderer` selain API dan aturan keamanan (1136 baris; algoritme pemisahan kutipan/ke-teks hanya diringkas), `public/js/*` selain kontrak endpoint/interval, komponen mati di D17 (diaudit hanya keterhubungannya), isi uji (hanya daftar), dan kode WorkflowEngine/PromptBuilder/IntentDetectionEngine.
 - **Data bawaan** (seeder KB ±45 + 12 artikel Help Center, instruksi AI, template) dirujuk per judul dan harus dibangkitkan dari berkas seeder; teksnya tidak diulang (06.10). Teks instruksi/templat refund pada migrasi `2026_08_18_000001_rework_refund_review_escalation_logic` juga berada di migrasi itu.
-- **Perilaku API eksternal** (GHL, Gmail, penyedia LLM, endpoint internal `backend.leadconnectorhq.com/payments/receipts/preview`) bergantung pada pihak ketiga yang dapat berubah; SDD merekam kontrak yang dipakai kode.
+- **Perilaku API eksternal** (GHL, penyedia LLM, endpoint internal `backend.leadconnectorhq.com/payments/receipts/preview`) bergantung pada pihak ketiga yang dapat berubah; SDD merekam kontrak yang dipakai kode.
 - **Non-determinisme LLM:** teks balasan yang dihasilkan tidak dapat identik; yang dijamin adalah prompt, alur, validasi, dan persistensi.
 
 ## 0.7 Cara memakai SDD ini untuk membangun ulang

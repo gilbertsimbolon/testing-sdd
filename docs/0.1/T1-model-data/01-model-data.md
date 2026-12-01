@@ -16,19 +16,18 @@ Model `User`: `HasRoles` (Spatie), `Notifiable`; `fillable = name,email,password
 **Tabel Spatie** (`2026_07_30_000000_create_permission_tables`): `permissions`, `roles`, `model_has_permissions`, `model_has_roles`, `role_has_permissions` (skema bawaan `spatie/laravel-permission ^6`, `config/permission.php`).
 **Infrastruktur Laravel**: `cache` (key PK, value mediumText, expiration), `cache_locks`, `jobs`, `job_batches`, `failed_jobs`.
 
-## 1.2 Gmail
+## 1.2 (dihapus) Gmail
 
-**`gmail_accounts`**: `user_id` FK→users (cascade), `email`, `access_token` (text null, **encrypted cast**), `refresh_token` (text null, **encrypted**), `token_expires_at`, `scope`, `history_id`, `last_synced_at`, `status` (default `connected`), `last_error` (text null), ts; unique `(user_id, email)`.
-**`gmail_settings`** (baris tunggal): `client_id`, `client_secret` (text null, **encrypted**), `redirect_uri`, `enabled` (bool default **false**), ts.
+Tabel `gmail_accounts` dan `gmail_settings` **tidak ada** (revisi V9: sistem tidak menghubungkan Gmail; percakapan langsung dari API GHL). Nomor bagian dipertahankan agar rujukan lain tidak bergeser.
 
 ## 1.3 Percakapan, pesan, draf, analisis
 
-**`conversations`** (hasil akhir): `gmail_account_id` FK→gmail_accounts (cascade, **nullable**), `gmail_thread_id` (nullable), `ghl_conversation_id` (string nullable **unique**), `ghl_location_id` (nullable), `contact_id`, `contact_name`, `contact_email`, `contact_phone`, `channel` (**string nullable**; asalnya enum email/whatsapp, dilebarkan untuk kanal GHL), `subject`, `status` (enum `pending_review|replied|closed`, default `pending_review`), `is_read` (bool false), `is_starred` (bool false), `metadata` (json null), `last_message_at`, `synced_at`, ts.
-Indeks: `status`, `last_message_at`, `contact_email`, `contact_phone`, `synced_at`, `is_read`, `is_starred`; unik `(gmail_account_id, gmail_thread_id)` dan `ghl_conversation_id`.
-Relasi: `gmailAccount`, `messages`, `latestMessage` (`latestOfMany sent_at`), `analysis` (hasOne), `case` (hasOne `ConversationCase`), `drafts`, `escalations` (`EscalationCase`), `aiLogs`, `workflowExecution` (hasOne; tabel tidak terisi — 06). `activeEscalation()` = kasus `active()` terbaru menurut `escalated_at`. `channelValue()` = nilai string kanal.
+**`conversations`** (hasil akhir; anchor percakapan GHL): `ghl_conversation_id` (string nullable **unique**), `ghl_location_id` (nullable), `contact_id`, `contact_name`, `contact_email`, `contact_phone`, `channel` (**string nullable**; asalnya enum email/whatsapp, dilebarkan untuk kanal GHL), `subject`, `status` (enum `pending_review|replied|closed`, default `pending_review`), `is_read` (bool false), `is_starred` (bool false), `metadata` (json null), `last_message_at`, `synced_at`, ts.
+Indeks: `status`, `last_message_at`, `contact_email`, `contact_phone`, `synced_at`, `is_read`, `is_starred`; unik `ghl_conversation_id`.
+Relasi: `messages`, `latestMessage` (`latestOfMany sent_at`), `analysis` (hasOne), `case` (hasOne `ConversationCase`), `drafts`, `escalations` (`EscalationCase`), `aiLogs`, `workflowExecution` (hasOne; tabel tidak terisi — 06). `activeEscalation()` = kasus `active()` terbaru menurut `escalated_at`. `channelValue()` = nilai string kanal.
 Route binding khusus (`resolveRouteBinding`): lihat 05.2.
 
-**`messages`** (hanya untuk Gmail; pesan GHL **tidak disimpan**, `Message` GHL hanya objek memori): `conversation_id` FK (cascade), `gmail_message_id` (nullable), `ghl_message_id` (nullable **unique**), `message_id_header` (null), `sender_type` (enum `customer|agent|system`), `message_type` (enum `email|whatsapp`), `body` (longText), `attachments` (json), `label_ids` (json), `sent_at`, ts; indeks `conversation_id`, `sent_at`. **Terverifikasi dari dump `db_ai_email_assistant.sql`:** kolom `gmail_message_id` nullable **dan** tetap memiliki indeks unik `messages_gmail_message_id_unique` (selain `messages_ghl_message_id_unique`); `conversations.channel` dan `drafts.type` bertipe `varchar(255)` nullable; `conversations.status` dan `drafts.status` tetap `enum`. Dedup Gmail tetap dilakukan aplikasi dengan `exists()` (`MessageRepository`).
+**`messages`** (pesan GHL **tidak disimpan**, `Message` GHL hanya objek memori; **tabel ini tidak punya penulis sejak Gmail dihapus, V9 — lihat G28**): `conversation_id` FK (cascade), `ghl_message_id` (nullable **unique**), `message_id_header` (null), `sender_type` (enum `customer|agent|system`), `message_type` (enum `email|whatsapp`), `body` (longText), `attachments` (json), `label_ids` (json), `sent_at`, ts; indeks `conversation_id`, `sent_at`. `conversations.channel` dan `drafts.type` bertipe `varchar(255)` nullable; `conversations.status` dan `drafts.status` tetap `enum`.
 Properti memori saja (di `fillable` tetapi **bukan kolom**): `sender_name, sender_email, subject, to, cc, bcc, thread_id, email_message_id`. Enum `MessageType` bernilai `email`, `whatsapp` (lihat 1.9).
 
 **`drafts`**: `conversation_id` FK (cascade), `type` (string nullable; asalnya enum), `provider` (default `openai`), `ai_log_id` FK→ai_logs (null), `content` (longText; di-cast array JSON: `{subject, body, tone, confidence, quoted?}`), `original_content` (longText null; baseline AI), `version` (uint 1), `status` (enum `active|regenerated|approved|sent|discarded`, default `active`), ts; indeks `conversation_id`, `type`, `status`.
@@ -77,7 +76,6 @@ Tabel `sops` dan turunannya (`sop_triggers`, `sop_rules`, `sop_conditions`, `sop
 ## 1.8 Hubungan data → fitur (ringkas)
 
 ```
-Gmail:  gmail_accounts ─< conversations(gmail_thread_id) ─< messages
 GHL:    conversations(ghl_conversation_id)  [anchor; pesan/kontak/payment dibaca live]
 Semua:  conversations ─1 analyses ; ─1 conversation_cases ; ─< drafts ; ─< ai_logs ; ─< escalation_cases ─< escalation_case_events
 Konfigurasi: ai_instructions ; knowledge_bases ; reply_templates ; template_variables ; escalations(type) ; escalation_settings

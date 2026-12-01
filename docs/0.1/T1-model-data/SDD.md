@@ -13,10 +13,10 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D7 (kolom `ai_center_settings` tak berpengaruh), D17 (tabel `workflow_executions*`) |
 
 ## Yang dibangun
-76 migrasi kronologis dengan hasil akhir identik dengan skema 01 (dan dump `db_ai_email_assistant.sql` bila tersedia), model, enum (01.9), `casts` terenkripsi (token Gmail, `client_secret`; **bukan** `api_key` AI: key AI hanya di `.env`, G25), `resolveRouteBinding` pada `Conversation`.
+76 migrasi kronologis dengan hasil akhir identik dengan skema 01 (dan dump `db_ai_email_assistant.sql` bila tersedia), model, enum (01.9), tanpa `casts` terenkripsi (key AI hanya di `.env`, G25; tidak ada tabel Gmail, V9), `resolveRouteBinding` pada `Conversation`.
 
 ## Selesai bila
-`migrate:fresh` menghasilkan skema yang sama dengan 01; indeks unik `conversations.ghl_conversation_id`, `messages.gmail_message_id`, `messages.ghl_message_id`, `analyses.conversation_id`, `conversation_cases.conversation_id`, `workflow_executions.conversation_id` ada.
+`migrate:fresh` menghasilkan skema yang sama dengan 01; indeks unik `conversations.ghl_conversation_id`, `messages.ghl_message_id`, `analyses.conversation_id`, `conversation_cases.conversation_id`, `workflow_executions.conversation_id` ada.
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
 - Skema: tiap tabel/kolom/indeks di 01 ada (tes yang membandingkan daftar kolom).

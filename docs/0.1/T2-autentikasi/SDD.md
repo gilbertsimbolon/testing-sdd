@@ -9,7 +9,7 @@
 | **Tugas** | T2 |
 | **Prasyarat (harus selesai dulu)** | T0, T1 |
 | **Spesifikasi di folder ini** | `09-autentikasi-dan-izin.md` |
-| **Rujukan silang (bagian di folder lain)** | 08.1a (layout/sidebar tempat menu), 01.1 (tabel pengguna & izin) |
+| **Rujukan silang (bagian di folder lain)** | 02 di T4 (layout/sidebar tempat menu), 01.1 (tabel pengguna & izin) |
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D1 (view `lupa-password`), D9 (UserSeeder), D10 (throttle & kedaluwarsa token), D4 (izin `manage escalations` dipakai agent) |
 
 ## Yang dibangun
@@ -21,11 +21,11 @@ Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta rute�
 kriteria 09.6 lolos.
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
-- agent 403 di `/ai-center/*`, `/users`, `/settings/gmail-config`, `POST /escalations/types` (09.6 #1).
+- agent 403 di `/ai-center/*`, `/users`, `POST /escalations/types` (09.6 #1).
 - developer lolos semua rute (#2); tidak dapat menghapus diri sendiri (#3).
 - Login gagal: pesan persis `Email atau password yang Anda masukkan salah.` + input email dipertahankan (#4).
 - Token reset salah → pesan Indonesia; token dihapus setelah dipakai (#5).
-- Gmail milik pengguna B → 403 untuk pengguna A (#6; diuji setelah T4/T6).
+- Percakapan GHL tidak dibatasi per pengguna (#6; diuji di T6).
 - `GET /` tamu → login; teks per role + tombol Logout; seeder hanya dua akun (password `password`); judul kartu dari `APP_NAME`; throttle login 5/menit; token reset >60 menit ditolak (#7–#8, #5).
 
 ## Aturan

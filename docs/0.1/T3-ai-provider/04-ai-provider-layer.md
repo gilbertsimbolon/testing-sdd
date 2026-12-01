@@ -228,4 +228,4 @@ Urutan array dipertahankan agar `gpt-5.5-mini` diperiksa sebelum `gpt-5.5`, dan 
 7. Hanya key milik provider aktif yang dipakai; mengganti `AI_PROVIDER` mengganti key yang dipakai.
 8. Request sementara gagal (429/5xx/koneksi) diulang hingga 3 kali; 401/403 tidak diulang.
 9. Embedding hanya tersedia untuk provider `openai`/`openrouter` dengan key terisi; lainnya melempar `EmbeddingException::notConfigured`.
-10. Mengganti konfigurasi AI = mengubah `.env` lalu `php artisan config:clear` dan restart worker. `APP_KEY` tidak memengaruhi konfigurasi AI (tetap memengaruhi token Gmail dan `client_secret`).
+10. Mengganti konfigurasi AI = mengubah `.env` lalu `php artisan config:clear` dan restart worker. `APP_KEY` tidak memengaruhi konfigurasi AI (tidak ada lagi nilai terenkripsi untuk integrasi lain; Gmail dihapus, V9).

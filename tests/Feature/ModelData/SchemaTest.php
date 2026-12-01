@@ -27,10 +27,8 @@ function expectedSchema(): array
         'role_has_permissions' => ['permission_id', 'role_id'],
         'cache' => ['key', 'value', 'expiration'],
         'cache_locks' => ['key', 'owner', 'expiration'],
-        'gmail_accounts' => withTimestamps(['user_id', 'email', 'access_token', 'refresh_token', 'token_expires_at', 'scope', 'history_id', 'last_synced_at', 'status', 'last_error']),
-        'gmail_settings' => withTimestamps(['client_id', 'client_secret', 'redirect_uri', 'enabled']),
-        'conversations' => withTimestamps(['gmail_account_id', 'gmail_thread_id', 'ghl_conversation_id', 'ghl_location_id', 'contact_id', 'contact_name', 'contact_email', 'contact_phone', 'channel', 'subject', 'status', 'is_read', 'is_starred', 'metadata', 'last_message_at', 'synced_at']),
-        'messages' => withTimestamps(['conversation_id', 'gmail_message_id', 'ghl_message_id', 'message_id_header', 'sender_type', 'message_type', 'body', 'attachments', 'label_ids', 'sent_at']),
+        'conversations' => withTimestamps(['ghl_conversation_id', 'ghl_location_id', 'contact_id', 'contact_name', 'contact_email', 'contact_phone', 'channel', 'subject', 'status', 'is_read', 'is_starred', 'metadata', 'last_message_at', 'synced_at']),
+        'messages' => withTimestamps(['conversation_id', 'ghl_message_id', 'message_id_header', 'sender_type', 'message_type', 'body', 'attachments', 'label_ids', 'sent_at']),
         'drafts' => withTimestamps(['conversation_id', 'type', 'provider', 'ai_log_id', 'content', 'original_content', 'version', 'status']),
         'analyses' => withTimestamps(['conversation_id', 'language', 'summary', 'customer_intent', 'intent_id', 'sentiment', 'customer_status', 'priority', 'last_customer_request', 'recommended_action', 'refund_requested', 'escalation_required', 'confidence_score', 'raw_json']),
         'conversation_cases' => withTimestamps(['conversation_id', 'intent', 'secondary_intents', 'customer_goal', 'problem', 'reason', 'product', 'sentiment', 'sentiment_trajectory', 'frustration_level', 'stage', 'completed_steps', 'pending_steps', 'previous_actions', 'attempt_count', 'next_action', 'recommended_actions', 'missing_info', 'important_facts', 'confidence', 'escalation_status', 'escalation_team', 'escalation_key', 'refund_requested', 'refund_reason', 'refund_products', 'first_refund_request_at', 'last_ai_log_id', 'last_draft_id', 'last_reasoning', 'last_message_at', 'last_message_key', 'relevant_kb_ids', 'relevant_template_ids', 'summary', 'memory_rebuilt_at', 'version']),
@@ -79,13 +77,10 @@ test('required unique indexes exist', function (string $table, array $columns) {
     expect($unique)->toContain($columns);
 })->with([
     'conversations.ghl_conversation_id' => ['conversations', ['ghl_conversation_id']],
-    'conversations gmail thread' => ['conversations', ['gmail_account_id', 'gmail_thread_id']],
-    'messages.gmail_message_id' => ['messages', ['gmail_message_id']],
     'messages.ghl_message_id' => ['messages', ['ghl_message_id']],
     'analyses.conversation_id' => ['analyses', ['conversation_id']],
     'conversation_cases.conversation_id' => ['conversation_cases', ['conversation_id']],
     'workflow_executions.conversation_id' => ['workflow_executions', ['conversation_id']],
-    'gmail_accounts user email' => ['gmail_accounts', ['user_id', 'email']],
     'users.email' => ['users', ['email']],
     'categories.name' => ['categories', ['name']],
     'intents.name' => ['intents', ['name']],
@@ -95,15 +90,11 @@ test('required unique indexes exist', function (string $table, array $columns) {
     'escalations.key' => ['escalations', ['key']],
 ]);
 
-test('nullable gmail and ghl identifiers allow messages and conversations from either source', function () {
+test('ghl identifiers and the channel are nullable', function () {
     $columns = collect(Schema::getColumns('messages'))->keyBy('name');
-
-    expect($columns['gmail_message_id']['nullable'])->toBeTrue()
-        ->and($columns['ghl_message_id']['nullable'])->toBeTrue();
-
     $conversationColumns = collect(Schema::getColumns('conversations'))->keyBy('name');
 
-    expect($conversationColumns['gmail_account_id']['nullable'])->toBeTrue()
-        ->and($conversationColumns['gmail_thread_id']['nullable'])->toBeTrue()
+    expect($columns['ghl_message_id']['nullable'])->toBeTrue()
+        ->and($conversationColumns['ghl_conversation_id']['nullable'])->toBeTrue()
         ->and($conversationColumns['channel']['nullable'])->toBeTrue();
 });
