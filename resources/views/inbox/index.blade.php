@@ -17,7 +17,7 @@
 @endphp
 
 @section('content')
-    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}" data-rail="{{ $search !== '' ? 'open' : 'closed' }}"
+    <div id="inboxApp" class="conversations" data-view="{{ $hasActive ? 'thread' : 'list' }}"
          data-star-url-template="{{ route('inbox.star', '__ID__') }}"
          data-read-url-template="{{ route('inbox.read.toggle', '__ID__') }}"
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
@@ -25,43 +25,25 @@
          data-messages-poll-url-template="{{ route('inbox.messages', '__ID__') }}"
          data-active-conversation-id="{{ $activeId }}">
 
-        <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">
-            <div class="inbox-rail-icons">
-                <button type="button" id="inboxSearchToggle" class="inbox-rail-btn {{ $search !== '' ? 'is-active' : '' }}"
-                        data-inbox-toggle="rail" aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
-                        aria-label="Cari percakapan" title="{{ $search !== '' ? 'Pencarian: '.$search : 'Cari' }}">
-                    <i class="bx bx-search"></i>
-                </button>
-            </div>
-
-            <div id="inboxSearchBox" class="inbox-rail-panel" role="search">
-                <h2 class="h6 mb-2">Cari</h2>
-                <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm">
+        <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
+            <div class="conversations-panel-header conversation-list-header">
+                <form method="GET" action="{{ route('inbox.index') }}" id="inboxSearchForm" class="conversation-search" role="search">
                     @if ($filter !== 'all')
                         <input type="hidden" name="filter" value="{{ $filter }}">
                     @endif
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text"><i class="bx bx-search"></i></span>
-                        <input type="search" name="q" value="{{ $search }}" class="form-control" placeholder="Nama, email, atau telepon" aria-label="Cari customer">
-                    </div>
-                    <div class="d-flex align-items-center gap-2 mt-2">
-                        <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+                    <div class="conversation-search-bar">
+                        <i class="bx bx-search" aria-hidden="true"></i>
+                        <input type="search" id="inboxSearchInput" name="q" value="{{ $search }}" placeholder="Cari nama, email, atau telepon"
+                               aria-label="Cari customer" autocomplete="off" enterkeyhint="search">
                         @if ($search !== '')
-                            <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}" class="small">Hapus pencarian</a>
+                            <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}"
+                               class="conversation-search-clear" aria-label="Hapus pencarian" title="Hapus pencarian">
+                                <i class="bx bx-x"></i>
+                            </a>
                         @endif
                     </div>
                 </form>
-            </div>
 
-            <button type="button" id="inboxRailHandle" class="inbox-rail-handle" data-inbox-toggle="rail"
-                    aria-controls="inboxSearchBox" aria-expanded="{{ $search !== '' ? 'true' : 'false' }}"
-                    aria-label="Buka atau tutup panel pencarian" title="Buka/tutup panel">
-                <i class="bx bx-chevron-right"></i>
-            </button>
-        </nav>
-
-        <section id="conversationListPanel" class="conversations-panel" aria-label="Daftar customer">
-            <div class="conversations-panel-header conversation-list-header">
                 <ul class="conversation-tabs" role="tablist">
                     @foreach ($tabs as $value => $tab)
                         <li class="conversation-tab-item">

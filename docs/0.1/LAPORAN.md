@@ -390,3 +390,24 @@ Keputusan: `KEPUTUSAN.md` V16, G52–G53.
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
 
 **Belum dijalankan/diuji.**
+
+### T6 — Revisi pemilik (V17): bar pencarian, teks tab tebal
+
+**Perubahan**
+1. **Kolom/rail terpisah dihapus seluruhnya** (panel pencarian, tombol panah, status buka/tutup). Pencarian sekarang **bar di paling atas kolom conversations**: ikon kaca pembesar di dalam bar, placeholder "Cari nama, email, atau telepon", **tanpa tombol Cari**. Ketik lalu **Enter** → hasil langsung tampil di daftar (halaman memuat ulang dengan `?q=`; tab aktif terbawa). Ada "×" kecil di dalam bar saat ada kata kunci untuk menghapusnya.
+2. **Nama tab (Unread, All, Recent, Starred) di bawah bar kini tebal dan sedikit lebih besar** (0,8 rem, 700).
+Keputusan: `KEPUTUSAN.md` V17, G54.
+
+**Berkas diubah:** `resources/views/inbox/index.blade.php` (rail dihapus, bar pencarian di header daftar), `public/css/app.css` (semua aturan rail dihapus, grid kembali 3 kolom, gaya bar pencarian, label tab), `public/js/inbox-navigation.js` (logika rail dihapus), `tests/Feature/Inbox/InboxPageTest.php`, `tests/Feature/Layout/AppLayoutTest.php`, SDD `T6/08` (8.3) dan `T4/02` (02.2, 02.7).
+
+**Tes baru/diubah:** bar ada di atas tab di dalam kolom daftar, berisi ikon, placeholder, satu kolom isian, tanpa tombol; rail/panah/`data-rail` tidak ada lagi (HTML, CSS, JS); Enter/`?q=` menampilkan hasil dan memanggil GHL dengan `query`; kata kunci tetap di bar, filter tersembunyi terbawa, ada "Hapus pencarian"; label tab tebal 0,8 rem; bar berbentuk bulat dengan ikon di dalam; grid 3 kolom.
+
+**Cek manual di peramban**
+1. Di bagian atas daftar ada bar pencarian bulat dengan ikon di dalamnya dan teks "Cari nama, email, atau telepon"; tidak ada tombol Cari dan tidak ada kolom terpisah/panah.
+2. Ketik nama atau email lalu tekan Enter: daftar menampilkan hasilnya; "×" di dalam bar menghapus pencarian.
+3. Tab Unread/All/Recent/Starred di bawah bar: teksnya tebal dan sedikit lebih besar.
+4. 375 px: bar pencarian memenuhi lebar daftar.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `php artisan test --filter=Layout`, `vendor/bin/pint --test`.
+
+**Belum dijalankan/diuji.**

@@ -279,3 +279,20 @@
 |---|---|
 | `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (rail sebagai sidebar yang dapat dibuka, tombol panah, tab dengan teks) |
 | `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (`inbox-rail-icons/-panel/-handle`), 02.7 |
+
+## Revisi pemilik setelah V16 (V17): pencarian kembali menjadi bar di kolom daftar
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V17 | (1) Pencarian **tidak lagi kolom/sidebar terpisah**: ikonnya langsung berupa **search bar** (ikon di dalam bar, placeholder "cari nama, email, dll", **tanpa tombol Cari**); setelah diisi dan **Enter**, hasil langsung muncul di kolom conversations. (2) **Teks di bawah bar** (nama tab: Unread, All, Recent, Starred) dibuat **tebal dan sedikit lebih besar** | Menggantikan rail ikon, panel pencarian, dan tombol panah (V14 butir rail, V15 flyout, V16 sidebar buka/tutup). |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G54 | T6 | 08.3 | (1) Bar pencarian di **paling atas kolom daftar**, di atas tab (posisi mengikuti pola GHL; tidak ada referensi visual di repo). (2) Placeholder "Cari nama, email, atau telepon" (permintaan menyebut "cari nama, email dll"). (3) Enter mengirim form GET biasa (satu kolom isian = pengiriman implisit, tanpa tombol), jadi halaman dimuat ulang dengan hasil pencarian di kolom daftar; bukan pembaruan AJAX tanpa muat ulang. Bila "langsung muncul" berarti tanpa muat ulang halaman, itu keputusan lanjutan. (4) Tombol "×" kecil di dalam bar muncul hanya saat ada kata kunci, untuk menghapus pencarian (bukan tombol Cari; ditambahkan agen). (5) Teks nama tab: 0,8 rem (±12,8 px) dan tebal (700), naik dari 0,7 rem; tafsiran "teks di bawah bar" = nama tab di bawah ikon. (6) Semua kode rail dihapus (HTML, CSS, JS, tes): `#inboxRail`, panel, tombol panah, `data-rail`, `inbox:rail-open`, `--inbox-rail-width`; grid kembali 320 px, fleksibel, 340 px. |
+
+### Revisi SDD yang diterapkan langsung (V17, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3 (bar pencarian di atas daftar menggantikan rail; teks tab tebal dan lebih besar) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.2 (kelas rail dihapus), 02.7 (bingkai tiga kolom lagi) |

@@ -307,6 +307,20 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 9e — T6 revisi pemilik (bar pencarian, teks tab tebal)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  revisi. 1. search bukan jadi beda kolom lagi ini kaya dipisahkan. iconnya itu langsung berupa search bar didalamnya placeholder cari nama, email dll dan tidak ada button cari, ketika nanti email atau nama dimasukkkan ke search bar itu klik enter langsung muncul di kolom conversations; 2; buatkan teks dibawah bar itu bold dan perbesar sedikit
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** rail dan panel pencarian dihapus; bar pencarian di atas kolom daftar (tanpa tombol, Enter mencari); teks tab tebal dan lebih besar; tes dan SDD (T6, T4) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V17, G54.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

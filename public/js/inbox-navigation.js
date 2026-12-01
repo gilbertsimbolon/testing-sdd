@@ -86,35 +86,6 @@
         });
     }
 
-    /*
-     * The icon rail is a collapsible sidebar: the search icon and the arrow handle
-     * both open and close its panel (data-rail on #inboxApp). The choice is remembered.
-     */
-    var RAIL_KEY = 'inbox:rail-open';
-
-    function setRail(open, remember) {
-        app.setAttribute('data-rail', open ? 'open' : 'closed');
-
-        document.querySelectorAll('[data-inbox-toggle="rail"]').forEach(function (button) {
-            button.setAttribute('aria-expanded', String(open));
-        });
-
-        if (remember) {
-            try {
-                localStorage.setItem(RAIL_KEY, open ? '1' : '0');
-            } catch (e) { /* storage unavailable */ }
-        }
-    }
-
-    function restoreRail() {
-        // A search in the URL keeps the panel open; otherwise the last choice comes back.
-        try {
-            if (app.getAttribute('data-rail') !== 'open' && localStorage.getItem(RAIL_KEY) === '1') {
-                setRail(true, false);
-            }
-        } catch (e) { /* storage unavailable */ }
-    }
-
     function skeleton() {
         return '<div class="conversations-panel-body"><div class="skeleton-thread">'
             + '<div class="skeleton-line w-50"></div><div class="skeleton-line"></div><div class="skeleton-line w-75"></div>'
@@ -179,21 +150,6 @@
         if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {
             event.preventDefault();
             openConversation(link.href, link.closest('.conversation-row').getAttribute('data-conversation-id'), true);
-
-            return;
-        }
-
-        var railToggle = event.target.closest('[data-inbox-toggle="rail"]');
-
-        if (railToggle) {
-            var willOpen = app.getAttribute('data-rail') !== 'open';
-
-            setRail(willOpen, true);
-            setView('list');
-
-            if (willOpen) {
-                document.querySelector('#inboxSearchBox input[type="search"]').focus();
-            }
 
             return;
         }
@@ -281,7 +237,6 @@
         fitFrames(event.detail.container);
     });
 
-    restoreRail();
     window.history.replaceState({ conversation: activeId() || null }, '', window.location.href);
     fitFrames(threadPanel);
     scrollThreadToBottom();

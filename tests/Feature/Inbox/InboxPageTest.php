@@ -493,66 +493,73 @@ test('a contact that cannot be loaded does not break the thread', function () {
         ->and($response->json('thread_html'))->toContain('Mohon bantuannya soal refund');
 });
 
-test('the rail is a collapsible sidebar left of the list: search icon, search panel and an arrow handle', function () {
-    fakeInboxGhl();
-
-    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
-
-    $response->assertOk()
-        ->assertSeeInOrder(['id="inboxRail"', 'id="inboxSearchToggle"', 'id="inboxSearchBox"', 'id="inboxRailHandle"', 'id="conversationListPanel"'], false)
-        ->assertSee('data-rail="closed"', false)
-        ->assertSee('aria-label="Cari percakapan"', false)
-        ->assertSee('aria-label="Buka atau tutup panel pencarian"', false)
-        ->assertDontSee('inbox-flyout', false);
-
-    expect(substr_count($response->getContent(), 'data-inbox-toggle="rail"'))->toBe(2)
-        ->and($response->getContent())->toMatch('/id="inboxRailHandle"[^>]*aria-controls="inboxSearchBox" aria-expanded="false"/')
-        ->and($response->getContent())->toMatch('/id="inboxRailHandle".*?<i class="bx bx-chevron-right"><\/i>/s');
-});
-
-test('the arrow handle sits in the middle of the rail edge and points to the side the panel opens', function () {
-    $css = file_get_contents(public_path('css/app.css'));
-
-    expect($css)->toMatch('/\.inbox-rail-handle \{[^}]*top: 50%;[^}]*right: -\.75rem;[^}]*transform: translateY\(-50%\);/s')
-        ->and($css)->toContain('.conversations[data-rail="open"] .inbox-rail-handle .bx')
-        ->and($css)->toContain('rotate(180deg)')
-        ->and($css)->toMatch('/@media \(max-width: 1199\.98px\) \{\s*\.conversations\[data-rail="open"\] \{[^}]*\}[^@]*\.inbox-rail-handle \{[^}]*left: 50%;[^}]*translateX\(-50%\)/s');
-});
-
-test('opening the rail widens its column instead of floating over the list', function () {
-    $css = file_get_contents(public_path('css/app.css'));
-
-    expect($css)->toContain('grid-template-columns: var(--inbox-rail-width) 320px minmax(0, 1fr) 340px')
-        ->and($css)->toContain('--inbox-rail-width: 56px')
-        ->and($css)->toContain('--inbox-rail-width: 300px')
-        ->and($css)->toMatch('/\.conversations\[data-rail="open"\] \.inbox-rail-panel \{\s*display: block;/')
-        ->and($css)->not->toContain('inbox-flyout');
-});
-
-test('the search field belongs to the rail and is not in the conversation column', function () {
+test('the search is a bar at the top of the conversation list: icon inside, placeholder, no search button', function () {
     fakeInboxGhl();
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
 
-    $rail = substr($content, strpos($content, 'id="inboxRail"'), strpos($content, 'id="conversationListPanel"') - strpos($content, 'id="inboxRail"'));
     $list = substr($content, strpos($content, 'id="conversationListPanel"'), strpos($content, 'id="threadPanel"') - strpos($content, 'id="conversationListPanel"'));
+    $form = substr($list, strpos($list, '<form'), strpos($list, '</form>') - strpos($list, '<form'));
 
-    expect($rail)->toContain('id="inboxSearchForm"')->toContain('name="q"')
-        ->and($list)->not->toContain('name="q"')->not->toContain('inboxSearchForm')->not->toContain('type="search"');
+    expect(strpos($list, 'id="inboxSearchForm"'))->toBeLessThan(strpos($list, 'conversation-tabs'))
+        ->and($form)->toContain('method="GET"')->toContain('action="'.route('inbox.index').'"')
+        ->toContain('<i class="bx bx-search"')
+        ->toContain('type="search"')->toContain('name="q"')
+        ->toContain('placeholder="Cari nama, email, atau telepon"')
+        ->not->toContain('<button')->not->toContain('type="submit"')->not->toContain('Cari</button>')
+        ->and(substr_count($form, '<input'))->toBe(1);
 });
 
-test('an active search keeps the rail open, highlights the icon, fills the field and offers to clear it', function () {
+test('the separate search column and its arrow are gone', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))
+        ->assertDontSee('inboxRail', false)
+        ->assertDontSee('inbox-rail', false)
+        ->assertDontSee('inboxSearchBox', false)
+        ->assertDontSee('inboxRailHandle', false)
+        ->assertDontSee('data-rail', false);
+
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toContain('grid-template-columns: 320px minmax(0, 1fr) 340px')
+        ->and($css)->not->toContain('inbox-rail')->not->toContain('--inbox-rail-width')->not->toContain('inbox-flyout');
+});
+
+test('pressing Enter in the search bar shows the matches in the conversation column', function () {
+    fakeInboxGhl([ghlRow('c7', ['contactName' => 'Budi Hasil Cari'])]);
+
+    $this->actingAs(inboxAgent())
+        ->get(route('inbox.index', ['q' => 'budi']))
+        ->assertOk()
+        ->assertSee('Budi Hasil Cari')
+        ->assertSee('data-conversation-id="c7"', false);
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['query'] ?? null) === 'budi');
+});
+
+test('the search text stays in the bar after searching and can be cleared', function () {
     fakeInboxGhl();
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['q' => 'budi', 'filter' => 'starred']))->getContent();
 
     expect($content)
-        ->toContain('data-rail="open"')
-        ->toMatch('/id="inboxSearchToggle" class="inbox-rail-btn is-active"/')
-        ->toMatch('/id="inboxRailHandle"[^>]*aria-expanded="true"/')
         ->toContain('name="q" value="budi"')
-        ->toContain('Hapus pencarian')
+        ->toContain('<input type="hidden" name="filter" value="starred">')
+        ->toContain('aria-label="Hapus pencarian"')
         ->toContain(e(route('inbox.index', ['filter' => 'starred'])));
+});
+
+test('the tab names are bold and a little bigger', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.conversation-tab-label \{[^}]*font-size: \.8rem;[^}]*font-weight: 700;/s');
+});
+
+test('the search bar is a rounded field with the icon inside it', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toContain('.conversation-search-bar')->toContain('border-radius: 999px')->toContain('padding: .5rem 2rem .5rem 2.35rem');
 });
 
 test('without a search there is no clear link', function () {
@@ -770,12 +777,12 @@ test('the bulk endpoint is closed to users without the inbox permission', functi
     Http::assertNothingSent();
 });
 
-test('the selection and rail scripts cover select all, indeterminate state and the search toggle', function () {
+test('the selection script covers select all and the indeterminate state', function () {
     $selection = file_get_contents(public_path('js/inbox-selection.js'));
     $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
 
     expect($selection)->toContain('selectAllConversations')->toContain('indeterminate')->toContain('data-bulk-action')->toContain('data-select-conversation')
-        ->and($navigation)->toContain('data-inbox-toggle')->toContain('.conversation-row');
+        ->and($navigation)->toContain('.conversation-row');
 });
 
 test('the time of a row is a clock time or a date like GHL, never a relative duration', function () {
@@ -856,9 +863,9 @@ test('the browser re-renders the time in the local time zone and the poll ignore
         ->and($polling)->toContain('<time')->toContain('title=');
 });
 
-test('the rail script opens and closes the panel from the icon and the arrow and remembers the choice', function () {
+test('the navigation script no longer has rail logic', function () {
     $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
 
-    expect($navigation)->toContain('data-inbox-toggle="rail"')->toContain('setRail')->toContain("'inbox:rail-open'")->toContain('data-rail')->toContain('restoreRail')
-        ->and($navigation)->not->toContain('closeSearchFlyout');
+    expect($navigation)->not->toContain('setRail')->not->toContain('inbox:rail-open')->not->toContain('data-rail')->not->toContain('closeSearchFlyout')
+        ->and($navigation)->toContain('.conversation-row');
 });
