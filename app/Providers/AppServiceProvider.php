@@ -6,6 +6,7 @@ use App\Services\AI\AiClientInterface;
 use App\Services\AI\AiClientService;
 use App\Services\AI\EmbeddingClientInterface;
 use App\Services\AI\OpenAiEmbeddingClient;
+use App\Services\Ghl\GhlParserService;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -19,6 +20,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(AiClientInterface::class, AiClientService::class);
+        $this->app->scoped(GhlParserService::class);
         $this->app->bind(EmbeddingClientInterface::class, OpenAiEmbeddingClient::class);
     }
 

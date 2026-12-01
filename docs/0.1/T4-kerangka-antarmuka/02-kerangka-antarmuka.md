@@ -11,7 +11,7 @@ CLAUDE.md menyebut "Blade + Tailwind 4 + Vite". **Fakta dari kode:**
 - Layout asli `layouts/app.blade.php` memuat (kondisi kode asli; pengganti di 2.2): Bootstrap 5.3.3 (CDN jsDelivr), animate.css 4.1.1 (CDN cdnjs), font Google, **Sneat** (`public/sneat/assets/vendor/css/core.css`, `iconify-icons.css`, `demo.css`, perfect-scrollbar, apex-charts), `public/css/app.css`; skrip: jQuery, popper, Bootstrap, perfect-scrollbar, `menu.js`, apexcharts, Sneat `main.js` + `dashboards-analytics.js`, SweetAlert2 11 (CDN), `public/js/table-filter.js`.
 - Vite + Tailwind hanya membangun `resources/css/app.css` (9 baris) dan `resources/js/app.js` (1 baris), yang hanya dipakai `welcome.blade.php` (`@vite`). `package.json`: `vite ^8`, `tailwindcss ^4`, `@tailwindcss/vite`, `laravel-vite-plugin ^3.1`, `concurrently`.
 - JS tulisan tangan (vanilla, tanpa bundler) di `public/js/`: `inbox-navigation.js` (736), `inbox-polling.js` (196), `inbox-composer.js` (1213), `inbox-toolbar.js` (2212), `table-filter.js` (249), `workflow-editor.js` (1836).
-- Ikon memakai kelas `bx-*` (Boxicons, disuplai Sneat) dan badge `bg-label-*` (Sneat). Pagination: `Paginator::useBootstrapFive()` (`AppServiceProvider`).
+- Ikon memakai kelas `bx-*` (Boxicons, disuplai Sneat) dan badge `bg-label-*` (Sneat). Pagination: `Paginator::useBootstrapFive()` (`AppServiceProvider`); dipasang oleh tugas pertama yang memakai paginasi (T6/T9), bukan di T4 karena kerangka tidak memiliki daftar berpaginasi.
 - Teks UI berbahasa **Indonesia** (label, placeholder, validasi, flash), identifier kode dan komentar berbahasa Inggris.
 - **Ketergantungan nyata pada Sneat (diverifikasi `grep` pada `resources/views` dan `public/js`):** hanya (a) kelas CSS shell layout dan menu sidebar, `bg-label-*`, `avatar*`, `btn-icon`, `app-brand*`; (b) ikon Boxicons (88 ikon `bx-*` berbeda dipakai); (c) skrip `menu.js` untuk perilaku sidebar. **Tidak bergantung** pada: jQuery (JS aplikasi tidak memakainya), ApexCharts (dimuat tetapi tidak dipakai; grafik dashboard memakai **Chart.js 4** dari CDN pada `<canvas id="emailAnalyticsChart">`), perfect-scrollbar, `main.js`, `dashboards-analytics.js`. JS aplikasi memakai API Bootstrap (`bootstrap.Modal` 12×, `bootstrap.Tooltip` 11×, `bootstrap.Dropdown` 2×, `bootstrap.Tab` 1×, plus `data-bs-toggle` untuk offcanvas/collapse) dan `Swal.fire` (SweetAlert2, 25×).
 
@@ -38,13 +38,15 @@ Tidak ada Sneat, jQuery, ApexCharts, perfect-scrollbar, Tailwind, maupun Vite un
 | `btn-icon` | tombol persegi/bulat berisi satu ikon (padding seragam, tanpa teks) |
 | `layout-wrapper`, `layout-container`, `layout-page`, `layout-menu`, `layout-navbar`, `layout-menu-fixed`, `layout-navbar-fixed`, `layout-compact`, `layout-menu-collapsed`, `layout-menu-hover`, `layout-menu-toggle` | shell: sidebar kiri tetap (lebar ±260 px; ±78 px saat `layout-menu-collapsed`, kembali melebar saat `layout-menu-hover`), navbar atas tetap, area konten menyisa. Di bawah 1200 px sidebar tersembunyi dan dibuka lewat tombol (`layout-menu-toggle`) sebagai panel geser |
 | `menu-vertical`, `menu-inner`, `menu-item`, `menu-link`, `menu-icon`, `menu-header`, `menu-header-text`, `menu-toggle`, `menu-sub`, `menu-divider`, `menu-inner-shadow`, `menu-inner-bottom`, `menu-theme`, `menu-start`, `menu-end` | gaya daftar menu: item dengan ikon + teks, judul grup huruf kapital kecil, submenu yang dapat dilipat (`menu-toggle` membuka/menutup `menu-sub`), status `.active`/`.open` |
-| `app-brand`, `app-brand-link`, `app-brand-text` | blok logo/nama aplikasi di kepala sidebar |
+| `app-brand`, `app-brand-link`, `app-brand-logo`, `app-brand-text` | blok logo/nama aplikasi di kepala sidebar (logo bulat 36 px) |
+| `layout-overlay`, `layout-menu-open` (pada `<html>`), `layout-navbar-logo`, `layout-navbar-title`, `layout-navbar-clock`, `content-wrapper`, `skip-link` | latar penutup sidebar geser; penanda sidebar geser terbuka; logo, judul, dan jam di navbar; area konten; tautan lompat yang tampil saat fokus |
+| `conversations`, `conversations-panel`, `conversations-panel-header`, `conversations-panel-body`, `conversations-panel-footer`, `conversations-empty` | bingkai tiga kolom halaman Conversations (2.7): grid 320 px | fleksibel | 340 px di ≥ 1200 px, menumpuk di < 1200 px; panel dengan header, badan yang menggulir, footer, dan keadaan kosong |
 | `lockViewport` (`vh-100 overflow-hidden`) | halaman Inbox mengunci tinggi viewport; hanya panel (daftar, thread, info) yang menggulir |
 
-**Perilaku skrip (menggantikan `menu.js`/`main.js`, ditulis sendiri ≤ ±80 baris vanilla):**
-1. Tombol toggle sidebar: di ≥ 1200 px menambah/mencabut kelas `layout-menu-collapsed` pada `<html>` dan menyimpan `localStorage.sidebarCollapsed` (`'true'`); skrip kecil di `<head>` memulihkan kelas itu **sebelum render pertama** bila nilainya `'true'` (agar tidak berkedip) — perilaku ini sudah ada di `layouts/app.blade.php` dan dipertahankan.
+**Perilaku skrip (menggantikan `menu.js`/`main.js`; vanilla, tanpa jQuery; file `public/js/app-shell.js`, ditambah `app-clock.js`, `app-theme.js` — 02.10 — dan `confirm-forms.js` — 02.7):**
+1. Tombol toggle sidebar: di ≥ 1200 px menambah/mencabut kelas `layout-menu-collapsed` pada `<html>` dan menyimpan `localStorage.sidebarCollapsed` (`'true'`); skrip kecil di `<head>` memulihkan kelas itu **sebelum render pertama** bila nilainya `'true'` (agar tidak berkedip).
 2. Di < 1200 px tombol yang sama membuka/menutup sidebar sebagai panel geser dengan latar penutup.
-3. `menu-toggle` melipat/membuka `menu-sub`; item yang rute-nya aktif otomatis terbuka.
+3. `menu-toggle` melipat/membuka `menu-sub` dan memperbarui `aria-expanded`; item yang rute-nya aktif otomatis terbuka (diatur di Blade, 02.5).
 4. Inisialisasi tooltip Bootstrap untuk `[data-bs-toggle="tooltip"]` (juga dipanggil ulang oleh `inbox-navigation.js` setelah tiap penggantian panel).
 
 **Aturan kesetiaan antarmuka (penentu "sama" untuk front-end):** yang wajib identik adalah **struktur dan perilaku**: rute, data yang dirender, id/kelas/atribut `data-*` yang dibaca JS (08.3–08.5, T6), kontrak JSON, interval polling, aturan keamanan render (08.6–08.7, T6), teks Indonesia untuk label/pesan, dan hierarki menu per-izin (2.5). Yang **boleh berbeda**: warna persis, jarak, bayangan, dan font — selama kelas di atas terpenuhi dan kontrak responsif 2.6 dipenuhi.
@@ -53,17 +55,19 @@ Tidak ada Sneat, jQuery, ApexCharts, perfect-scrollbar, Tailwind, maupun Vite un
 
 Layout untuk semua halaman **setelah login** (halaman tamu tetap `layouts/guest`, T2). Halaman mengisi layout lewat `@extends('layouts.app')`, `@section('title')`, `@section('content')`, dan `@push('styles')` / `@push('scripts')`.
 
-**`<head>`** (urutan): `<meta charset="utf-8">`; **`<meta name="viewport" content="width=device-width, initial-scale=1">`** (wajib, tanpa `maximum-scale`/`user-scalable=no`); `<meta name="csrf-token">`; `<title>{{ judul }} - {{ config('app.name') }}</title>`; ikon (`public/img/logo-profil.jpg`, logo bulat); CDN CSS (Bootstrap, Boxicons); `public/css/app.css`; `@stack('styles')`; skrip kecil sinkron yang memulihkan `layout-menu-collapsed` dari `localStorage.sidebarCollapsed` sebelum render pertama (2.2 butir 1).
+**`<head>`** (urutan): `<meta charset="utf-8">`; **`<meta name="viewport" content="width=device-width, initial-scale=1">`** (wajib, tanpa `maximum-scale`/`user-scalable=no`); `<meta name="csrf-token">`; `<title>{{ judul }} - {{ config('app.name') }}</title>`; ikon (`public/img/logo-profil.jpg`, logo bulat); CDN CSS (Bootstrap, Boxicons); `public/css/app.css`; `@stack('styles')`. **Skrip kecil sinkron** (di `<head>`, **sebelum CSS dimuat**) yang sebelum render pertama (a) memulihkan `layout-menu-collapsed` dari `localStorage.sidebarCollapsed` (hanya bila ≥ 1200 px, 2.2 butir 1) dan (b) memasang `data-bs-theme` dari `localStorage.theme` atau `prefers-color-scheme` (02.10).
 
 **`<body>` / struktur** (nama kelas dari 2.2):
 ```
-<html class="layout-menu-fixed layout-navbar-fixed layout-compact [layout-menu-collapsed]">
+<html lang="id" data-bs-theme="light|dark" class="layout-menu-fixed layout-navbar-fixed layout-compact [layout-menu-collapsed]">
+  <a class="visually-hidden-focusable skip-link" href="#main-content">Lewati ke konten</a>
   <div class="layout-wrapper">
     <div class="layout-container">
       @include('partials.sidebar')      {{-- aside.layout-menu.menu-vertical --}}
       <div class="layout-page">
         @include('partials.navbar')     {{-- nav.layout-navbar --}}
-        <main class="content-wrapper">  {{-- flash + @yield('content') --}}
+        <main id="main-content" class="content-wrapper" tabindex="-1">
+          <div class="container-fluid">  {{-- flash + @yield('content') --}}
       </div>
     </div>
     <div class="layout-overlay"></div>  {{-- latar penutup sidebar geser (< 1200 px) --}}
@@ -79,7 +83,6 @@ Layout untuk semua halaman **setelah login** (halaman tamu tetap `layouts/guest`
 Isi dari kiri ke kanan:
 1. **Tombol toggle sidebar** (`layout-menu-toggle`, ikon `bx-menu`, `type="button"`, `aria-controls="layout-menu"`, `aria-expanded`, `aria-label="Buka/tutup menu"`). Perilaku di 2.2 dan 2.6.
 2. **Judul halaman** (`@yield('page-title')`, opsional; bila kosong tidak dirender). Di < 768 px dipotong satu baris (`text-truncate`).
-   (di kanan, berurutan:)
 3. (kanan, `ms-auto`) **Jam lokal** (`#app-clock`, 02.10), **tombol mode gelap/terang** (`#theme-toggle`, 02.10), lalu **Menu pengguna**: dropdown Bootstrap berisi avatar inisial (`avatar avatar-initial`), nama, **label peran** (`Admin` untuk role `developer`, `Agent` untuk `agent`; nama role di sistem tetap `developer`/`agent`, V2), tautan **Profil** (`profil.*`, bila rute ada), dan tombol **Logout** (`<form method="POST" action="{{ route('logout') }}">` + `@csrf`).
 - Logo **`public/img/logo-profil.jpg`** (ikon bulat "K") dipakai di panel sidebar (`app-brand`, di samping nama aplikasi; hanya ikon saat sidebar terlipat) dan di navbar pada < 1200 px bila sidebar tersembunyi, serta sebagai ikon tab. Logo lebar `public/img/logo.png` hanya untuk halaman tamu (login/reset) dan halaman galat.
 - Navbar `layout-navbar-fixed` (tetap di atas); isi tidak boleh membungkus ke dua baris pada lebar ≥ 320 px (nama dan label peran disembunyikan di < 768 px, hanya avatar yang tampil).
@@ -117,9 +120,9 @@ Kerangka harus dapat dipakai penuh dari lebar **320 px** sampai desktop. Breakpo
 
 | Lebar | Sidebar | Navbar | Konten |
 |---|---|---|---|
-| **≥ 1200 px** (`xl`) | tetap di kiri (±260 px), dapat dilipat ke ikon (±78 px); status tersimpan di `localStorage.sidebarCollapsed` | toggle melipat/membuka sidebar; nama + label peran tampil | area konten menyisa lebar setelah sidebar; padding ±1.5 rem |
-| **768–1199 px** (`md`/`lg`) | **panel geser (off-canvas)**, tersembunyi secara bawaan | toggle membuka panel; logo tampil di navbar | konten selebar layar; padding ±1.5 rem |
-| **< 768 px** (`sm`/`xs`) | panel geser yang sama | hanya toggle, logo, dan avatar (nama/label peran/judul panjang disembunyikan) | padding ±1 rem; tabel dibungkus `.table-responsive` (gulir horizontal **di dalam** tabel); grup tombol boleh membungkus (`flex-wrap`); kartu menumpuk satu kolom |
+| **≥ 1200 px** (`xl`) | tetap di kiri (±260 px), dapat dilipat ke ikon (±78 px); status tersimpan di `localStorage.sidebarCollapsed` | toggle melipat/membuka sidebar; jam + tanggal, tombol tema, nama + label peran tampil | area konten menyisa lebar setelah sidebar; padding ±1.5 rem |
+| **768–1199 px** (`md`/`lg`) | **panel geser (off-canvas)**, tersembunyi secara bawaan | toggle membuka panel; logo tampil di navbar; jam (+ tanggal di ≥ 992 px), tombol tema, nama + label peran | konten selebar layar; padding ±1.5 rem |
+| **< 768 px** (`sm`/`xs`) | panel geser yang sama | toggle, logo, jam (tanpa ikon dan tanggal), tombol tema, dan avatar (nama/label peran/judul disembunyikan) | padding ±1 rem; tabel dibungkus `.table-responsive` (gulir horizontal **di dalam** tabel); grup tombol boleh membungkus (`flex-wrap`); kartu menumpuk satu kolom |
 
 Aturan perilaku panel geser (< 1200 px):
 1. Lebar panel `min(280px, 85vw)`; latar penutup `layout-overlay` menutupi konten; **scroll halaman dikunci** selama panel terbuka.

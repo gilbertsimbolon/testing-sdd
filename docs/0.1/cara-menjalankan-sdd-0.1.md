@@ -292,7 +292,7 @@ Isi tiap baris dengan: reproduksi | perbaiki (+ catatan singkat).
 | D9 | UserSeeder mereset password dev | | |
 | D10 | Tanpa throttle login; token reset tanpa kedaluwarsa | | |
 | D11 | DEPLOY.md vs config/database.php soal SSL verify | | |
-| D12 | GHL_CONVERSATIONS_API_VERSION: default kode 2021-07-28 vs .env.example 2021-04-15 | | |
+| D12 | GHL_CONVERSATIONS_API_VERSION: default kode 2021-07-28 vs .env.example 2021-04-15 | perbaiki | default kode disamakan dengan .env.example (V12) |
 | D13 | AiCenterSeeder/AiCenterEscalationSeeder tidak ikut DatabaseSeeder | | |
 | D14 | Regenerate tanpa as_new_version menimpa draf | | |
 | D15 | Receipt dipaksa berawalan REC pada beberapa jalur | | |

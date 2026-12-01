@@ -42,23 +42,14 @@ File sumber: `config/ghl.php`, `app/Services/Ghl/*`, `app/DataTransferObjects/{P
 | `location_id` | `GHL_LOCATION_ID` | — | |
 | `conversation_provider_id` | `GHL_CONVERSATION_PROVIDER_ID` | `null` | Wajib untuk pengiriman tipe `Custom` (3.8) |
 | `version` | `GHL_API_VERSION` | `2021-07-28` | Header `Version` untuk Contacts & Payments |
-| `conversations_version` | `GHL_CONVERSATIONS_API_VERSION` | `2021-07-28` | Header `Version` untuk Conversations/Messages |
+| `conversations_version` | `GHL_CONVERSATIONS_API_VERSION` | `2021-04-15` | Header `Version` untuk Conversations/Messages |
 | `timeout` | `GHL_TIMEOUT` | `10` (detik) | Harus jauh di bawah `max_execution_time` PHP (30 detik) |
 | `connect_timeout` | `GHL_CONNECT_TIMEOUT` | `5` | |
 | `retry_times` | `GHL_RETRY_TIMES` | `2` | |
 | `retry_delay_ms` | `GHL_RETRY_DELAY_MS` | `500` | |
 | `verify_ssl` | `GHL_VERIFY_SSL` | `true` | Hanya boleh `false` untuk dev di balik proxy; wajib `true` di produksi |
 
-> **Catatan fakta:** komentar di `config/ghl.php` menyebut endpoint Conversations
-> "hanya menerima `2021-04-15`", tetapi nilai default `conversations_version`
-> di kode adalah `2021-07-28`. Perilaku yang berlaku adalah nilai kode/env.
-> **`.env.example` menetapkan `GHL_CONVERSATIONS_API_VERSION=2021-04-15`** dengan
-> komentar "GHL currently only accepts 2021-04-15 here, not the 2021-07-28 used
-> above". Jadi nilai yang dimaksud untuk lingkungan nyata adalah `2021-04-15` lewat
-> env; default kode `2021-07-28` hanya berlaku bila env tidak diisi.
-> Reimplementasi: default kode `2021-07-28`, `.env.example` `2021-04-15`, keduanya
-> dapat di-override env. (Header `Version` kedua keluarga endpoint lain memakai
-> `GHL_API_VERSION=2021-07-28`.)
+> **Revisi pemilik (V12, keputusan D12):** `.env.example` adalah kontrak konfigurasi GHL dan kode disamakan dengannya. Default di `config/ghl.php` kini **sama dengan `.env.example`**: `GHL_API_VERSION=2021-07-28` dan `GHL_CONVERSATIONS_API_VERSION=2021-04-15` (GHL saat ini hanya menerima `2021-04-15` untuk Conversations/Messages/Email; `2021-07-28` untuk Contacts dan Payments). Versi lama SDD memakai default kode `2021-07-28` untuk Conversations; itu dihapus. Variabel yang dibaca kode hanyalah yang ada di `.env.example` (`GHL_BASE_URL`, `GHL_API_KEY`, `GHL_LOCATION_ID`, `GHL_CONVERSATION_PROVIDER_ID`, `GHL_API_VERSION`, `GHL_CONVERSATIONS_API_VERSION`, `GHL_TIMEOUT`, `GHL_CONNECT_TIMEOUT`, `GHL_RETRY_TIMES`) ditambah dua variabel **opsional** yang tidak ada di `.env.example` (`GHL_RETRY_DELAY_MS`, default 500; `GHL_VERIFY_SSL`, default true). Tes `GhlConfigTest` menjaga kesesuaian ini.
 
 Status "terkonfigurasi": `filled(config('ghl.api_key')) && filled(config('ghl.location_id'))`
 (dipakai `InboxController::index` sebagai `ghlConfigured`).

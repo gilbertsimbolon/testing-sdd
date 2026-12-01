@@ -13,7 +13,7 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D12 (versi API), D15 (prefiks REC) |
 
 ## Yang dibangun
-`GoHighLevelApiService` (header, versi per keluarga, retry, pool), `GhlParserService`, DTO, `GhlThreadLoader` (paginasi `lastMessageId`, batas 50×100), `GhlConversationAnchorService`, `GhlSendService` (per kanal), `GhlPaymentService` + rantai receipt (03.7). GHL tidak dicerminkan ke DB kecuali anchor percakapan.
+`config/ghl.php` disamakan dengan `.env.example` (V12), `GoHighLevelApiService` (header, versi per keluarga, retry, pool), `GhlParserService`, DTO (`ParsedGhlConversationData`, `ParsedGhlMessageData`, `ParsedGhlContactData`, `GhlConversationListItem`), `GhlThreadLoader` (paginasi `lastMessageId`, batas 50×100), `GhlConversationAnchorService`, `GhlSendService` (per kanal), `GhlPaymentService` + rantai receipt (03.7). `ReplySubjectFormatter` versi minimal (dipakai subjek email; T7 boleh memperluas). GHL tidak dicerminkan ke DB kecuali anchor percakapan.
 
 ## Selesai bila
 kriteria 03.9 lolos, terutama: transaksi `pending` tersembunyi; `failed` tanpa panggilan receipt; `receipt_display="REC67342"` untuk `succeeded`; `chargeSnapshot.receipt_number`/`receipt_url` tak pernah dipakai.
@@ -22,8 +22,10 @@ kriteria 03.9 lolos, terutama: transaksi `pending` tersembunyi; `failed` tanpa p
 - `receipt_display="REC67342"` untuk transaksi `succeeded` (03.9 #6); `pending` tidak tampil.
 - Paginasi thread dan batas 50×100.
 - Header/versi per keluarga API; semua dengan `Http::fake`.
+- Konfigurasi: setiap variabel `GHL_*` di `.env.example` dibaca `config/ghl.php` dan defaultnya sama dengan nilai di `.env.example`.
+- Retry (500 ya; 400/401/403/404/422 dan koneksi tidak; 429 menunggu `Retry-After` 1–10 s), kanal pengiriman (aktivitas jatuh ke kanal tersimpan; kanal tak dikenal tanpa provider id gagal jelas), dan anchor tidak menimpa status kerja agen.
 
 ## Aturan
 - Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
-- SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan `../REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
+- SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (aturan 3.10); jangan menebak.
 - Di luar lingkup fitur ini: jangan diubah.

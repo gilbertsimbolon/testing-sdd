@@ -65,7 +65,7 @@ Dicatat apa adanya; tidak diubah oleh SDD ini. Referensi ke bagian yang membahas
 | D9 | `UserSeeder` (dipanggil `DatabaseSeeder`) menegaskan ulang password dev tiap dijalankan (`batordev`, `agentdemo`) | `db:seed` pada DB berisi data mereset dua akun ke password diketahui | 09.4 |
 | D10 | Tidak ada rate limiting/throttle pada login; token reset tidak memeriksa umur | brute-force login tak dibatasi; token reset tak kedaluwarsa | 09.1 |
 | D11 | `DEPLOY.md` menyatakan `ATTR_SSL_VERIFY_SERVER_CERT=false` di `config/database.php`; kode tidak memuatnya | dokumentasi tidak sesuai kode | 10.3 |
-| D12 | `.env.example` mengisi `GHL_CONVERSATIONS_API_VERSION=2021-04-15`, default kode `2021-07-28` | lingkungan tanpa env memakai versi yang (menurut komentar) ditolak GHL | 03.2 |
+| D12 | `.env.example` mengisi `GHL_CONVERSATIONS_API_VERSION=2021-04-15`, default kode `2021-07-28` | lingkungan tanpa env memakai versi yang (menurut komentar) ditolak GHL. **Diperbaiki (V12):** default kode kini `2021-04-15`, sama dengan `.env.example` | 03.2 |
 | D13 | `AiCenterSeeder` dan `AiCenterEscalationSeeder` tidak dipanggil `DatabaseSeeder` | setelah `migrate:fresh --seed`, tabel `escalations` kosong (picker tak punya tipe) | 06.10 |
 | D14 | Regenerate tanpa `as_new_version` memperbarui (menimpa) draf aktif yang sama | tidak ada versi baru kecuali flag dikirim | 05.13 |
 | D15 | Nomor receipt dipaksa berawalan `REC` pada beberapa jalur (`InboxToolsService`, `EscalationAiService`, `EscalationCaseService`, `EscalationCaseController`) bila belum diawali "rec" | nilai receipt GHL yang tidak berawalan REC menjadi `REC{nilai}` | 03.7, 05.10, 07 |

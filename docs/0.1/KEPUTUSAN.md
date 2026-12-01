@@ -191,3 +191,25 @@
 | `T9-eskalasi/07-escalation.md` | 7.1 (halaman Template Eskalasi) |
 | `T10-dashboard-reports/08-dashboard-reports.md` | 8.8 (Dashboard hanya Admin) |
 | `11-rencana-implementasi.md` | T4, T9 |
+
+## Revisi pemilik sebelum T5 (V12) dan celah SDD — T5
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V12 | Pemilik sudah mengisi `GHL_API_KEY` dan variabel GHL lain di `.env` mengikuti format `.env.example`. **Kode T5 disinkronkan dengan `.env.example`.** | Keputusan D12: **perbaiki** — default `GHL_CONVERSATIONS_API_VERSION` di `config/ghl.php` menjadi `2021-04-15` (sama dengan `.env.example`), menggantikan G6 yang mereproduksi default `2021-07-28`. Agen tidak membaca `.env`. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G37 | T5 | 03.2 / V12 | (1) Sembilan variabel `GHL_*` di `.env.example` dibaca `config/ghl.php`; default kodenya sama dengan nilai `.env.example` (dijaga `GhlConfigTest`). (2) `GHL_RETRY_DELAY_MS` (500) dan `GHL_VERIFY_SSL` (true) tetap dibaca tetapi **opsional**, tidak ada di `.env.example`, dan `.env.example` tidak diubah. (3) Variabel kosong di `.env` (mis. `GHL_CONVERSATION_PROVIDER_ID=`) dianggap tidak ada (`filled()`), sehingga pengiriman ke kanal tak dikenal gagal dengan pesan yang menyebut `GHL_CONVERSATION_PROVIDER_ID`. (4) Setelah mengubah `.env`: `php artisan config:clear` dan restart worker. |
+| G38 | T5/T7 | 03.8 | `ReplySubjectFormatter` (T7) dipakai pengiriman email, tetapi spesifikasinya tidak ditulis. T5 membuat versi minimal `App\Support\ReplySubjectFormatter::build(?string $subject, ?Conversation)`: tambah `Re: ` bila belum ada (tanpa membedakan huruf), subjek kosong → subjek percakapan, masih kosong → `Re: Your request`. T7 boleh memperluasnya. |
+| G39 | T5 | 03.5 | Nama properti DTO tidak ditentukan SDD; dipilih: `ParsedGhlConversationData`, `ParsedGhlMessageData` (arah `inbound`/`outbound`/`null`, `messageType` `email`/`whatsapp`), `ParsedGhlContactData`, `GhlConversationListItem::fromParsed($data, ?$anchor)`. `message_type` `Message` GHL: `whatsapp` bila `messageType`/`type` mengandung `WHATSAPP`, selain itu `email`. Properti memori `Message` (`sender_name`, `sender_email`, `subject`, `to`, `cc`, `bcc`, `thread_id`, `email_message_id`) ditambahkan ke `fillable` (bukan kolom, tidak pernah disimpan). |
+| G40 | T5 | 03.5 | (1) Prioritas pengirim memakai `meta.email.fromName` lebih dulu seperti SDD, sehingga alamat email pengirim bisa `null` bila hanya `fromName` yang terisi; alamat tetap tersedia dari email terhidrasi. (2) Email terhidrasi yang gagal dimuat/ber-body kosong menjadikan pesan itu dibuang (peringatan di log). (3) `GhlThreadLoader::messages($id, $since)` menerima `CarbonInterface` atau timestamp int. (4) `loadContactDetails`/`loadPaymentHistory`/`resolveActiveConversation` (3.6) adalah bagian `InboxController` dan dibangun di T6; T5 hanya menyediakan `GhlConversationAnchorService::find/findOrCreate/syncIdentityFromLiveData`, `GoHighLevelApiService::getContact`, dan `GhlParserService::contactFromApi`. |
+| G41 | T5 | 03.3 | `GoHighLevelApiService::redactSensitive`, `safeBodyPreview`, dan `apiKeyFingerprint` dibuat `public` agar dapat diuji. Pool request memakai konfigurasi timeout/versi yang sama tanpa retry (kecuali bahwa `getReceipts` memakai `timeout(8)`), gagal → dilewati + peringatan. `GhlParserService` didaftarkan `scoped` (memo email per request). |
+
+### Revisi SDD yang diterapkan langsung (V12, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T5-ghl/03-ghl-integration.md` | 3.2 (default `conversations_version`, catatan V12 menggantikan catatan fakta lama) |
+| `T5-ghl/SDD.md` | "Yang dibangun", daftar tes, aturan |
+| `00-pendahuluan.md`, `cara-menjalankan-sdd-0.1.md` | D12 (diperbaiki) |

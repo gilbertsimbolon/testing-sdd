@@ -91,4 +91,4 @@ AI Logs menampilkan `prompt/response` dengan `SecretRedactor` (06.9); prompt mem
 7. Membuka `/` sebagai tamu menampilkan halaman login; login sebagai developer/agent menampilkan "Anda berhasil login sebagai Admin"/"…Agent"; tombol Logout mengembalikan ke login; judul kartu login mengikuti `APP_NAME`; `db:seed` hanya membuat `administrator@katalis.app` dan `agent@katalis.app` (password `password`).
 8. Login dibatasi 5 kegagalan/menit per email+IP.
 
-> **Pembagian tahap:** T2 membangun rute auth, profil, `users`, dan `dashboard` sementara. Rute/izin area lain (`/ai-center`, `/settings/*`, `/inbox`, `/escalations`, `/reports`) dipasang oleh tahap masing-masing; di T2 butir 1–2 diuji dengan rute uji (*probe*) bermiddleware yang sama. View `users/*` dan form profil memakai `layouts/app` sehingga dibuat di T6.
+> **Pembagian tahap:** T2 membangun rute auth, profil, `users`, dan `dashboard` sementara. Rute/izin area lain (`/ai-center`, `/inbox`, `/escalations`, `/reports`) dipasang oleh tahap masing-masing; di T2 butir 1–2 diuji dengan rute uji (*probe*) bermiddleware yang sama. View `users/*` dan form profil memakai `layouts/app` sehingga dibuat di T6.

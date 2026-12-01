@@ -88,3 +88,43 @@ function useAiApiKey(?string $key = 'sk-test-key'): void
         config(["ai.providers.{$provider->value}.api_key" => $key]);
     }
 }
+
+/**
+ * Set the GHL configuration (config/ghl.php, i.e. .env) to a known baseline so
+ * tests never depend on the developer's real .env. Keys are the `ghl.*` config
+ * keys without the prefix.
+ *
+ * @param  array<string, mixed>  $overrides
+ */
+function configureGhl(array $overrides = []): void
+{
+    $settings = array_merge([
+        'base_url' => 'https://ghl.test',
+        'api_key' => 'test-secret-key',
+        'location_id' => 'loc_1',
+        'conversation_provider_id' => null,
+        'version' => '2021-07-28',
+        'conversations_version' => '2021-04-15',
+        'timeout' => 10,
+        'connect_timeout' => 5,
+        'retry_times' => 2,
+        'retry_delay_ms' => 0,
+        'verify_ssl' => true,
+    ], $overrides);
+
+    foreach ($settings as $key => $value) {
+        config(["ghl.{$key}" => $value]);
+    }
+}
+
+/**
+ * Query string of a recorded HTTP request as an array.
+ *
+ * @return array<string, mixed>
+ */
+function ghlQuery(Illuminate\Http\Client\Request $request): array
+{
+    parse_str((string) parse_url($request->url(), PHP_URL_QUERY), $query);
+
+    return $query;
+}

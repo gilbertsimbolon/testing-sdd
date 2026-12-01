@@ -244,3 +244,43 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 - `vendor/bin/pint --test`
 
 **Belum dijalankan/diuji.**
+
+### T4 — Sinkronisasi SDD dengan kode (pemeriksaan akhir)
+
+`T4-kerangka-antarmuka/02-kerangka-antarmuka.md` disamakan dengan kode yang ditulis: tabel kelas CSS (2.2) kini memuat `app-brand-logo`, `layout-overlay`, `layout-menu-open`, `layout-navbar-*`, `content-wrapper`, `skip-link`, dan `conversations*`; daftar skrip (2.2) memuat `app-shell.js`, `app-clock.js`, `app-theme.js`, `confirm-forms.js` (batas "≤ 80 baris" dihapus); struktur layout (2.3) memuat `lang`, `data-bs-theme`, tautan lompat, `main#main-content`, dan skrip tema di `<head>` sebelum CSS; tabel responsif (2.6) memuat jam dan tombol tema; catatan `Paginator::useBootstrapFive()` ditunda ke tugas pertama yang memakai paginasi. Penomoran 2.4 dirapikan. Tidak ada perubahan kode.
+
+## T5 — Integrasi GoHighLevel
+
+**Disinkronkan dengan `.env.example`** (V12, D12 diperbaiki): `config/ghl.php` membaca sembilan variabel `GHL_*` yang ada di `.env.example` dan default-nya sama (`GHL_CONVERSATIONS_API_VERSION` default `2021-04-15`). Agen tidak membuka `.env` Anda. `GHL_RETRY_DELAY_MS` dan `GHL_VERIFY_SSL` opsional (tidak ada di `.env.example`).
+
+**Berkas dibuat/diubah**
+- Diubah: `config/ghl.php`, `app/Models/Message.php` (fillable properti memori), `app/Providers/AppServiceProvider.php` (`GhlParserService` scoped), `tests/Pest.php` (`configureGhl`, `ghlQuery`).
+- Dibuat: `app/Services/Ghl/{GoHighLevelApiService,GhlParserService,GhlThreadLoader,GhlConversationAnchorService,GhlPaymentService,GhlSendService}.php`; `app/DataTransferObjects/{ParsedGhlConversationData,ParsedGhlMessageData,ParsedGhlContactData,GhlConversationListItem}.php`; `app/Support/ReplySubjectFormatter.php`.
+- Tes: `tests/Feature/Ghl/{GhlConfigTest,GoHighLevelApiServiceTest,GhlParserServiceTest,GhlThreadLoaderTest,GhlConversationAnchorServiceTest,GhlPaymentServiceTest,GhlSendServiceTest}.php`.
+- Dokumen: `KEPUTUSAN.md` (V12, G37–G41), `JOURNEY.md`.
+
+**Tes dan kriteria 03.9** (semua `Http::fake` + `Http::preventStrayRequests()`; tidak ada panggilan nyata ke GHL)
+- #2 anchor sekali per `ghl_conversation_id`, status kerja tak ditimpa (`GhlConversationAnchorServiceTest`).
+- #3 thread >100 pesan via `lastMessageId`, >50 halaman terpotong + peringatan (`GhlThreadLoaderTest`).
+- #4 beberapa `messageIds` → satu pesan per id, satu pool (`GhlParserServiceTest`).
+- #5 arah tak dikenal → `null` (`GhlParserServiceTest`).
+- #6 `pending` tersembunyi; `failed` tanpa panggilan receipt; `succeeded` → `REC67342` (`GhlPaymentServiceTest`).
+- #7 tanpa `receiptId`/preview gagal → `receipt_*` null, pembayaran tetap tampil; #8 `chargeSnapshot.receipt_number`/`receipt_url` tak pernah dipakai (`GhlPaymentServiceTest`).
+- #9 email dengan `lastMessageType=TYPE_ACTIVITY` tetap `Email`; #10 kanal tak dikenal tanpa provider id → pesan Indonesia, bukan HTTP 400 (`GhlSendServiceTest`).
+- #11 tidak ada rahasia di log: hanya fingerprint, payload kirim diredaksi (`GoHighLevelApiServiceTest`).
+- #1 (`/inbox` dari `conversations/search` tanpa baris baru) adalah bagian T6.
+- Tambahan: header/versi per keluarga, retry (500 ya; 4xx dan koneksi tidak; 429 menunggu `Retry-After` 1–10 s), pool melewati respons gagal, host receipt internal tanpa `Authorization`, sinkron `.env.example` (`GhlConfigTest`).
+
+**Perintah untuk pemilik (tidak dijalankan agen)**
+- `php artisan config:clear` (setelah mengubah `.env`)
+- `php artisan test --filter=Ghl`
+- `vendor/bin/pint --test`
+- Uji nyata (opsional, di lokal): `php artisan tinker --execute 'dump(app(App\Services\Ghl\GoHighLevelApiService::class)->getConversations(["limit" => 1]));'` untuk memastikan key/location/versi di `.env` diterima GHL (tidak menampilkan key).
+
+**Paket baru:** tidak ada.
+
+**Butir ambigu/asumsi:** `KEPUTUSAN.md` G37–G41.
+
+**Usulan pesan komit:** `feat: add T5 GoHighLevel integration (API client, parser, thread loader, anchors, payments, send)`
+
+**Belum dijalankan/diuji.**

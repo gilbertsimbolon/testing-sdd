@@ -79,7 +79,7 @@
 ### T12 — Verifikasi akhir (menyeluruh)
 1. `php artisan test` hijau (sqlite); `vendor/bin/pint --test` bersih; `npm run build` sukses.
 2. `migrate:fresh` + `db:seed` menghasilkan data bawaan 06.10 (catat D13: `AiCenterSeeder` tidak ikut kecuali dipanggil).
-3. Uji ujung-ke-ujung dengan akun developer dan agent: login → Inbox GHL → Generate → edit → Send → Escalate (teks → konfirmasi) → kelola kasus → email ke customer.
+3. Uji ujung-ke-ujung dengan akun developer dan agent: login → Conversations → Generate → edit → Send → Escalate (teks → konfirmasi) → kelola kasus → email ke customer.
 4. Cocokkan **semua Kriteria penerimaan** di bagian 02, 03, 04, 05, 06, 07, 08, 09, 10.
 5. Periksa batasan global 1–8 satu per satu.
 

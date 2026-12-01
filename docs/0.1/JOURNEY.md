@@ -24,7 +24,7 @@
 | 5 | T2 autentikasi | 13.3 | [x] kode ditulis, belum diuji |
 | 6 | T3 ai-provider | 13.3 | [x] kode ditulis, belum diuji |
 | 7 | T4 kerangka-antarmuka (dulu T4 gmail, V9) | 13.3 | [x] kode ditulis, belum diuji |
-| 8 | T5 ghl | 13.3 | |
+| 8 | T5 ghl | 13.3 | [x] kode ditulis, belum diuji |
 | 9 | T6 inbox-antarmuka | 13.3 | |
 | 10 | T7 pipeline-generate-reply | 13.3 | |
 | 11 | T8 ai-center | 13.3 | |
@@ -235,6 +235,20 @@
 - **Review manual:** (diisi pemilik)
 - **Keputusan baru:** `KEPUTUSAN.md` V11, G34–G36.
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 8 — T5 ghl
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  oke, lanjutkan ke T5; sebagai informasi saya sudah mengonfigurasi GHL KEY nya di .env saya sesuai dengan format .env.example. jadi sinkronisasikan code yang akan dibangun sesuai dengan yang ada di .env.example
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt singkat dari pemilik; agen membaca `T5-ghl/SDD.md`, `03-ghl-integration.md`, `config/ghl.php`, dan `.env.example` (tidak membaca `.env`).
+- **Keluaran agen (ringkas):** klien API GHL, parser, thread loader, anchor, pembayaran + receipt, pengiriman per kanal, `config/ghl.php` disamakan dengan `.env.example`, dan 7 berkas tes `tests/Feature/Ghl`. Rincian di `LAPORAN.md`. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V12 (D12 diperbaiki), G37–G41.
+- **Revisi SDD yang diusulkan:** penyesuaian kecil 03.2 (sudah diterapkan, aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt
