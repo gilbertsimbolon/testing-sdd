@@ -3,9 +3,18 @@
 return [
 
     /*
-    | Non-secret switches only. The AI provider and API key live in the
-    | database (ai_models) and never in env.
+    | The AI API key of each provider lives ONLY in .env: it is never stored in
+    | the database and cannot be changed from the UI. Provider, model and the
+    | other parameters live in the database (ai_models).
     */
+
+    'providers' => [
+        'openai' => ['api_key' => env('OPENAI_API_KEY')],
+        'openrouter' => ['api_key' => env('OPENROUTER_API_KEY')],
+        'anthropic' => ['api_key' => env('ANTHROPIC_API_KEY')],
+        'gemini' => ['api_key' => env('GEMINI_API_KEY')],
+        'ollama' => ['api_key' => env('OLLAMA_API_KEY')],
+    ],
 
     'embeddings' => [
         'enabled' => (bool) env('AI_EMBEDDINGS_ENABLED', true),

@@ -13,13 +13,13 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D19 (`AiConfigurationService::save()` tanpa pemanggil) |
 
 ## Yang dibangun
-`AiProvider`, DTO, `AiProviderFactory`, 3 keluarga adapter, `AiConfigurationService` (lantai 2048 token; sumber `AiModel::default() ?? AiSetting::current()`), `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `OpenAiEmbeddingClient`, `AiCostEstimator`; halaman *Settings → AI Configuration* menulis ke `ai_models` (04.7). Kunci API tidak pernah dirender/dilog; input kunci tanpa `value`, kosong = pertahankan.
+`AiProvider`, DTO, `AiProviderFactory`, 3 keluarga adapter, `AiConfigurationService` (lantai 2048 token; sumber `AiModel::default() ?? AiSetting::current()`); **API key hanya di `.env` per provider (G25)**, `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `OpenAiEmbeddingClient`, `AiCostEstimator`; halaman *Settings → AI Configuration* menulis ke `ai_models` (04.7), tanpa input key. Kunci API hanya dibaca dari `.env` (04.1a), tidak disimpan di DB, tidak pernah dirender/dilog.
 
 ## Selesai bila
 kriteria 04.10 lolos (semua uji dengan `Http::fake`).
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
-- Setiap provider dipetakan ke adapter yang benar; kunci terenkripsi.
+- Setiap provider dipetakan ke adapter yang benar; key dibaca dari `.env` per provider (tidak ada kolom `api_key` di DB).
 - Baca dan tulis konfigurasi menuju baris `ai_models` yang sama.
 - Klasifikasi galat; estimasi biaya.
 

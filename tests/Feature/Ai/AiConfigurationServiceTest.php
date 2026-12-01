@@ -6,28 +6,25 @@ use App\Models\AiSetting;
 use App\Services\AI\AiConfigurationService;
 
 test('a default ai model wins over the legacy ai setting', function () {
-    AiSetting::create(['provider' => AiProvider::Gemini, 'api_key' => 'legacy', 'enabled' => true]);
-    createDefaultAiModel(['provider' => AiProvider::Anthropic, 'api_key' => 'model-key']);
+    AiSetting::create(['provider' => AiProvider::Gemini, 'enabled' => true]);
+    createDefaultAiModel(['provider' => AiProvider::Anthropic]);
 
-    $configuration = new AiConfigurationService;
-
-    expect($configuration->getProvider())->toBe(AiProvider::Anthropic)
-        ->and($configuration->getApiKey())->toBe('model-key');
+    expect((new AiConfigurationService)->getProvider())->toBe(AiProvider::Anthropic);
 });
 
 test('the legacy ai setting is the fallback when no model is the default', function () {
-    AiModel::create(['name' => 'Not default', 'api_key' => 'ignored', 'is_default' => false]);
-    AiSetting::create(['provider' => AiProvider::Gemini, 'api_key' => 'legacy', 'enabled' => true, 'temperature' => 0.7]);
+    AiModel::create(['name' => 'Not default', 'is_default' => false]);
+    AiSetting::create(['provider' => AiProvider::Gemini, 'enabled' => true, 'temperature' => 0.7]);
 
     $configuration = new AiConfigurationService;
 
     expect($configuration->getProvider())->toBe(AiProvider::Gemini)
-        ->and($configuration->getApiKey())->toBe('legacy')
         ->and($configuration->isEnabled())->toBeTrue()
         ->and($configuration->getTemperature())->toBe(0.7);
 });
 
 test('the default model is used even when it is disabled', function () {
+    useAiApiKey('sk-test-key');
     createDefaultAiModel(['enabled' => false]);
 
     $configuration = new AiConfigurationService;
@@ -37,6 +34,8 @@ test('the default model is used even when it is disabled', function () {
 });
 
 test('without any row the service falls back to safe defaults', function () {
+    useAiApiKey(null);
+
     $configuration = new AiConfigurationService;
 
     expect($configuration->getProvider())->toBe(AiProvider::OpenAi)
@@ -86,7 +85,7 @@ test('sampling options are only read from an ai model', function () {
         ->and($fromModel->responseFormat)->toBe('json');
 
     AiModel::query()->delete();
-    AiSetting::create(['api_key' => 'legacy', 'enabled' => true]);
+    AiSetting::create(['enabled' => true]);
 
     $fromLegacy = (new AiConfigurationService)->toSettingsData();
 
@@ -108,4 +107,32 @@ test('the configuration is read once until it is reloaded', function () {
     $configuration->reload();
 
     expect($configuration->getModel())->toBe('gpt-4o-mini');
+});
+
+test('the api key is the one in .env for the active provider, never from the database', function () {
+    config([
+        'ai.providers.openai.api_key' => 'sk-openai',
+        'ai.providers.anthropic.api_key' => 'sk-anthropic',
+        'ai.providers.gemini.api_key' => null,
+    ]);
+    $model = createDefaultAiModel(['provider' => AiProvider::Anthropic]);
+
+    $configuration = new AiConfigurationService;
+
+    expect($configuration->getApiKey())->toBe('sk-anthropic')
+        ->and($configuration->isConfigured())->toBeTrue()
+        ->and($configuration->toSettingsData()->apiKey)->toBe('sk-anthropic');
+
+    $model->update(['provider' => AiProvider::Gemini]);
+    $configuration->reload();
+
+    expect($configuration->getApiKey())->toBeNull()
+        ->and($configuration->isConfigured())->toBeFalse();
+});
+
+test('an empty .env value counts as a missing key', function () {
+    config(['ai.providers.openai.api_key' => '']);
+    createDefaultAiModel();
+
+    expect((new AiConfigurationService)->isConfigured())->toBeFalse();
 });

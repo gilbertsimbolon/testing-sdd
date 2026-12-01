@@ -1,30 +1,14 @@
 <?php
 
-use App\Models\AiModel;
-use App\Models\AiSetting;
 use App\Models\GmailAccount;
 use App\Models\GmailSetting;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
-test('ai model api key is stored encrypted and read back in plain text', function () {
-    $model = AiModel::create(['name' => 'Primary', 'api_key' => 'sk-secret-value']);
-
-    $raw = DB::table('ai_models')->where('id', $model->id)->value('api_key');
-
-    expect($raw)->not->toBe('sk-secret-value')
-        ->and($raw)->not->toContain('sk-secret-value')
-        ->and($model->fresh()->api_key)->toBe('sk-secret-value')
-        ->and($model->fresh()->toArray())->not->toHaveKey('api_key');
-});
-
-test('ai setting api key is stored encrypted', function () {
-    $setting = AiSetting::create(['api_key' => 'legacy-secret']);
-
-    $raw = DB::table('ai_settings')->where('id', $setting->id)->value('api_key');
-
-    expect($raw)->not->toContain('legacy-secret')
-        ->and($setting->fresh()->api_key)->toBe('legacy-secret');
+test('ai api keys are not stored in the database', function () {
+    expect(Schema::hasColumn('ai_models', 'api_key'))->toBeFalse()
+        ->and(Schema::hasColumn('ai_settings', 'api_key'))->toBeFalse();
 });
 
 test('gmail account tokens are stored encrypted', function () {

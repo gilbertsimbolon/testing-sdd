@@ -25,6 +25,9 @@ class AiSettingsController extends Controller
             'models' => AiModel::query()->orderByDesc('is_default')->orderBy('name')->get(),
             'providers' => AiProvider::cases(),
             'responseFormats' => ResponseFormat::cases(),
+            'keyStatus' => collect(AiProvider::cases())->mapWithKeys(fn (AiProvider $provider): array => [
+                $provider->value => $provider->apiKey() !== null,
+            ])->all(),
         ]);
     }
 
@@ -77,10 +80,13 @@ class AiSettingsController extends Controller
         $stored = isset($input['ai_model_id']) ? AiModel::query()->find($input['ai_model_id']) : null;
         $provider = AiProvider::from($input['provider']);
 
-        $apiKey = filled($input['api_key'] ?? null) ? $input['api_key'] : $stored?->api_key;
+        $apiKey = $provider->apiKey();
 
-        if (blank($apiKey)) {
-            return response()->json(['success' => false, 'message' => 'API Key belum diisi.'], 422);
+        if ($apiKey === null) {
+            return response()->json([
+                'success' => false,
+                'message' => "API Key belum diisi di file .env ({$provider->apiKeyEnvVariable()}).",
+            ], 422);
         }
 
         $result = $client->testConnection(new AiSettingsData(

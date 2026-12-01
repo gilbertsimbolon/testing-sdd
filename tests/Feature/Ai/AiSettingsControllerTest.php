@@ -5,12 +5,13 @@ use App\Models\AiModel;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Http\Client\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Schema;
 
 beforeEach(function () {
     $this->seed(RolePermissionSeeder::class);
     Http::preventStrayRequests();
+    useAiApiKey('sk-env-key');
 });
 
 function actingAsAiAdministrator(): User
@@ -27,7 +28,6 @@ function aiModelPayload(array $overrides = []): array
     return array_merge([
         'name' => 'Gemini Flash',
         'provider' => 'gemini',
-        'api_key' => 'AIza-new-key',
         'base_url' => '',
         'model' => 'gemini-2.0-flash',
         'temperature' => 0.4,
@@ -45,16 +45,21 @@ test('an agent cannot open the ai configuration', function () {
     expect(AiModel::count())->toBe(0);
 });
 
-test('the page lists models default first and never renders a stored key', function () {
-    createDefaultAiModel(['name' => 'Zeta', 'api_key' => 'sk-secret-zeta']);
-    $other = createDefaultAiModel(['name' => 'Alpha', 'api_key' => 'sk-secret-alpha', 'is_default' => false]);
+test('the page lists models default first and shows the .env key status without the key', function () {
+    useAiApiKey('sk-secret-env');
+    config(['ai.providers.gemini.api_key' => null]);
+    createDefaultAiModel(['name' => 'Zeta']);
+    $other = createDefaultAiModel(['name' => 'Alpha', 'provider' => AiProvider::Gemini, 'is_default' => false]);
 
     $this->actingAs(actingAsAiAdministrator())
         ->get(route('settings.ai-config.index', ['edit' => $other->id]))
         ->assertOk()
         ->assertSeeInOrder(['Zeta', 'Alpha'])
-        ->assertDontSee('sk-secret-zeta')
-        ->assertDontSee('sk-secret-alpha');
+        ->assertSee('OPENAI_API_KEY')
+        ->assertSee('GEMINI_API_KEY')
+        ->assertSee('API key belum diisi di .env')
+        ->assertDontSee('sk-secret-env')
+        ->assertDontSee('name="api_key"', false);
 });
 
 test('the first stored configuration becomes the default', function () {
@@ -67,9 +72,7 @@ test('the first stored configuration becomes the default', function () {
 
     expect($model->is_default)->toBeTrue()
         ->and($model->provider)->toBe(AiProvider::Gemini)
-        ->and($model->api_key)->toBe('AIza-new-key')
-        ->and($model->enabled)->toBeTrue()
-        ->and(DB::table('ai_models')->value('api_key'))->not->toContain('AIza-new-key');
+        ->and($model->enabled)->toBeTrue();
 });
 
 test('a later configuration is only the default when it is ticked', function () {
@@ -104,28 +107,19 @@ test('invalid configuration values are rejected', function (string $field, mixed
     'name missing' => ['name', ''],
 ]);
 
-test('leaving the api key blank keeps the stored key', function () {
-    $model = createDefaultAiModel(['api_key' => 'sk-keep-me']);
+test('an api key sent with the form is ignored and never stored', function () {
+    $model = createDefaultAiModel();
 
     $this->actingAs(actingAsAiAdministrator())
-        ->put(route('settings.ai-config.update', $model), aiModelPayload(['api_key' => '', 'name' => 'Renamed']))
-        ->assertRedirect(route('settings.ai-config.index'))
-        ->assertSessionHas('success', 'Konfigurasi AI berhasil diperbarui.');
+        ->put(route('settings.ai-config.update', $model), aiModelPayload(['api_key' => 'sk-injected', 'name' => 'Renamed']))
+        ->assertRedirect(route('settings.ai-config.index'));
 
     $model->refresh();
 
-    expect($model->api_key)->toBe('sk-keep-me')
-        ->and($model->name)->toBe('Renamed')
-        ->and($model->provider)->toBe(AiProvider::Gemini);
-});
-
-test('a new api key replaces the stored one', function () {
-    $model = createDefaultAiModel(['api_key' => 'sk-old']);
-
-    $this->actingAs(actingAsAiAdministrator())
-        ->put(route('settings.ai-config.update', $model), aiModelPayload(['api_key' => 'sk-new']));
-
-    expect($model->fresh()->api_key)->toBe('sk-new');
+    expect($model->name)->toBe('Renamed')
+        ->and($model->provider)->toBe(AiProvider::Gemini)
+        ->and($model->getAttributes())->not->toHaveKey('api_key')
+        ->and(Schema::hasColumn('ai_models', 'api_key'))->toBeFalse();
 });
 
 test('ticking default on update moves the default flag', function () {
@@ -176,33 +170,36 @@ test('the only configuration and non default configurations can be deleted', fun
     expect(AiModel::count())->toBe(0);
 });
 
-test('test connection needs an api key from the form or the stored row', function () {
+test('test connection needs the provider key in .env', function () {
+    useAiApiKey(null);
+
     $this->actingAs(actingAsAiAdministrator())
-        ->postJson(route('settings.ai-config.test'), ['provider' => 'openai'])
+        ->postJson(route('settings.ai-config.test'), ['provider' => 'anthropic'])
         ->assertStatus(422)
-        ->assertExactJson(['success' => false, 'message' => 'API Key belum diisi.']);
+        ->assertExactJson(['success' => false, 'message' => 'API Key belum diisi di file .env (ANTHROPIC_API_KEY).']);
 
     Http::assertNothingSent();
 });
 
-test('test connection falls back to the stored key without echoing it', function () {
+test('test connection uses the .env key without echoing it', function () {
     Http::fake(['api.openai.com/v1/models' => Http::response(['data' => []])]);
-    $model = createDefaultAiModel(['api_key' => 'sk-stored-key']);
+    useAiApiKey('sk-env-secret');
+    $model = createDefaultAiModel();
 
     $response = $this->actingAs(actingAsAiAdministrator())
         ->postJson(route('settings.ai-config.test'), ['provider' => 'openai', 'ai_model_id' => $model->id])
         ->assertOk()
         ->assertExactJson(['success' => true, 'status' => 'connected', 'message' => 'Connected.']);
 
-    expect($response->getContent())->not->toContain('sk-stored-key');
-    Http::assertSent(fn (Request $request) => $request->header('Authorization') === ['Bearer sk-stored-key']);
+    expect($response->getContent())->not->toContain('sk-env-secret');
+    Http::assertSent(fn (Request $request) => $request->header('Authorization') === ['Bearer sk-env-secret']);
 });
 
 test('test connection uses the provider specific probe', function (string $provider, string $url) {
     Http::fake([$url => Http::response([])]);
 
     $this->actingAs(actingAsAiAdministrator())
-        ->postJson(route('settings.ai-config.test'), ['provider' => $provider, 'api_key' => 'k'])
+        ->postJson(route('settings.ai-config.test'), ['provider' => $provider])
         ->assertOk();
 
     Http::assertSent(fn (Request $request) => $request->method() === 'GET' && $request->url() === $url);
@@ -218,7 +215,7 @@ test('test connection reports the failure status with the http code', function (
     Http::fake(['api.openai.com/*' => Http::response([], $http)]);
 
     $this->actingAs(actingAsAiAdministrator())
-        ->postJson(route('settings.ai-config.test'), ['provider' => 'openai', 'api_key' => 'k'])
+        ->postJson(route('settings.ai-config.test'), ['provider' => 'openai'])
         ->assertStatus(422)
         ->assertExactJson(['success' => false, 'status' => $status, 'message' => $message]);
 })->with([
@@ -232,7 +229,7 @@ test('test connection classifies connection errors', function (string $error, st
     Http::fake(['api.openai.com/*' => fn () => throw new Illuminate\Http\Client\ConnectionException($error)]);
 
     $this->actingAs(actingAsAiAdministrator())
-        ->postJson(route('settings.ai-config.test'), ['provider' => 'openai', 'api_key' => 'k'])
+        ->postJson(route('settings.ai-config.test'), ['provider' => 'openai'])
         ->assertStatus(422)
         ->assertJsonPath('status', $status);
 })->with([

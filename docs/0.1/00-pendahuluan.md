@@ -76,6 +76,8 @@ Dicatat apa adanya; tidak diubah oleh SDD ini. Referensi ke bagian yang membahas
 
 ## 0.5 Koreksi terhadap CLAUDE.md (hasil audit)
 
+> **Revisi pemilik (G25):** pada bangun ulang, API key AI hanya ada di `.env` per provider (04.1a); kolom `api_key` tidak ada di `ai_models`/`ai_settings`. Bagian "kode asli" di bawah merekam kondisi sebelum revisi.
+
 1. **"AI configuration lives in two tables that disagree"** — pada kode saat ini halaman *Settings → AI Configuration* menulis ke `ai_models` (baris yang dibaca `AiConfigurationService`). Hanya `AiConfigurationService::save()` yang masih menulis ke `ai_settings` dan tidak dipanggil. Invarian tetap berlaku: baca dan tulis harus menuju baris yang sama.
 2. **"Blade + Tailwind 4 + Vite; no SPA framework"** — benar untuk "tanpa SPA", tetapi UI kode asli memakai template **Sneat** (di atas Bootstrap 5) + JS vanilla di `public/js`; Vite/Tailwind hanya membangun halaman `welcome` (08.1). **Keputusan untuk bangun ulang: tanpa Sneat — cukup Bootstrap 5.3 dari CDN + Boxicons + Chart.js + SweetAlert2 + satu CSS kustom kecil; seluruh kelas Sneat yang dipakai sudah didaftar beserta penggantinya di 08.1a.**
 3. Peringatan lain di CLAUDE.md (jangan `key:generate` pada DB berisi data; jangan log/render rahasia; DB menang atas env; nama cadangan `.env.backup`; queue/scheduler container terpisah; `Dockerfile` dibagikan di kedua cabang; `trustProxies`) **dikonfirmasi** oleh kode/konfigurasi.

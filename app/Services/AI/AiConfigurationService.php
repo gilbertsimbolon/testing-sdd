@@ -11,7 +11,8 @@ use App\Models\AiSetting;
  * Effective AI configuration: AiModel::default() ?? AiSetting::current().
  *
  * There is intentionally no write method. The settings page writes to
- * ai_models, the row this service reads (see KEPUTUSAN.md G19).
+ * ai_models, the row this service reads (see KEPUTUSAN.md G19). The API key
+ * is not part of that row: it comes from .env (see KEPUTUSAN.md G25).
  */
 class AiConfigurationService
 {
@@ -32,9 +33,12 @@ class AiConfigurationService
         return $this->setting()?->provider ?? AiProvider::OpenAi;
     }
 
+    /**
+     * The key of the active provider, read from .env only.
+     */
     public function getApiKey(): ?string
     {
-        return $this->setting()?->api_key;
+        return $this->getProvider()->apiKey();
     }
 
     public function getBaseUrl(): string

@@ -20,7 +20,6 @@ class TestAiConnectionRequest extends FormRequest
     {
         return [
             'provider' => ['required', Rule::enum(AiProvider::class)],
-            'api_key' => ['nullable', 'string', 'max:1000'],
             'base_url' => ['nullable', 'url', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
             'temperature' => ['nullable', 'numeric', 'between:0,2'],

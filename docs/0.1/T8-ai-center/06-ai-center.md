@@ -91,11 +91,11 @@ Seeder adalah **artefak data** yang harus ikut dibangkitkan apa adanya; isi leng
 | `Content360HelpCenterSeeder` (794 baris) | ya | 12 artikel Help Center Content360 |
 | `EscalationReplyTemplateSeeder` | ya | template balasan untuk "Send Customer Update" (stage refund: Under Review, Approved/Initiated, Not Eligible) |
 | `AiInstructionSeeder` | ya | 8 instruksi AI (6.3) |
-| `DevelopmentDataSeeder` | ya | 11 variabel, 3 template starter (*General Acknowledgement*, *Refund Received*, *Login Help*), 1 baris `ai_models` `Development (set your key)` tanpa API key |
+| `DevelopmentDataSeeder` | ya | 11 variabel, 3 template starter (*General Acknowledgement*, *Refund Received*, *Login Help*), 1 baris `ai_models` `Development (set your key)` (provider `openai`; key diisi di `.env` via `OPENAI_API_KEY`) |
 | `AiCenterSeeder` (585 baris) | **tidak** | Kategori, 4 Intent contoh (`Refund Review`, `Billing Support`, `Technical Support`, `Supervisor Review`), variabel template (grup `Customer`, `Agent / Reviewer`, `Order & Transaction Details`, `Refund / Issue Context`, `Escalation Context`), KB, Reply Template, Workflow contoh per intent (node Start, Identify Intent, Load Knowledge, Generate Draft, Human Review, Send Email, End), konfigurasi model AI, `AiCenterSetting`, dan contoh Escalation |
 | `AiCenterEscalationSeeder` | **tidak** | 4 tipe eskalasi: `technical_account_escalation`, `billing_refund_escalation`, `general_support_escalation`, `publishing_scheduling_escalation` |
 
-Seeder idempotent (`firstOrCreate`/`updateOrCreate`); tidak ada API key yang diseed (AI key hanya lewat UI).
+Seeder idempotent (`firstOrCreate`/`updateOrCreate`); tidak ada API key yang diseed (AI key hanya lewat `.env`, tidak lewat UI maupun DB).
 
 ---
 

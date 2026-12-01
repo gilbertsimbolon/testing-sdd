@@ -115,9 +115,9 @@
 - #1 Anthropic `system` digabung, tanpa pesan `system` di `messages` (`AiClientServiceTest`).
 - #2 Gemini `assistant`→`model`, kunci di header `x-goog-api-key` (`AiClientServiceTest`).
 - #3 `max_tokens` 500→2048, 4000→4000 (`AiConfigurationServiceTest`, `AiClientServiceTest`).
-- #4 tanpa baris → `disabled()`; key kosong → `missingApiKey()` (`AiClientServiceTest`).
+- #4 tanpa baris → `disabled()`; key `.env` kosong → `missingApiKey(provider)` menyebut variabelnya (`AiClientServiceTest`).
 - #5 JSON berpagar kode ter-decode; JSON rusak → `RuntimeException` (`AiClientServiceTest`).
-- #6 key kosong saat update mempertahankan key; key tidak dirender di HTML/respons (`AiSettingsControllerTest`). Pemeriksaan "tidak muncul di log" tidak diuji otomatis (log hanya memuat provider/model/usage/pesan galat).
+- #6 (direvisi V7) key hanya dari `.env`: tidak ada kolom `api_key`, field `api_key` pada form diabaikan, halaman hanya menampilkan status tanpa nilai key, test connection tidak mengembalikan key (`AiSettingsControllerTest`, `EncryptedCastsTest`). Pemeriksaan "tidak muncul di log" tidak diuji otomatis (log hanya memuat provider/model/usage/pesan galat).
 - #7 hapus default saat ada konfigurasi lain ditolak (`AiSettingsControllerTest`).
 - #8 probe per provider (`/models`, `/auth/key`, `/v1/models`); 401→`invalid_api_key`, 404→`invalid_base_url`, koneksi timeout/unreachable (`AiSettingsControllerTest`).
 - #9 embedding hanya untuk `openai`/`openrouter` (`OpenAiEmbeddingClientTest`).
@@ -135,3 +135,13 @@
 **Usulan pesan komit:** `feat: add T3 AI provider layer (adapters, config service, AI settings page)`
 
 **Belum dijalankan/diuji.**
+
+### T3 — Revisi pemilik (V7): API key AI hanya di `.env`
+
+- **Perubahan:** key tidak dinamis dan tidak disimpan di DB. Satu variabel per provider di `.env` → `config/ai.php` (`providers.*.api_key`); halaman AI Configuration tanpa input key (hanya status Terisi/Belum diisi); test connection memakai key `.env`. Asumsi: hanya key yang pindah, parameter lain tetap di `ai_models` (`KEPUTUSAN.md` V7, G25).
+- **Berkas dibuat:** `database/migrations/2026_12_01_000001_drop_api_key_from_ai_tables.php` (menghapus kolom `api_key` dari `ai_models` dan `ai_settings`).
+- **Berkas diubah:** `config/ai.php`, `.env.example`, `app/Enums/AiProvider.php` (`apiKey()`, `apiKeyEnvVariable()`), `app/Models/{AiModel,AiSetting}.php`, `app/Services/AI/{AiConfigurationService,AiClientService}.php`, `app/Exceptions/{AiNotConfiguredException,GenerateReplyException}.php`, `app/Http/Controllers/AiSettingsController.php`, `app/Http/Requests/{AiModelRequest,TestAiConnectionRequest}.php`, `resources/views/settings/ai-config.blade.php`.
+- **Tes diubah:** `tests/Pest.php` (helper `useAiApiKey`), `tests/Feature/Ai/*` (semua yang memakai key), `tests/Feature/ModelData/{EncryptedCastsTest,SchemaTest}.php` (dua tes cast terenkripsi `api_key` diganti tes "kolom tidak ada").
+- **SDD direvisi langsung:** lihat tabel di `KEPUTUSAN.md` (04, T3/SDD, 11, T1/SDD, 09.5, 10.5, 06, 00).
+- **Perintah untuk pemilik:** isi key di `.env` (mis. `OPENAI_API_KEY=...`), `php artisan migrate`, `php artisan config:clear`, `php artisan test --filter=Ai`, `php artisan test --filter=ModelData`, `vendor/bin/pint --test`. **Bila DB lokal sudah berisi key di `ai_models.api_key`, salin ke `.env` dulu sebelum `migrate`** (kolom dihapus tanpa menyalin).
+- **Belum dijalankan/diuji.**

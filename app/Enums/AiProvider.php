@@ -32,6 +32,27 @@ enum AiProvider: string
         };
     }
 
+    /**
+     * The API key from .env (config/ai.php); never read from the database.
+     */
+    public function apiKey(): ?string
+    {
+        $key = config("ai.providers.{$this->value}.api_key");
+
+        return filled($key) ? (string) $key : null;
+    }
+
+    public function apiKeyEnvVariable(): string
+    {
+        return match ($this) {
+            self::OpenAi => 'OPENAI_API_KEY',
+            self::OpenRouter => 'OPENROUTER_API_KEY',
+            self::Anthropic => 'ANTHROPIC_API_KEY',
+            self::Gemini => 'GEMINI_API_KEY',
+            self::Ollama => 'OLLAMA_API_KEY',
+        };
+    }
+
     public function defaultModel(): string
     {
         return match ($this) {

@@ -50,7 +50,7 @@ function something()
 }
 
 /**
- * Create an `ai_models` row that is the active default, with a stored API key.
+ * Create an `ai_models` row that is the active default.
  *
  * @param  array<string, mixed>  $overrides
  */
@@ -59,10 +59,20 @@ function createDefaultAiModel(array $overrides = []): App\Models\AiModel
     return App\Models\AiModel::create(array_merge([
         'name' => 'Primary',
         'provider' => App\Enums\AiProvider::OpenAi,
-        'api_key' => 'sk-test-key',
         'model' => 'gpt-4o',
         'max_tokens' => 4000,
         'is_default' => true,
         'enabled' => true,
     ], $overrides));
+}
+
+/**
+ * Set the .env API key of every AI provider (null = key missing). Keys are
+ * read from config/ai.php only; they are never stored in the database.
+ */
+function useAiApiKey(?string $key = 'sk-test-key'): void
+{
+    foreach (App\Enums\AiProvider::cases() as $provider) {
+        config(["ai.providers.{$provider->value}.api_key" => $key]);
+    }
 }

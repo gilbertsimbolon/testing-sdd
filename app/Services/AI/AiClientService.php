@@ -23,7 +23,7 @@ class AiClientService implements AiClientInterface
         }
 
         if (! $this->configuration->isConfigured()) {
-            throw AiNotConfiguredException::missingApiKey();
+            throw AiNotConfiguredException::missingApiKey($this->configuration->getProvider());
         }
 
         try {

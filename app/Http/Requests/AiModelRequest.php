@@ -23,7 +23,6 @@ class AiModelRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'provider' => ['required', Rule::enum(AiProvider::class)],
-            'api_key' => ['nullable', 'string', 'max:1000'],
             'base_url' => ['nullable', 'url', 'max:255'],
             'model' => ['nullable', 'string', 'max:255'],
             'temperature' => ['required', 'numeric', 'between:0,2'],
@@ -38,18 +37,14 @@ class AiModelRequest extends FormRequest
     }
 
     /**
-     * Validated attributes ready to persist. A blank API key is dropped so the
-     * stored key is kept (an empty input means "keep the current key").
+     * Validated attributes ready to persist. There is no API key here: keys
+     * come from .env only.
      *
      * @return array<string, mixed>
      */
     public function modelAttributes(): array
     {
         $data = $this->validated();
-
-        if (blank($data['api_key'] ?? null)) {
-            unset($data['api_key']);
-        }
 
         $data['enabled'] = $this->boolean('enabled', true);
         $data['status'] = PublishStatus::Published->value;

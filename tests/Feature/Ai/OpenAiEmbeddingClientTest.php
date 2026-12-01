@@ -8,10 +8,12 @@ use Illuminate\Support\Facades\Http;
 
 beforeEach(function () {
     Http::preventStrayRequests();
+    useAiApiKey('sk-test-key');
 });
 
-test('embeddings are only available for openai and openrouter with a key', function (AiProvider $provider, ?string $key, bool $available) {
-    createDefaultAiModel(['provider' => $provider, 'api_key' => $key]);
+test('embeddings are only available for openai and openrouter with a key in .env', function (AiProvider $provider, ?string $key, bool $available) {
+    useAiApiKey($key);
+    createDefaultAiModel(['provider' => $provider]);
 
     expect(app(EmbeddingClientInterface::class)->isAvailable())->toBe($available);
 })->with([
@@ -50,7 +52,8 @@ test('vectors are returned in input order even when the provider shuffles them',
         ['index' => 1, 'embedding' => ['0.3', 0.4]],
         ['index' => 0, 'embedding' => [0.1, 0.2]],
     ]])]);
-    createDefaultAiModel(['api_key' => 'sk-embed']);
+    useAiApiKey('sk-embed');
+    createDefaultAiModel();
 
     $vectors = app(EmbeddingClientInterface::class)->embed(['pertama', 'kedua']);
 

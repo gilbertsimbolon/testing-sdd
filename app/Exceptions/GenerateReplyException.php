@@ -67,7 +67,7 @@ class GenerateReplyException extends RuntimeException
     public static function authError(?string $providerMessage = null, ?Throwable $previous = null): self
     {
         return new AiResponseException(
-            'API key AI ditolak oleh penyedia layanan (mis. "API-key is blocked" / HTTP 401). Perbarui API key yang valid di AI Settings → Advanced → AI Models, lalu coba Generate lagi.',
+            'API key AI ditolak oleh penyedia layanan (mis. "API-key is blocked" / HTTP 401). Perbarui API key yang valid di file .env server (mis. OPENAI_API_KEY), lalu coba Generate lagi.',
             'AI_AUTH_ERROR',
             ['fix' => 'update_api_key', 'provider_message' => $providerMessage],
             $previous,
@@ -77,7 +77,7 @@ class GenerateReplyException extends RuntimeException
     public static function quotaExceeded(?string $providerMessage = null, ?Throwable $previous = null): self
     {
         return new AiResponseException(
-            'Kuota atau saldo penyedia layanan AI sudah habis. Isi ulang saldo/kuota pada akun penyedia, atau ganti API key di AI Settings → Advanced → AI Models.',
+            'Kuota atau saldo penyedia layanan AI sudah habis. Isi ulang saldo/kuota pada akun penyedia, atau ganti API key di file .env server.',
             'AI_QUOTA_EXCEEDED',
             ['fix' => 'top_up_or_change_key', 'provider_message' => $providerMessage],
             $previous,

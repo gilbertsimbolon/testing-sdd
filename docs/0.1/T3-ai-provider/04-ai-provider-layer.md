@@ -5,6 +5,8 @@
 > `app/Exceptions/*`, `config/{ai,ai_pricing}.php`, `app/Services/Reports/AiCostEstimator.php`, `app/Providers/AppServiceProvider.php`,
 > migrasi `ai_settings`, `ai_models`, `migrate_ai_setting_to_ai_models`.
 
+> **Revisi pemilik (G25): API key AI hanya ada di `.env`, per provider (`config/ai.php` → `providers.<provider>.api_key`). Key tidak dinamis: tidak disimpan di database (kolom `api_key` dihapus dari `ai_models` dan `ai_settings`), tidak bisa diisi/diubah dari UI, dan tidak dienkripsi dengan `APP_KEY`. Hanya provider, model, dan parameter lain yang dikelola di `ai_models`.**
+
 Lapisan ini **agnostik provider**. Pemanggil memakai `AiClientService` (diikat sebagai
 `AiClientInterface`); menambah provider = menambah case enum `AiProvider` + satu adapter,
 **bukan** percabangan string di tempat pemanggilan.
@@ -25,11 +27,23 @@ Lapisan ini **agnostik provider**. Pemanggil memakai `AiClientService` (diikat s
 me-resolve dari container. Kontrak: `AiProviderAdapterInterface { chat(array $messages, AiSettingsData): AiChatResponse;
 testConnection(AiSettingsData): AiConnectionTestResult }`.
 
+### 4.1a API key per provider (hanya `.env`)
+
+| Provider | Variabel `.env` | Config |
+|---|---|---|
+| `openai` | `OPENAI_API_KEY` | `ai.providers.openai.api_key` |
+| `openrouter` | `OPENROUTER_API_KEY` | `ai.providers.openrouter.api_key` |
+| `anthropic` | `ANTHROPIC_API_KEY` | `ai.providers.anthropic.api_key` |
+| `gemini` | `GEMINI_API_KEY` | `ai.providers.gemini.api_key` |
+| `ollama` | `OLLAMA_API_KEY` | `ai.providers.ollama.api_key` |
+
+`AiProvider::apiKey()` membaca config itu (kosong → `null`); `AiProvider::apiKeyEnvVariable()` memberi nama variabelnya. Halaman 4.7 hanya menampilkan nama variabel dan status "Terisi/Belum diisi" per provider, serta lencana peringatan pada konfigurasi yang key-nya belum diisi. Mengganti key = mengubah `.env` (dan `php artisan config:clear` bila konfigurasi di-cache). Key tidak dilog, tidak dirender, dan tidak ada di DB.
+
 ---
 
 ## 4.2 DTO
 
-- **`AiSettingsData`** (immutable): `provider, apiKey?, baseUrl, model, temperature(float), maxTokens(int), timeout(int), enabled(bool),
+- **`AiSettingsData`** (immutable): `provider, apiKey?` (diisi dari `.env`, bukan dari DB), baseUrl, model, temperature(float), maxTokens(int), timeout(int), enabled(bool),
   topP?, reasoningEffort?, presencePenalty?, frequencyPenalty?, responseFormat?(string 'text'|'json')`.
 - **`AiChatResponse`**: `content(string), usage(array)=[], model?`; `toArray()` → `{content, usage, model}`.
 - **`AiConnectionTestResult`**: `status(AiConnectionStatus), message`; `make(status, message=defaultMessage)`;
@@ -48,7 +62,7 @@ Dibaca sekali per request/job (memo `loaded`). **Sumber efektif** = `AiModel::de
 | Getter | Nilai |
 |---|---|
 | `getProvider()` | `setting.provider ?? AiProvider::OpenAi` |
-| `getApiKey()` | `setting.api_key` |
+| `getApiKey()` | **`getProvider()->apiKey()`** = `config("ai.providers.{provider}.api_key")` dari `.env`; string kosong dianggap tidak ada (`null`). Tidak pernah dibaca dari DB |
 | `getBaseUrl()` | `setting.base_url ?: provider.defaultBaseUrl()` |
 | `getModel()` | `setting.model ?: provider.defaultModel()` |
 | `getTemperature()` | `(float)(setting.temperature ?? 0.3)` |
@@ -61,12 +75,12 @@ Dibaca sekali per request/job (memo `loaded`). **Sumber efektif** = `AiModel::de
 `toSettingsData()` merangkai semuanya menjadi `AiSettingsData`.
 
 **Fakta penting (diverifikasi dengan `grep`):**
-- `AiConfigurationService::save()` (menulis hanya ke `AiSetting`) **tidak dipanggil dari mana pun** di `app/`, `routes/`, `resources/`.
+- `AiConfigurationService::save()` (menulis hanya ke `AiSetting`) **tidak dipanggil dari mana pun** di `app/`, `routes/`, `resources/`. Pada bangun ulang metode ini **tidak dibuat** (G19); `AiConfigurationService` tidak punya jalur tulis.
 - Halaman *Settings → AI Configuration* (`AiSettingsController`) menulis ke **`ai_models`**, yaitu baris
   yang benar-benar dibaca. Jadi pada kode saat ini baca dan tulis menuju baris yang sama.
 - `ai_settings` hanya hidup sebagai tabel lama dan cadangan baca; migrasi
   `2026_07_28_152300_migrate_ai_setting_to_ai_models` menyalin baris `ai_settings` pertama (jika ada) ke
-  `ai_models` sebagai `name='Migrated Default'`, `is_default=true`, dengan `api_key` mentah (`getRawOriginal`, tetap terenkripsi),
+  `ai_models` sebagai `name='Migrated Default'`, `is_default=true`, (tanpa `api_key`: key tidak lagi disimpan di DB, G25),
   `status='published'`, `version=1`.
 - **Catatan terhadap CLAUDE.md:** peringatan "dua tabel yang tidak sinkron" di CLAUDE.md menggambarkan keadaan
   sebelum halaman `ai-config` dialihkan ke `AiModel`. Pada kode saat ini jebakan itu hanya tersisa sebagai
@@ -78,7 +92,7 @@ Dibaca sekali per request/job (memo `loaded`). **Sumber efektif** = `AiModel::de
 
 - `chat(array $messages): array`:
   1. `!config.isEnabled()` → `AiNotConfiguredException::disabled()` ("AI is not enabled. An administrator must enable it in Settings > AI Configuration.")
-  2. `!config.isConfigured()` → `AiNotConfiguredException::missingApiKey()` ("AI provider API key is not configured. An administrator must set it in Settings > AI Configuration.")
+  2. `!config.isConfigured()` → `AiNotConfiguredException::missingApiKey(provider)` ("AI provider API key is not configured. Set {ENV_VARIABLE} in the server .env file.", mis. `OPENAI_API_KEY`)
   3. `factory.make(provider).chat(messages, settings)` → `->toArray()`.
   4. Exception apa pun: log `error` (`provider`, `message`) lalu lempar ulang.
 - `json(array $messages): array`: `chat()` lalu `cleanJson(content)` (trim; buang awalan ```` ```json ````/```` ``` ```` dan akhiran ```` ``` ````),
@@ -142,8 +156,8 @@ Kode galat dan pesan (Indonesia) yang dirender ke pengguna:
 | `AI_PROVIDER_ERROR` | Layanan AI sedang tidak tersedia atau mengembalikan respons yang tidak valid. Silakan coba lagi sebentar lagi. |
 | `AI_TIMEOUT` | AI membutuhkan waktu terlalu lama untuk merespons. Silakan coba lagi. |
 | `AI_RESPONSE_TRUNCATED` | Balasan AI terpotong sebelum selesai. Naikkan "Max Tokens" pada model di AI Settings → Advanced → AI Models (disarankan 2048 atau lebih), lalu coba Generate lagi. — details `{fix:'increase_max_tokens'}` |
-| `AI_AUTH_ERROR` | API key AI ditolak oleh penyedia layanan (mis. "API-key is blocked" / HTTP 401). Perbarui API key yang valid di AI Settings → Advanced → AI Models, lalu coba Generate lagi. — details `{fix:'update_api_key', provider_message}` |
-| `AI_QUOTA_EXCEEDED` | Kuota atau saldo penyedia layanan AI sudah habis. Isi ulang saldo/kuota pada akun penyedia, atau ganti API key di AI Settings → Advanced → AI Models. — details `{fix:'top_up_or_change_key', provider_message}` |
+| `AI_AUTH_ERROR` | API key AI ditolak oleh penyedia layanan (mis. "API-key is blocked" / HTTP 401). Perbarui API key yang valid di file .env server (mis. OPENAI_API_KEY), lalu coba Generate lagi. — details `{fix:'update_api_key', provider_message}` |
+| `AI_QUOTA_EXCEEDED` | Kuota atau saldo penyedia layanan AI sudah habis. Isi ulang saldo/kuota pada akun penyedia, atau ganti API key di file .env server. — details `{fix:'top_up_or_change_key', provider_message}` |
 
 `AiResponseException extends GenerateReplyException` (konstruktor `message, errorCode='AI_PROVIDER_ERROR', details, previous`).
 `EmbeddingException`: `notConfigured` ("No OpenAI-compatible AI provider is configured, so embeddings cannot be generated."),
@@ -163,33 +177,33 @@ Dua panel: form tambah/ubah (kiri), daftar konfigurasi (kanan) dengan Activate/E
 |---|---|---|
 | index | `GET /` | `editing = ?edit=ID` → `findOrNew`; `models` urut `is_default` desc, `name` asc; kirim `providers=AiProvider::cases()`, `responseFormats=ResponseFormat::cases()` |
 | store | `POST /` | validasi (lihat bawah); `AiModel::create`; jika `is_default` dicentang **atau belum ada default sama sekali** → `markAsDefault()`. Flash: "Konfigurasi AI berhasil ditambahkan." |
-| update | `PUT /{aiModel}` | **`api_key` kosong → dibuang dari data (pertahankan nilai lama)**; update; `is_default` dicentang → `markAsDefault()`. Flash: "Konfigurasi AI berhasil diperbarui." |
+| update | `PUT /{aiModel}` | update (tidak ada `api_key`; field itu diabaikan); `is_default` dicentang → `markAsDefault()`. Flash: "Konfigurasi AI berhasil diperbarui." |
 | activate | `POST /{aiModel}/activate` | set `enabled=true` + `markAsDefault()`. Flash: `"{name}" kini menjadi provider AI yang aktif.` |
 | destroy | `DELETE /{aiModel}` | bila baris itu default **dan** jumlah baris >1 → error "Aktifkan konfigurasi lain terlebih dahulu sebelum menghapus yang sedang aktif."; selain itu hapus. Flash: "Konfigurasi AI dihapus." |
 | test | `POST /test-connection` | lihat bawah |
 
 `markAsDefault()`: semua baris lain `is_default=false`, baris ini `true`.
 
-**Validasi `validated()`**: `name` required string ≤255; `provider` required `Rule::enum(AiProvider)`; `api_key` nullable string ≤1000;
+**Validasi `validated()`**: `name` required string ≤255; `provider` required `Rule::enum(AiProvider)`;
 `base_url` nullable url ≤255; `model` nullable string ≤255; `temperature` required numeric 0..2; `top_p` nullable numeric 0..1;
 `max_tokens` required integer 1..1.000.000; `reasoning_effort` nullable string ≤50; `presence_penalty`/`frequency_penalty` nullable numeric −2..2;
 `response_format` required `Rule::enum(ResponseFormat)`; `timeout` required integer 1..600. Lalu `enabled = boolean('enabled', true)` dan `status = 'published'`.
 
-**Test connection**: validasi `provider` (enum, required), `api_key`, `base_url` (url), `model`, `temperature` 0..2, `max_tokens` 1..1.000.000,
-`timeout` 1..600, `ai_model_id` (exists di `ai_models`). Key = input terisi, atau `api_key` baris `ai_model_id`; tetap kosong → HTTP 422 `{success:false, message:"API Key belum diisi."}`.
+**Test connection**: validasi `provider` (enum, required), `base_url` (url), `model`, `temperature` 0..2, `max_tokens` 1..1.000.000,
+`timeout` 1..600, `ai_model_id` (exists di `ai_models`). Key = `.env` milik provider yang dipilih (`AiProvider::apiKey()`); kosong → HTTP 422 `{success:false, message:"API Key belum diisi di file .env ({ENV_VARIABLE})."}`. `ai_model_id` hanya dipakai untuk mengambil `base_url`/`model` baris itu.
 `AiSettingsData` dibentuk dengan default: baseUrl = input ?? baris ?? default provider; model idem; temperature 0.3; maxTokens 2048; timeout 60; `enabled=true`.
 Respons `result.toArray()` dengan HTTP 200 bila sukses, **422** bila gagal.
 
 ### Model `AiModel` / `AiSetting`
-`AiModel` fillable: `name, provider, api_key, base_url, model, temperature, top_p, max_tokens, reasoning_effort, presence_penalty,
-frequency_penalty, response_format, timeout, is_default, enabled, status, version`. Cast: `provider→AiProvider`, **`api_key→encrypted`**,
-float/int/bool, `response_format→ResponseFormat`, `status→PublishStatus`. `api_key` `hidden`. Relasi `aiLogs()` hasMany.
-`AiSetting` fillable: `provider, api_key, base_url, model, temperature, max_tokens, timeout, enabled` dengan `api_key` terenkripsi dan `hidden`.
+`AiModel` fillable: `name, provider, base_url, model, temperature, top_p, max_tokens, reasoning_effort, presence_penalty,
+frequency_penalty, response_format, timeout, is_default, enabled, status, version`. Cast: `provider→AiProvider`,
+float/int/bool, `response_format→ResponseFormat`, `status→PublishStatus`. Tidak ada kolom/cast `api_key`. Relasi `aiLogs()` hasMany.
+`AiSetting` fillable: `provider, base_url, model, temperature, max_tokens, timeout, enabled` (tanpa `api_key`).
 
-Kolom tabel `ai_models`: `name`, `provider` (default `openai`), `api_key` (text null), `base_url`, `model`, `temperature` (decimal 3,2 default 0.3),
+Kolom tabel `ai_models`: `name`, `provider` (default `openai`), `base_url`, `model`, `temperature` (decimal 3,2 default 0.3),
 `top_p` (3,2 null), `max_tokens` (uint default 1200), `reasoning_effort`, `presence_penalty` (3,2 null), `frequency_penalty` (3,2 null),
 `response_format` (default `text`), `timeout` (uint default 60), `is_default` (bool false), `enabled` (bool true), `status` (default `published`), `version` (uint 1), timestamps.
-`ai_settings`: `provider` (default openai), `api_key`, `base_url`, `model`, `temperature` (3,2 0.3), `max_tokens` (uint 1200), `timeout` (uint 60), `enabled` (bool **false**), timestamps.
+`ai_settings`: `provider` (default openai), `base_url`, `model`, `temperature` (3,2 0.3), `max_tokens` (uint 1200), `timeout` (uint 60), `enabled` (bool **false**), timestamps.
 
 > Catatan: default kolom `max_tokens` 1200, tetapi nilai efektif tidak pernah di bawah 2048 (4.3).
 
@@ -198,7 +212,7 @@ Kolom tabel `ai_models`: `name`, `provider` (default `openai`), `api_key` (text 
 ## 4.8 Embedding (`OpenAiEmbeddingClient`, `EmbeddingClientInterface`)
 
 Diikat `EmbeddingClientInterface → OpenAiEmbeddingClient`. Kontrak: `embed(array $texts): array`, `embedOne(string)`, `isAvailable()`, `model()`.
-- `isAvailable()`: API key terisi **dan** provider aktif ∈ {`OpenAi`, `OpenRouter`}. Tidak ada rahasia terpisah; memakai key + base URL provider aktif.
+- `isAvailable()`: API key `.env` provider aktif terisi **dan** provider aktif ∈ {`OpenAi`, `OpenRouter`}. Tidak ada rahasia terpisah; memakai key `.env` + base URL provider aktif.
 - `model()`: `config('ai.embeddings.model')` (default `text-embedding-3-small`); bila provider `OpenRouter` dan nama tanpa `/` → awalan `openai/`.
 - `embed(texts)`: kosong → `[]`; tidak tersedia → `EmbeddingException::notConfigured`; `POST {baseUrl}/embeddings` `{model, input: texts}`,
   bearer, `timeout(config.getTimeout())`; kegagalan transport/HTTP → `providerFailure("HTTP {status} {500 char awal body}")`; `data` kosong/bukan array → `malformedResponse`;
@@ -218,6 +232,7 @@ Saklar `config/ai.php` (semua non-rahasia):
 | `kb.min_combined_score` | `AI_KB_MIN_COMBINED_SCORE` | `0.15` |
 | `kb.product_match_boost` | `AI_KB_PRODUCT_MATCH_BOOST` | `0.10` |
 
+Key rahasia provider (4.1a) berada di `ai.providers.*.api_key`, bukan di tabel saklar ini.
 Penggunaan saklar ini dijelaskan di dokumen 05.
 
 ---
@@ -248,10 +263,10 @@ Urutan array dipertahankan agar `gpt-5.5-mini` diperiksa sebelum `gpt-5.5`, dan 
 1. Dengan baris `ai_models` default `provider=anthropic`, `chat()` mengirim `POST {base}/v1/messages` berisi `system` hasil gabungan pesan system, tanpa pesan `system` di `messages`.
 2. Dengan provider `gemini`, role `assistant` dipetakan ke `model`, dan kunci API dikirim sebagai header `x-goog-api-key` (bukan query).
 3. `max_tokens` tersimpan 500 → request mengirim 2048; tersimpan 4000 → 4000.
-4. Tidak ada baris sama sekali → `AiNotConfiguredException::disabled()`. Ada baris tetapi `api_key` kosong → `missingApiKey()`.
+4. Tidak ada baris sama sekali → `AiNotConfiguredException::disabled()`. Ada baris tetapi key `.env` provider-nya kosong → `missingApiKey(provider)` (menyebut nama variabel, mis. `ANTHROPIC_API_KEY`).
 5. Respons JSON dibungkus ```` ```json ```` tetap ter-decode oleh `json()`; JSON rusak → `RuntimeException`.
-6. Mengosongkan input API key saat mengubah konfigurasi **tidak** menghapus key tersimpan; key tidak pernah muncul di HTML, log, atau respons.
+6. Key hanya dibaca dari `.env`: tabel `ai_models`/`ai_settings` tidak punya kolom `api_key`; form tidak punya input key (field `api_key` yang dikirim diabaikan); halaman hanya menampilkan nama variabel dan status "Terisi/Belum diisi"; key tidak pernah muncul di HTML, log, atau respons.
 7. Menghapus konfigurasi default saat masih ada konfigurasi lain ditolak dengan pesan di 4.7.
 8. Tes koneksi memakai probe berbeda untuk OpenRouter (`/auth/key`), Anthropic (`/v1/models`), selain itu `/models`; HTTP 401 → `invalid_api_key`, 404 → `invalid_base_url`.
 9. Embedding hanya tersedia untuk provider `openai`/`openrouter`; lainnya melempar `EmbeddingException::notConfigured`.
-10. Mengganti `APP_KEY` pada database berisi kunci terenkripsi membuat `api_key` tak terbaca — dilarang di lingkungan berisi data.
+10. Mengganti key AI = mengubah `.env` (lalu muat ulang konfigurasi/restart worker); tidak ada UI untuk itu. `APP_KEY` tidak lagi memengaruhi key AI (tetap memengaruhi token Gmail dan `client_secret`).

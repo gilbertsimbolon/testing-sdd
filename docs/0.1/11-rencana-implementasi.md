@@ -23,7 +23,7 @@
 - **Selesai bila:** `composer test` hijau pada kerangka kosong; container `app` healthy di `/up`.
 
 ### T1 — Model data
-- 76 migrasi sesuai 01 (urutan kronologis; hasil akhir identik dengan dump), model, enum, `casts` terenkripsi (`api_key`, token Gmail, `client_secret`), `resolveRouteBinding` `Conversation`.
+- 76 migrasi sesuai 01 (urutan kronologis; hasil akhir identik dengan dump), model, enum, `casts` terenkripsi (token Gmail, `client_secret`; **bukan** `api_key` AI: key AI hanya di `.env`, G25), `resolveRouteBinding` `Conversation`.
 - **Selesai bila:** `migrate:fresh` menghasilkan skema yang sama dengan 01 (cocokkan indeks unik `conversations.ghl_conversation_id`, `messages.gmail_message_id`, `messages.ghl_message_id`, `analyses.conversation_id`, `conversation_cases.conversation_id`, `workflow_executions.conversation_id`).
 
 ### T2 — Autentikasi, peran, izin
@@ -33,7 +33,7 @@
 
 ### T3 — Lapisan provider AI
 - `AiProvider`, DTO, `AiProviderFactory`, 3 keluarga adapter, `AiConfigurationService` (lantai 2048 token, sumber `AiModel::default() ?? AiSetting::current()`), `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `OpenAiEmbeddingClient`, `AiCostEstimator` (04).
-- Halaman *Settings → AI Configuration* menulis ke `ai_models` (04.7).
+- Halaman *Settings → AI Configuration* menulis ke `ai_models` (04.7), tanpa input key. **API key AI hanya di `.env` per provider (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`; 04.1a), tidak disimpan di DB (G25).**
 - **Selesai bila:** kriteria 04.10 lolos (uji dengan `Http::fake`).
 
 ### T4 — Integrasi Gmail

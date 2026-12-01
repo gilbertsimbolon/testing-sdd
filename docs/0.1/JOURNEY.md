@@ -153,6 +153,20 @@
 - **Revisi SDD yang diusulkan:** tidak ada.
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 6b — T3 ai-provider (revisi pemilik: API key hanya di .env)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  perbaiki bagian ini dan revisi docs sdd nya. AI Key itu hanya ada di .env jadi tidak dinamis dan tidak disimpan di database
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik, menyusul pertanyaan "apakah API AI nya ada di bagian .env.example?".
+- **Keluaran agen (ringkas):** key AI dipindah ke `.env` per provider (`config/ai.php`, `.env.example`), kolom `api_key` dihapus lewat migrasi baru, halaman tanpa input key, tes dan SDD (04, T3, 11, T1, 09.5, 10.5, 06, 00) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V7, G25 (asumsi: hanya key yang pindah ke env; satu variabel per provider).
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

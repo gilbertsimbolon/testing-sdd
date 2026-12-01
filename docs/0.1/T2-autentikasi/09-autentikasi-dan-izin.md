@@ -76,7 +76,7 @@ Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureU
 
 | Rahasia | Penyimpanan | Perlindungan |
 |---|---|---|
-| `ai_models.api_key`, `ai_settings.api_key` | DB | cast `encrypted` (APP_KEY), `$hidden`, tidak pernah di-render; input kosong = pertahankan |
+| API key AI (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`) | `.env` saja | `config/ai.php`; tidak disimpan di DB (tidak ada kolom `api_key`), tidak dapat diubah dari UI, tidak pernah di-render/dilog; halaman AI Configuration hanya menampilkan status "Terisi/Belum diisi" (G25) |
 | `gmail_accounts.access_token/refresh_token` | DB | `encrypted`, `$hidden` |
 | `gmail_settings.client_secret` | DB | `encrypted`, `$hidden`; form tak menampilkan; kosong = pertahankan |
 | `GHL_API_KEY` | `.env` saja | hanya di header `Authorization`; log hanya fingerprint 12 hex + panjang; `redactSensitive()` pada log payload/respons |

@@ -49,10 +49,11 @@ Kendala host (dari `DEPLOY.md`): port 8080 dipakai cadvisor stack lain; pakai 80
 | Mail | `MAIL_MAILER=log`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` |
 | Gmail | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI="${APP_URL}/settings/gmail/callback"`, `GMAIL_SYNC_INTERVAL_SECONDS=30`, `GMAIL_HISTORY_MAX_RESULTS=100` (hanya fallback; DB menang) |
 | GHL | `GHL_BASE_URL`, `GHL_API_KEY`, `GHL_LOCATION_ID`, `GHL_CONVERSATION_PROVIDER_ID`, `GHL_API_VERSION=2021-07-28`, `GHL_CONVERSATIONS_API_VERSION=2021-04-15`, `GHL_TIMEOUT=10`, `GHL_CONNECT_TIMEOUT=5`, `GHL_RETRY_TIMES=2` |
-| AI (non-rahasia) | `AI_EMBEDDINGS_ENABLED`, `AI_EMBEDDINGS_MODEL`, `AI_EMBEDDINGS_BATCH_SIZE`, `AI_CASE_ANALYSIS_ENABLED`, `AI_KB_SEMANTIC_RETRIEVAL`, `AI_KB_*` (04.8) — **provider/API key AI tidak pernah di env**, hanya DB |
+| AI (rahasia) | `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY` — **hanya di `.env`**, tidak pernah di DB/UI (04.1a) |
+| AI (non-rahasia) | `AI_EMBEDDINGS_ENABLED`, `AI_EMBEDDINGS_MODEL`, `AI_EMBEDDINGS_BATCH_SIZE`, `AI_CASE_ANALYSIS_ENABLED`, `AI_KB_SEMANTIC_RETRIEVAL`, `AI_KB_*` (04.8) — provider/model/parameter AI ada di DB (`ai_models`); **API key AI hanya di env** (baris di atas) |
 | Produksi tambahan (DEPLOY.md) | `LOG_CHANNEL=stderr` (**wajib**: `entrypoint.sh` menjalankan artisan sebagai root sementara Apache sebagai www-data; log berbasis file meninggalkan `laravel.log` milik root dan semua request web berikutnya 500) |
 
-Aturan yang mengikat (CLAUDE.md): **baris DB menang atas env** untuk Gmail dan AI; jangan menambah "perbaikan" berbasis env untuk hal yang otoritatifnya DB. Cadangan `.env` bernama **`.env.backup`** (`.env.bak` tidak di-gitignore dan akan ter-commit).
+Aturan yang mengikat (CLAUDE.md): **baris DB menang atas env** untuk Gmail dan parameter AI (provider, model); **API key AI sebaliknya hanya di env** (G25); jangan menambah "perbaikan" berbasis env untuk hal yang otoritatifnya DB. Cadangan `.env` bernama **`.env.backup`** (`.env.bak` tidak di-gitignore dan akan ter-commit).
 
 ## 10.6 Provisioning dan redeploy (ringkas dari `DEPLOY.md`)
 

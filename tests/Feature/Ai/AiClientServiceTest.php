@@ -2,7 +2,6 @@
 
 use App\Enums\AiProvider;
 use App\Exceptions\AiNotConfiguredException;
-use App\Models\AiModel;
 use App\Services\AI\Adapters\AnthropicAdapter;
 use App\Services\AI\Adapters\GeminiAdapter;
 use App\Services\AI\Adapters\OllamaAdapter;
@@ -17,6 +16,7 @@ use Illuminate\Support\Sleep;
 
 beforeEach(function () {
     Http::preventStrayRequests();
+    useAiApiKey('sk-test-key');
 });
 
 function openAiReply(string $content = 'Halo'): array
@@ -52,11 +52,12 @@ test('a disabled default model means AI is not enabled', function () {
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 })->throws(AiNotConfiguredException::class, 'AI is not enabled');
 
-test('an enabled model without an api key reports the missing key', function () {
-    createDefaultAiModel(['api_key' => null]);
+test('an enabled model without an api key in .env reports which variable to set', function () {
+    useAiApiKey(null);
+    createDefaultAiModel(['provider' => AiProvider::Anthropic]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
-})->throws(AiNotConfiguredException::class, 'API key is not configured');
+})->throws(AiNotConfiguredException::class, 'Set ANTHROPIC_API_KEY in the server .env file.');
 
 test('openai compatible request carries bearer token, filtered payload and the usage', function () {
     Http::fake(['api.openai.com/v1/chat/completions' => Http::response(openAiReply('  Halo  '))]);
@@ -232,15 +233,17 @@ test('json rejects content that is not valid json', function () {
     app(AiClientInterface::class)->json([['role' => 'user', 'content' => 'Hi']]);
 })->throws(RuntimeException::class, 'AI provider returned invalid JSON');
 
-test('the stored key is never present in an error that leaves the client', function () {
+test('the .env key is never present in an error that leaves the client', function () {
     Http::fake(['api.openai.com/*' => Http::response(['error' => ['message' => 'bad key']], 401)]);
-    createDefaultAiModel(['api_key' => 'sk-super-secret']);
+    useAiApiKey('sk-super-secret');
+    createDefaultAiModel();
 
     try {
         app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
+        $this->fail('Expected a RequestException.');
     } catch (RequestException $e) {
         expect($e->getMessage())->not->toContain('sk-super-secret');
     }
 
-    expect(AiModel::first()->toArray())->not->toHaveKey('api_key');
+    Http::assertSent(fn (Request $request) => $request->header('Authorization') === ['Bearer sk-super-secret']);
 });

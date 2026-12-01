@@ -63,9 +63,22 @@
                                 </select>
                             </div>
                             <div class="mb-3">
-                                <label class="form-label" for="api_key">API Key</label>
-                                <input class="form-control" type="password" id="api_key" name="api_key" autocomplete="off"
-                                       placeholder="{{ $editing->exists && filled($editing->api_key) ? 'Tersimpan. Kosongkan untuk mempertahankan.' : 'Masukkan API key' }}">
+                                <label class="form-label">API Key</label>
+                                <div class="form-text mt-0 mb-2">
+                                    API key tidak disimpan di database dan tidak bisa diubah dari halaman ini. Isi lewat file <code>.env</code> server, lalu muat ulang konfigurasi.
+                                </div>
+                                <ul class="list-unstyled small mb-0">
+                                    @foreach ($providers as $provider)
+                                        <li>
+                                            <code>{{ $provider->apiKeyEnvVariable() }}</code>
+                                            @if ($keyStatus[$provider->value])
+                                                <span class="badge text-bg-success">Terisi</span>
+                                            @else
+                                                <span class="badge text-bg-warning">Belum diisi</span>
+                                            @endif
+                                        </li>
+                                    @endforeach
+                                </ul>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label" for="base_url">Base URL</label>
@@ -147,6 +160,9 @@
                                     @if ($item->is_default)
                                         <span class="badge text-bg-success">Aktif</span>
                                     @endif
+                                    @unless ($keyStatus[$item->provider->value])
+                                        <span class="badge text-bg-warning">API key belum diisi di .env</span>
+                                    @endunless
                                     @unless ($item->enabled)
                                         <span class="badge text-bg-secondary">Nonaktif</span>
                                     @endunless

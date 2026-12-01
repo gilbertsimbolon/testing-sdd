@@ -63,3 +63,26 @@
 | G22 | T3 | 04.4 | Log `error` di `AiClientService::chat()` hanya membungkus panggilan adapter; galat "AI tidak aktif/key kosong" dilempar tanpa log (itu kondisi konfigurasi, bukan kegagalan provider). `json()` juga menolak hasil decode yang bukan array/objek. |
 | G23 | T3 | 04.3 | `AiConfigurationService` didaftarkan `scoped` (bukan `singleton`) agar memo "sekali per request/job" ikut reset per job antrean; ada `reload()` untuk tes. `AiClientInterface` dan `EmbeddingClientInterface` di-bind di `AppServiceProvider`; kontrak ditaruh di `app/Services/AI/` (tanpa folder dasar baru). |
 | G24 | T3 | 04.5 | Konten Anthropic/Gemini digabung dengan `''` (tanpa pemisah), lalu di-`trim`. Anthropic tidak mengirim `system` bila kosong; Gemini tidak mengirim `systemInstruction` bila kosong. |
+
+## Revisi pemilik setelah T3 (menyimpang dari SDD 04 versi awal)
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V7 | API key AI hanya ada di `.env`: tidak dinamis, tidak disimpan di database, tidak bisa diubah dari UI | Asumsi agen (G25): hanya **key** yang pindah; provider, model, dan parameter lain tetap di `ai_models` dan tetap dikelola lewat halaman AI Configuration. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G25 | T3 | V7 / 04.1a | Satu variabel per provider (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`) di `config/ai.php` → `providers.*.api_key`, karena halaman mengelola beberapa konfigurasi berbeda provider. Kolom `api_key` dihapus dari `ai_models` dan `ai_settings` lewat migrasi baru `2026_12_01_000001_drop_api_key_from_ai_tables` (bukan dengan mengubah migrasi T1 yang mungkin sudah dijalankan pemilik). Cast `encrypted`/`hidden` untuk `api_key` dihapus dari `AiModel` dan `AiSetting`. Halaman tidak punya input key; hanya menampilkan nama variabel + status Terisi/Belum diisi. Test connection memakai key `.env` provider terpilih; bila kosong, 422 `API Key belum diisi di file .env ({VAR}).` `AiNotConfiguredException::missingApiKey()` kini menerima provider dan menyebut variabelnya. Pesan `AI_AUTH_ERROR`/`AI_QUOTA_EXCEEDED` kini mengarah ke file `.env` (bukan AI Settings). Hal ini menggantikan G19 butir "tulis ke `ai_models`" untuk key; G19 (`save()` tidak dibuat) tetap. Data lama: bila ada key tersimpan di DB pada lingkungan yang sudah ber-data, pindahkan manual ke `.env` **sebelum** `migrate` (kolom dihapus tanpa menyalin). |
+
+### Revisi SDD yang diterapkan langsung (V7/G25, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T3-ai-provider/04-ai-provider-layer.md` | catatan revisi di atas, 4.1a (baru), 4.2 (`apiKey`), 4.3 (`getApiKey`, fakta migrasi), 4.4 (`missingApiKey`), 4.6 (pesan auth/quota), 4.7 (update, validasi, test connection, model, kolom), 4.8 (`isAvailable`, catatan saklar), 4.10 (#4, #6, #10) |
+| `T3-ai-provider/SDD.md` | "Yang dibangun", daftar tes |
+| `11-rencana-implementasi.md` | T1 (`casts` terenkripsi), T3 |
+| `T1-model-data/SDD.md` | "Yang dibangun" (`casts` terenkripsi) |
+| `T2-autentikasi/09-autentikasi-dan-izin.md` | 09.5 (tabel rahasia) |
+| `T0-fondasi-deployment/10-konfigurasi-dan-deployment.md` | 10.5 (variabel AI rahasia; aturan "DB menang atas env") |
+| `T8-ai-center/06-ai-center.md` | tabel seeder, catatan idempotensi |
+| `00-pendahuluan.md` | catatan di 0.5 |
