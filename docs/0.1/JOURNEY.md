@@ -387,3 +387,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9n — T6 revisi pemilik (V27)
 - **Prompt (verbatim):** nah buatkan jaraknya atas bawah sedikit jangan terlalu mepet. nah baru ada menu yang ketiga ini buatkan diantara search dan daftar eskalasi yaitu Inbox nah itulah isinya conversation yang sekarang.
 - **Keluaran:** menu Inbox + jarak lebih lega. Keputusan: V27.
+
+### Langkah 9o — T6 revisi pemilik (V28)
+- **Prompt (verbatim):** jangan terlalu besar teks nya. kemudian jaraknya juga ga stabil.
+- **Keluaran:** ukuran teks diperkecil; jarak diseragamkan. Keputusan: V28.

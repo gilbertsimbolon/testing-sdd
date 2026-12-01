@@ -483,3 +483,7 @@ Teks reguler (400). Entri bernama "Daftar Eskalasi" berupa dropdown berisi templ
 ### T6 — Revisi pemilik (V27): menu Inbox dan jarak
 
 Search, **Inbox**, Daftar Eskalasi (ikon saat tertutup, baris saat terbuka); jarak antar baris lebih lega. Berkas: `inbox/index.blade.php`, `app.css`, `InboxPageTest`. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
+
+### T6 — Revisi pemilik (V28): ukuran teks dan jarak menu
+
+Teks lebih kecil, tinggi dan jarak semua baris seragam, aturan CSS ganda digabung. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.

@@ -1044,9 +1044,9 @@ body {
     flex: 0 0 56px;
     flex-direction: column;
     align-items: center;
-    gap: .25rem;
+    gap: .5rem;
     width: 56px;
-    padding: .5rem .25rem;
+    padding: .75rem .25rem;
 }
 
 .inbox-rail-btn {
@@ -1170,23 +1170,27 @@ body {
     }
 }
 
-/* Menu rows under the search bar of the left sidebar (open state), like the rows of the GHL sidebar. */
+
+/* Menu rows of the left sidebar (open state): one size, one height, one gap for every row. */
 
 .inbox-rail-links {
     display: flex;
     flex-direction: column;
-    gap: .4rem;
-    margin-top: 1.25rem;
+    gap: .25rem;
+    margin-top: 1rem;
 }
 
 .inbox-rail-link {
     display: flex;
     align-items: center;
     gap: .6rem;
-    padding: .65rem .75rem;
+    min-height: 2.25rem;
+    padding: .4rem .75rem;
     border-radius: .5rem;
     color: inherit;
+    font-size: .875rem;
     font-weight: 400;
+    line-height: 1.25;
     text-decoration: none;
 }
 
@@ -1196,8 +1200,13 @@ body {
     color: var(--bs-primary);
 }
 
+.inbox-rail-link.is-active {
+    background-color: rgba(var(--bs-primary-rgb), .12);
+    color: var(--bs-primary);
+}
+
 .inbox-rail-link .bx {
-    font-size: 1.15rem;
+    font-size: 1.1rem;
 }
 
 /* "Daftar Eskalasi": a dropdown (details) listing the configured escalation templates. */
@@ -1221,34 +1230,21 @@ body {
 }
 
 .inbox-rail-sub {
-    margin: .4rem 0 .2rem;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+    margin: .25rem 0 0;
     padding: 0 0 0 1.75rem;
     list-style: none;
 }
 
 .inbox-rail-sub .inbox-rail-link {
-    padding: .5rem .75rem;
-    font-size: .9rem;
+    min-height: 2rem;
+    font-size: .8125rem;
 }
 
 .inbox-rail-empty {
-    padding: .4rem .6rem;
+    padding: .4rem .75rem;
     color: var(--app-muted);
-    font-size: .85rem;
-}
-
-.inbox-rail-sub {
-    display: flex;
-    flex-direction: column;
-    gap: .25rem;
-}
-
-.inbox-rail-link.is-active {
-    background-color: rgba(var(--bs-primary-rgb), .12);
-    color: var(--bs-primary);
-}
-
-.inbox-rail-icons {
-    gap: .6rem;
-    padding-top: .75rem;
+    font-size: .8125rem;
 }

@@ -992,6 +992,8 @@ test('Inbox stays visible to users without the escalation permission', function 
 test('the sidebar menu rows have breathing room above and below', function () {
     $css = file_get_contents(public_path('css/app.css'));
 
-    expect($css)->toMatch('/\.inbox-rail-links \{[^}]*gap: \.4rem;[^}]*margin-top: 1\.25rem;/s')
-        ->and($css)->toMatch('/\.inbox-rail-link \{[^}]*padding: \.65rem \.75rem;/s');
+    expect($css)->toMatch('/\.inbox-rail-links \{[^}]*gap: \.25rem;[^}]*margin-top: 1rem;/s')
+        ->and($css)->toMatch('/\.inbox-rail-link \{[^}]*min-height: 2\.25rem;[^}]*padding: \.4rem \.75rem;[^}]*font-size: \.875rem;/s')
+        ->and($css)->toMatch('/\.inbox-rail-sub \{[^}]*gap: \.25rem;/s')
+        ->and(substr_count($css, '.inbox-rail-sub {'))->toBe(1);
 });
