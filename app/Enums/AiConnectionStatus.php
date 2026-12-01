@@ -11,17 +11,4 @@ enum AiConnectionStatus: string
     case Timeout = 'timeout';
     case ProviderUnreachable = 'provider_unreachable';
     case Error = 'error';
-
-    public function defaultMessage(): string
-    {
-        return match ($this) {
-            self::Connected => 'Connected.',
-            self::AuthenticationFailed => 'Authentication Failed.',
-            self::InvalidApiKey => 'Invalid API Key.',
-            self::InvalidBaseUrl => 'Invalid Base URL.',
-            self::Timeout => 'Timeout.',
-            self::ProviderUnreachable => 'Provider Unreachable.',
-            self::Error => 'An unexpected error occurred.',
-        };
-    }
 }

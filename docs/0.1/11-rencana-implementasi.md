@@ -6,7 +6,7 @@
 ## Batasan global (tidak boleh dilanggar)
 
 1. Jangan `php artisan key:generate` pada lingkungan berisi data (nilai `encrypted` jadi tak terbaca). `GHL_API_KEY` dan kunci provider AI tidak pernah di Blade/log/respons.
-2. Baca dan tulis konfigurasi AI harus ke baris yang sama (`ai_models`); baris DB menang atas env (Gmail, AI).
+2. Konfigurasi AI (provider, model, parameter, dan API key) hanya di `.env` → `config/ai.php`; tidak ada tabel atau halaman pengaturan AI (V8). Untuk Gmail, baris DB menang atas env.
 3. `bootstrap/app.php` `trustProxies(at: '*')` tidak boleh dihapus.
 4. `Dockerfile`/`entrypoint.sh` identik di `main` dan `deploy`; promosi hanya `main` → `deploy`.
 5. Cadangan `.env` bernama `.env.backup`.
@@ -32,8 +32,8 @@
 - **Selesai bila:** kriteria 09.6 lolos.
 
 ### T3 — Lapisan provider AI
-- `AiProvider`, DTO, `AiProviderFactory`, 3 keluarga adapter, `AiConfigurationService` (lantai 2048 token, sumber `AiModel::default() ?? AiSetting::current()`), `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `OpenAiEmbeddingClient`, `AiCostEstimator` (04).
-- Halaman *Settings → AI Configuration* menulis ke `ai_models` (04.7), tanpa input key. **API key AI hanya di `.env` per provider (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`; 04.1a), tidak disimpan di DB (G25).**
+- `AiProvider`, DTO, `AiProviderFactory`, 3 keluarga adapter, `AiConfigurationService` (lantai 2048 token, sumber `config/ai.php` = `.env`), `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `OpenAiEmbeddingClient`, `AiCostEstimator` (04).
+- **Seluruh konfigurasi AI hanya di `.env`** (provider, model, parameter, dan key per provider: `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`; 04.1a). Tidak ada tabel `ai_models`/`ai_settings` dan **tidak ada halaman *Settings → AI Configuration*** (04.7; G25–G26).
 - **Selesai bila:** kriteria 04.10 lolos (uji dengan `Http::fake`).
 
 ### T4 — Integrasi Gmail

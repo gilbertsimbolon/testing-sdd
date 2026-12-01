@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AiSettingsController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
@@ -27,19 +26,6 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/profil/update', [ProfilController::class, 'update'])->name('profil.update');
     Route::post('/profil/password', [ProfilController::class, 'updatePassword'])->name('profil.password');
-
-    Route::prefix('settings/ai-config')
-        ->name('settings.ai-config.')
-        ->middleware('permission:manage models')
-        ->controller(AiSettingsController::class)
-        ->group(function () {
-            Route::get('/', 'index')->name('index');
-            Route::post('/', 'store')->name('store');
-            Route::post('/test-connection', 'testConnection')->name('test');
-            Route::put('/{aiModel}', 'update')->name('update');
-            Route::post('/{aiModel}/activate', 'activate')->name('activate');
-            Route::delete('/{aiModel}', 'destroy')->name('destroy');
-        });
 
     Route::resource('users', UserController::class)
         ->except('show')

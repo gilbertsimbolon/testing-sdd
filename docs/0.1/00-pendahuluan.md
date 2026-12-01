@@ -72,11 +72,11 @@ Dicatat apa adanya; tidak diubah oleh SDD ini. Referensi ke bagian yang membahas
 | D16 | Kartu/grafik dashboard "incoming/outgoing" dihitung dari tabel `messages` (hanya Gmail) | lalu lintas GHL tidak tercermin | 08.8 |
 | D17 | Kode mati (tidak dirujuk jalur produksi): `ReplyTemplateRetriever`, `LegacyCaseStateAdapter`, `DynamicActionRegistry`, `AiCenterPipeline`, `WorkflowEngine`, `WorkflowMatchingEngine`, `IntentDetectionEngine`, `PromptBuilder`, `ReplyTemplateResolver`, `TemplateVariableResolver`, evaluator kondisi, `AnalysisService`, `EscalationCaseService::assign`, `GoHighLevelApiService::getOrders/getOrder`, handler JS `detect-intent`/`dynamic-action`/workflow di `inbox-toolbar.js`, tabel `workflow_executions*`, paket `dompdf`/`excel` | tidak berpengaruh pada perilaku; menambah ukuran | 05.16, 06.8, 08.5 |
 | D18 | Event `MessageReceived` di-dispatch tetapi tidak punya listener | tanpa efek | 02.4 |
-| D19 | `AiConfigurationService::save()` (menulis ke `ai_settings`) tak punya pemanggil | sisa jebakan "dua tabel" (lihat 0.5) | 04.3 |
+| D19 | `AiConfigurationService::save()` (menulis ke `ai_settings`) tak punya pemanggil | **tidak berlaku pada bangun ulang**: tabel `ai_settings`/`ai_models` tidak ada, konfigurasi AI hanya di `.env` (V8) | 04.3 |
 
 ## 0.5 Koreksi terhadap CLAUDE.md (hasil audit)
 
-> **Revisi pemilik (G25):** pada bangun ulang, API key AI hanya ada di `.env` per provider (04.1a); kolom `api_key` tidak ada di `ai_models`/`ai_settings`. Bagian "kode asli" di bawah merekam kondisi sebelum revisi.
+> **Revisi pemilik (V7/V8, G25–G26):** pada bangun ulang, seluruh konfigurasi AI (termasuk API key) hanya ada di `.env` → `config/ai.php`; tabel `ai_models`/`ai_settings` dan halaman *Settings → AI Configuration* **tidak ada** (04). Butir 1 di bawah merekam kondisi kode asli sebelum revisi.
 
 1. **"AI configuration lives in two tables that disagree"** — pada kode saat ini halaman *Settings → AI Configuration* menulis ke `ai_models` (baris yang dibaca `AiConfigurationService`). Hanya `AiConfigurationService::save()` yang masih menulis ke `ai_settings` dan tidak dipanggil. Invarian tetap berlaku: baca dan tulis harus menuju baris yang sama.
 2. **"Blade + Tailwind 4 + Vite; no SPA framework"** — benar untuk "tanpa SPA", tetapi UI kode asli memakai template **Sneat** (di atas Bootstrap 5) + JS vanilla di `public/js`; Vite/Tailwind hanya membangun halaman `welcome` (08.1). **Keputusan untuk bangun ulang: tanpa Sneat — cukup Bootstrap 5.3 dari CDN + Boxicons + Chart.js + SweetAlert2 + satu CSS kustom kecil; seluruh kelas Sneat yang dipakai sudah didaftar beserta penggantinya di 08.1a.**

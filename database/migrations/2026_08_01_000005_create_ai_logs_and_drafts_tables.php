@@ -19,7 +19,8 @@ return new class extends Migration
             $table->foreignId('intent_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('workflow_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('reply_template_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('ai_model_id')->nullable()->constrained()->nullOnDelete();
+            $table->string('provider')->nullable();
+            $table->string('model')->nullable();
             $table->foreignId('triggered_by')->nullable()->constrained('users')->nullOnDelete();
             $table->json('matched_rule_ids')->nullable();
             $table->json('matched_action_types')->nullable();

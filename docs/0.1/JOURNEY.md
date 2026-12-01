@@ -167,6 +167,20 @@
 - **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 6c — T3 ai-provider (revisi pemilik: halaman AI Configuration dihapus)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  silahkan dihapus dan perbaiki sdd nya
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik, menjawab pilihan "hapus halaman seluruhnya" setelah pertanyaan "nah tidak ada halaman settings untuk AI configuration. sudah direvisi?".
+- **Keluaran agen (ringkas):** halaman, controller, request, view, rute, tabel `ai_models`/`ai_settings`, model terkait, dan `testConnection` dihapus; semua konfigurasi AI dibaca dari `.env` lewat `config/ai.php`; `ai_logs` memakai `provider`/`model`; SDD 04, T3, 11, 00, 01, 10, 09, T6, T7, T8, T10 direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V8, G26.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

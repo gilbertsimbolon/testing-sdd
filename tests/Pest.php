@@ -50,20 +50,32 @@ function something()
 }
 
 /**
- * Create an `ai_models` row that is the active default.
+ * Set the AI configuration (config/ai.php, i.e. .env) to a known baseline plus
+ * overrides, so tests do not depend on the developer's real .env. Keys are the
+ * `ai.*` config keys without the prefix; enums are accepted for `provider`.
  *
  * @param  array<string, mixed>  $overrides
  */
-function createDefaultAiModel(array $overrides = []): App\Models\AiModel
+function configureAi(array $overrides = []): void
 {
-    return App\Models\AiModel::create(array_merge([
-        'name' => 'Primary',
-        'provider' => App\Enums\AiProvider::OpenAi,
-        'model' => 'gpt-4o',
-        'max_tokens' => 4000,
-        'is_default' => true,
+    $settings = array_merge([
         'enabled' => true,
-    ], $overrides));
+        'provider' => 'openai',
+        'model' => 'gpt-4o',
+        'base_url' => null,
+        'temperature' => 0.3,
+        'max_tokens' => 4000,
+        'timeout' => 60,
+        'top_p' => null,
+        'reasoning_effort' => null,
+        'presence_penalty' => null,
+        'frequency_penalty' => null,
+        'response_format' => 'text',
+    ], $overrides);
+
+    foreach ($settings as $key => $value) {
+        config(["ai.{$key}" => $value instanceof BackedEnum ? $value->value : $value]);
+    }
 }
 
 /**

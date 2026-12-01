@@ -13,7 +13,7 @@ beforeEach(function () {
 
 test('embeddings are only available for openai and openrouter with a key in .env', function (AiProvider $provider, ?string $key, bool $available) {
     useAiApiKey($key);
-    createDefaultAiModel(['provider' => $provider]);
+    configureAi(['provider' => $provider]);
 
     expect(app(EmbeddingClientInterface::class)->isAvailable())->toBe($available);
 })->with([
@@ -26,7 +26,7 @@ test('embeddings are only available for openai and openrouter with a key in .env
 ]);
 
 test('an unavailable provider cannot embed', function () {
-    createDefaultAiModel(['provider' => AiProvider::Anthropic]);
+    configureAi(['provider' => AiProvider::Anthropic]);
 
     app(EmbeddingClientInterface::class)->embed(['halo']);
 })->throws(EmbeddingException::class, 'embeddings cannot be generated');
@@ -39,7 +39,7 @@ test('embedding nothing needs no provider and no request', function () {
 
 test('the openrouter model name gets the openai prefix only when it has no slash', function (string $configured, string $expected) {
     config(['ai.embeddings.model' => $configured]);
-    createDefaultAiModel(['provider' => AiProvider::OpenRouter]);
+    configureAi(['provider' => AiProvider::OpenRouter]);
 
     expect(app(EmbeddingClientInterface::class)->model())->toBe($expected);
 })->with([
@@ -53,7 +53,7 @@ test('vectors are returned in input order even when the provider shuffles them',
         ['index' => 0, 'embedding' => [0.1, 0.2]],
     ]])]);
     useAiApiKey('sk-embed');
-    createDefaultAiModel();
+    configureAi();
 
     $vectors = app(EmbeddingClientInterface::class)->embed(['pertama', 'kedua']);
 
@@ -67,14 +67,14 @@ test('vectors are returned in input order even when the provider shuffles them',
 
 test('embedOne returns a single vector', function () {
     Http::fake(['api.openai.com/*' => Http::response(['data' => [['index' => 0, 'embedding' => [0.5]]]])]);
-    createDefaultAiModel();
+    configureAi();
 
     expect(app(EmbeddingClientInterface::class)->embedOne('halo'))->toBe([0.5]);
 });
 
 test('an http failure carries the status and the start of the body', function () {
     Http::fake(['api.openai.com/*' => Http::response(str_repeat('x', 800), 500)]);
-    createDefaultAiModel();
+    configureAi();
 
     try {
         app(EmbeddingClientInterface::class)->embed(['halo']);
@@ -86,7 +86,7 @@ test('an http failure carries the status and the start of the body', function ()
 
 test('unusable responses are rejected', function (array $body) {
     Http::fake(['api.openai.com/*' => Http::response($body)]);
-    createDefaultAiModel();
+    configureAi();
 
     app(EmbeddingClientInterface::class)->embed(['satu', 'dua']);
 })->with([

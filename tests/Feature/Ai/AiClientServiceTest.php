@@ -42,26 +42,31 @@ test('the client interface resolves to the configured service', function () {
     expect(app(AiClientInterface::class))->toBeInstanceOf(App\Services\AI\AiClientService::class);
 });
 
-test('no row at all means AI is not enabled', function () {
+test('AI_ENABLED=false means AI is not enabled and nothing is sent', function () {
+    configureAi(['enabled' => false]);
+
+    expect(fn () => app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]))
+        ->toThrow(AiNotConfiguredException::class, 'AI is not enabled');
+
+    Http::assertNothingSent();
+});
+
+test('an unsupported AI_PROVIDER stops the call with a clear message', function () {
+    configureAi(['provider' => 'anthropc']);
+
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
-})->throws(AiNotConfiguredException::class, 'AI is not enabled');
+})->throws(AiNotConfiguredException::class, 'is not supported');
 
-test('a disabled default model means AI is not enabled', function () {
-    createDefaultAiModel(['enabled' => false]);
-
-    app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
-})->throws(AiNotConfiguredException::class, 'AI is not enabled');
-
-test('an enabled model without an api key in .env reports which variable to set', function () {
+test('an enabled AI without an api key in .env reports which variable to set', function () {
     useAiApiKey(null);
-    createDefaultAiModel(['provider' => AiProvider::Anthropic]);
+    configureAi(['provider' => AiProvider::Anthropic]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 })->throws(AiNotConfiguredException::class, 'Set ANTHROPIC_API_KEY in the server .env file.');
 
 test('openai compatible request carries bearer token, filtered payload and the usage', function () {
     Http::fake(['api.openai.com/v1/chat/completions' => Http::response(openAiReply('  Halo  '))]);
-    createDefaultAiModel(['temperature' => 0, 'top_p' => null, 'response_format' => 'json']);
+    configureAi(['temperature' => 0, 'top_p' => null, 'response_format' => 'json']);
 
     $result = app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 
@@ -81,7 +86,7 @@ test('openai compatible request carries bearer token, filtered payload and the u
 
 test('openrouter and ollama use their own base urls with the same wire format', function (AiProvider $provider, string $url) {
     Http::fake([$url => Http::response(openAiReply())]);
-    createDefaultAiModel(['provider' => $provider, 'base_url' => null]);
+    configureAi(['provider' => $provider, 'base_url' => null]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 
@@ -93,7 +98,7 @@ test('openrouter and ollama use their own base urls with the same wire format', 
 
 test('an empty openai response is an error', function () {
     Http::fake(['api.openai.com/*' => Http::response(openAiReply('   '))]);
-    createDefaultAiModel();
+    configureAi();
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 })->throws(RuntimeException::class, 'OpenAI returned an empty response.');
@@ -104,7 +109,7 @@ test('anthropic gets one merged system field and no system message', function ()
         'usage' => ['input_tokens' => 5, 'output_tokens' => 2],
         'model' => 'claude-sonnet-4-5',
     ])]);
-    createDefaultAiModel(['provider' => AiProvider::Anthropic, 'base_url' => null, 'top_p' => 0.9]);
+    configureAi(['provider' => AiProvider::Anthropic, 'base_url' => null, 'top_p' => 0.9]);
 
     $result = app(AiClientInterface::class)->chat([
         ['role' => 'system', 'content' => 'Rule A'],
@@ -125,7 +130,7 @@ test('anthropic gets one merged system field and no system message', function ()
 
 test('anthropic omits the system field when there is no system message', function () {
     Http::fake(['api.anthropic.com/*' => Http::response(['content' => [['type' => 'text', 'text' => 'ok']]])]);
-    createDefaultAiModel(['provider' => AiProvider::Anthropic, 'base_url' => null]);
+    configureAi(['provider' => AiProvider::Anthropic, 'base_url' => null]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 
@@ -134,7 +139,7 @@ test('anthropic omits the system field when there is no system message', functio
 
 test('anthropic without text blocks is an error', function () {
     Http::fake(['api.anthropic.com/*' => Http::response(['content' => []])]);
-    createDefaultAiModel(['provider' => AiProvider::Anthropic, 'base_url' => null]);
+    configureAi(['provider' => AiProvider::Anthropic, 'base_url' => null]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 })->throws(RuntimeException::class, 'Anthropic Claude returned an empty response.');
@@ -145,7 +150,7 @@ test('gemini maps assistant to model and sends the key as a header', function ()
         'usageMetadata' => ['promptTokenCount' => 3],
         'modelVersion' => 'gemini-2.0-flash-001',
     ])]);
-    createDefaultAiModel(['provider' => AiProvider::Gemini, 'base_url' => null, 'model' => 'gemini-2.0-flash']);
+    configureAi(['provider' => AiProvider::Gemini, 'base_url' => null, 'model' => 'gemini-2.0-flash']);
 
     $result = app(AiClientInterface::class)->chat([
         ['role' => 'system', 'content' => 'Rule'],
@@ -171,14 +176,14 @@ test('gemini maps assistant to model and sends the key as a header', function ()
 
 test('gemini without candidates is an error', function () {
     Http::fake(['generativelanguage.googleapis.com/*' => Http::response(['candidates' => []])]);
-    createDefaultAiModel(['provider' => AiProvider::Gemini, 'base_url' => null]);
+    configureAi(['provider' => AiProvider::Gemini, 'base_url' => null]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 })->throws(RuntimeException::class, 'Google Gemini returned an empty response.');
 
 test('stored max tokens are floored at 2048 on the wire', function (int $stored, int $sent) {
     Http::fake(['api.openai.com/*' => Http::response(openAiReply())]);
-    createDefaultAiModel(['max_tokens' => $stored]);
+    configureAi(['max_tokens' => $stored]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 
@@ -195,7 +200,7 @@ test('transient failures are retried until the provider recovers', function () {
         ->push(['error' => ['message' => 'boom']], 503)
         ->push(openAiReply('Pulih')),
     ]);
-    createDefaultAiModel();
+    configureAi();
 
     $result = app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
 
@@ -206,7 +211,7 @@ test('transient failures are retried until the provider recovers', function () {
 test('an authentication failure is not retried', function () {
     Sleep::fake();
     Http::fake(['api.openai.com/*' => Http::response(['error' => ['message' => 'bad key']], 401)]);
-    createDefaultAiModel();
+    configureAi();
 
     expect(fn () => app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]))
         ->toThrow(RequestException::class);
@@ -216,7 +221,7 @@ test('an authentication failure is not retried', function () {
 
 test('json strips code fences and decodes the object', function (string $content) {
     Http::fake(['api.openai.com/*' => Http::response(openAiReply($content))]);
-    createDefaultAiModel();
+    configureAi();
 
     expect(app(AiClientInterface::class)->json([['role' => 'user', 'content' => 'Hi']]))
         ->toBe(['reply_body' => 'Halo', 'reasoning' => ['intent' => 'greeting']]);
@@ -228,7 +233,7 @@ test('json strips code fences and decodes the object', function (string $content
 
 test('json rejects content that is not valid json', function () {
     Http::fake(['api.openai.com/*' => Http::response(openAiReply('{"reply_body": "terpotong'))]);
-    createDefaultAiModel();
+    configureAi();
 
     app(AiClientInterface::class)->json([['role' => 'user', 'content' => 'Hi']]);
 })->throws(RuntimeException::class, 'AI provider returned invalid JSON');
@@ -236,7 +241,7 @@ test('json rejects content that is not valid json', function () {
 test('the .env key is never present in an error that leaves the client', function () {
     Http::fake(['api.openai.com/*' => Http::response(['error' => ['message' => 'bad key']], 401)]);
     useAiApiKey('sk-super-secret');
-    createDefaultAiModel();
+    configureAi();
 
     try {
         app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);

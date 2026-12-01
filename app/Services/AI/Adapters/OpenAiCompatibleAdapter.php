@@ -3,7 +3,6 @@
 namespace App\Services\AI\Adapters;
 
 use App\DataTransferObjects\AiChatResponse;
-use App\DataTransferObjects\AiConnectionTestResult;
 use App\DataTransferObjects\AiSettingsData;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -36,18 +35,6 @@ abstract class OpenAiCompatibleAdapter extends AbstractAiProviderAdapter
         ]);
 
         return new AiChatResponse(trim($content), $usage, $response->json('model'));
-    }
-
-    public function testConnection(AiSettingsData $settings): AiConnectionTestResult
-    {
-        return $this->probe(fn () => $this->client($settings)
-            ->withToken((string) $settings->apiKey)
-            ->get($this->connectionTestPath()));
-    }
-
-    protected function connectionTestPath(): string
-    {
-        return '/models';
     }
 
     /**

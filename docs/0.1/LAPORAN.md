@@ -145,3 +145,12 @@
 - **SDD direvisi langsung:** lihat tabel di `KEPUTUSAN.md` (04, T3/SDD, 11, T1/SDD, 09.5, 10.5, 06, 00).
 - **Perintah untuk pemilik:** isi key di `.env` (mis. `OPENAI_API_KEY=...`), `php artisan migrate`, `php artisan config:clear`, `php artisan test --filter=Ai`, `php artisan test --filter=ModelData`, `vendor/bin/pint --test`. **Bila DB lokal sudah berisi key di `ai_models.api_key`, salin ke `.env` dulu sebelum `migrate`** (kolom dihapus tanpa menyalin).
 - **Belum dijalankan/diuji.**
+
+### T3 — Revisi pemilik (V8): halaman AI Configuration dihapus
+
+- **Perubahan:** seluruh konfigurasi AI hanya di `.env` → `config/ai.php`; tidak ada tabel `ai_models`/`ai_settings`, halaman, atau rute `/settings/ai-config` (`KEPUTUSAN.md` V8, G26). Ini menggantikan revisi V7 di atas (yang masih menyisakan halaman dan tabel).
+- **Dihapus:** `AiSettingsController`, `AiModelRequest`, `TestAiConnectionRequest`, `resources/views/settings/ai-config.blade.php`, rute `settings.ai-config.*`, model `AiModel` dan `AiSetting`, `AiConnectionTestResult`, `testConnection`/`probe` di klien dan adapter, migrasi `..._000001_drop_api_key_from_ai_tables`, `tests/Feature/Ai/AiSettingsControllerTest.php`.
+- **Diubah:** `config/ai.php` (semua pengaturan AI), `.env.example`, `AiConfigurationService` (hanya membaca config), `AiClientService`, adapter, `AiNotConfiguredException` (`invalidProvider`), `GenerateReplyException` (pesan max tokens ke `.env`), `AppServiceProvider`, `routes/web.php`, migrasi T1 `..._000003` (tanpa `ai_models`/`ai_settings`) dan `..._000005` (`ai_logs.provider`/`model` menggantikan `ai_model_id`), `AiLog`, `tests/Pest.php` (`configureAi`), `tests/Feature/Ai/{AiConfigurationServiceTest,AiClientServiceTest,OpenAiEmbeddingClientTest,GenerateReplyExceptionTest}.php`, `tests/Feature/ModelData/{EncryptedCastsTest,SchemaTest}.php`.
+- **SDD direvisi langsung:** lihat tabel di `KEPUTUSAN.md` (04, T3/SDD, 11, 00, 01, 10, 09, T6 08, T7 05, T8 06, T10 08).
+- **Perintah untuk pemilik:** isi `.env` (`AI_PROVIDER`, key provider), **`php artisan migrate:fresh --seed`** (migrasi T1 diedit; hanya untuk DB dev/lokal), `php artisan config:clear`, `php artisan test --filter=Ai`, `php artisan test --filter=ModelData`, `php artisan test --filter=Auth`, `vendor/bin/pint --test`.
+- **Belum dijalankan/diuji.**

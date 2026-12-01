@@ -42,12 +42,12 @@ Model `ConversationCase` berisi `pushAction`, `sentimentTrend`, `sentimentScore`
 
 ## 1.4 Log AI
 
-**`ai_logs`**: `source` (default `production`; `production|playground|inbox_tool`), `generation_mode` (`full|delta|no_action`), `memory_version`, `last_message_key`, `memory_rebuilt` (bool), `conversation_id` FK (null), `intent_id` FK (null), `workflow_id` FK (null), `reply_template_id` FK (null), `ai_model_id` FK (null), `triggered_by` FK→users (null), `matched_rule_ids`, `matched_action_types`, `matched_knowledge_base_ids`, `applied_instruction_ids`, `validation_violations` (json), `prompt` (longText), `response` (longText), `prompt_tokens`, `completion_tokens`, `total_tokens`, `latency_ms` (uint), `cost` (decimal 10,4), `confidence_score` (decimal 5,2), `status` (default `success`), `error` (text), ts; indeks `created_at`, `source`.
+**`ai_logs`**: `source` (default `production`; `production|playground|inbox_tool`), `generation_mode` (`full|delta|no_action`), `memory_version`, `last_message_key`, `memory_rebuilt` (bool), `conversation_id` FK (null), `intent_id` FK (null), `workflow_id` FK (null), `reply_template_id` FK (null), `provider` (string null), `model` (string null; provider dan model yang dipakai, menggantikan `ai_model_id`, V8), `triggered_by` FK→users (null), `matched_rule_ids`, `matched_action_types`, `matched_knowledge_base_ids`, `applied_instruction_ids`, `validation_violations` (json), `prompt` (longText), `response` (longText), `prompt_tokens`, `completion_tokens`, `total_tokens`, `latency_ms` (uint), `cost` (decimal 10,4), `confidence_score` (decimal 5,2), `status` (default `success`), `error` (text), ts; indeks `created_at`, `source`.
 Kolom `sop_id` dibuang oleh `2026_08_16_000000_move_intent_to_workflows_and_drop_sop`.
 
 ## 1.5 Konfigurasi AI
 
-**`ai_models`** dan **`ai_settings`**: lihat 04.7. **`ai_center_settings`** (singleton): `confidence_review_threshold` (decimal 5,2 default 0.70), `default_fallback_tone` (default `professional`), `default_escalation_target` (default `human_agent`), `company_name`, `default_agent_name`, ts. **Fakta:** hanya `company_name` (dan `default_agent_name` pada `TemplateVariableResolver`) yang dibaca kode produksi; `confidence_review_threshold`, `default_fallback_tone`, `default_escalation_target` tidak dibaca di pipeline case-centric.
+**Konfigurasi AI (provider, model, key)** tidak disimpan di DB: hanya `.env` → `config/ai.php` (04.1a; tabel `ai_models`/`ai_settings` tidak ada, V8). **`ai_center_settings`** (singleton): `confidence_review_threshold` (decimal 5,2 default 0.70), `default_fallback_tone` (default `professional`), `default_escalation_target` (default `human_agent`), `company_name`, `default_agent_name`, ts. **Fakta:** hanya `company_name` (dan `default_agent_name` pada `TemplateVariableResolver`) yang dibaca kode produksi; `confidence_review_threshold`, `default_fallback_tone`, `default_escalation_target` tidak dibaca di pipeline case-centric.
 
 ## 1.6 AI Center (konten)
 
@@ -80,7 +80,7 @@ Tabel `sops` dan turunannya (`sop_triggers`, `sop_rules`, `sop_conditions`, `sop
 Gmail:  gmail_accounts ─< conversations(gmail_thread_id) ─< messages
 GHL:    conversations(ghl_conversation_id)  [anchor; pesan/kontak/payment dibaca live]
 Semua:  conversations ─1 analyses ; ─1 conversation_cases ; ─< drafts ; ─< ai_logs ; ─< escalation_cases ─< escalation_case_events
-Konfigurasi: ai_models(default) ; ai_instructions ; knowledge_bases ; reply_templates ; template_variables ; escalations(type) ; escalation_settings
+Konfigurasi: ai_instructions ; knowledge_bases ; reply_templates ; template_variables ; escalations(type) ; escalation_settings
 ```
 
 ## 1.9 Enum (nilai tepat)

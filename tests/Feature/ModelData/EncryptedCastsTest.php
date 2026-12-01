@@ -6,9 +6,11 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-test('ai api keys are not stored in the database', function () {
-    expect(Schema::hasColumn('ai_models', 'api_key'))->toBeFalse()
-        ->and(Schema::hasColumn('ai_settings', 'api_key'))->toBeFalse();
+test('ai configuration is not stored in the database', function () {
+    expect(Schema::hasTable('ai_models'))->toBeFalse()
+        ->and(Schema::hasTable('ai_settings'))->toBeFalse()
+        ->and(Schema::hasColumn('ai_logs', 'ai_model_id'))->toBeFalse()
+        ->and(Schema::hasColumns('ai_logs', ['provider', 'model']))->toBeTrue();
 });
 
 test('gmail account tokens are stored encrypted', function () {

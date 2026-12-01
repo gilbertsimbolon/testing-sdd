@@ -58,7 +58,7 @@ class GenerateReplyException extends RuntimeException
     public static function responseTruncated(): self
     {
         return new AiResponseException(
-            'Balasan AI terpotong sebelum selesai. Naikkan "Max Tokens" pada model di AI Settings → Advanced → AI Models (disarankan 2048 atau lebih), lalu coba Generate lagi.',
+            'Balasan AI terpotong sebelum selesai. Naikkan `AI_MAX_TOKENS` di file .env server (disarankan 2048 atau lebih), lalu coba Generate lagi.',
             'AI_RESPONSE_TRUNCATED',
             ['fix' => 'increase_max_tokens'],
         );

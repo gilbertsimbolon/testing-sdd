@@ -2,8 +2,6 @@
 
 namespace App\Services\AI;
 
-use App\DataTransferObjects\AiConnectionTestResult;
-use App\DataTransferObjects\AiSettingsData;
 use App\Exceptions\AiNotConfiguredException;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
@@ -56,11 +54,6 @@ class AiClientService implements AiClientInterface
         }
 
         return $decoded;
-    }
-
-    public function testConnection(AiSettingsData $settings): AiConnectionTestResult
-    {
-        return $this->factory->make($settings->provider)->testConnection($settings);
     }
 
     private function cleanJson(string $content): string

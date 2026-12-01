@@ -3,39 +3,27 @@
 namespace App\Services\AI;
 
 use App\DataTransferObjects\AiSettingsData;
+use App\Enums\AiCenter\ResponseFormat;
 use App\Enums\AiProvider;
-use App\Models\AiModel;
-use App\Models\AiSetting;
+use App\Exceptions\AiNotConfiguredException;
 
 /**
- * Effective AI configuration: AiModel::default() ?? AiSetting::current().
+ * Effective AI configuration, read only from config/ai.php (.env).
  *
- * There is intentionally no write method. The settings page writes to
- * ai_models, the row this service reads (see KEPUTUSAN.md G19). The API key
- * is not part of that row: it comes from .env (see KEPUTUSAN.md G25).
+ * Nothing is stored in the database and there is no write path (see
+ * KEPUTUSAN.md G26): the owner edits .env and clears the config cache.
  */
 class AiConfigurationService
 {
     private const MINIMUM_MAX_TOKENS = 2048;
 
-    private bool $loaded = false;
-
-    private AiModel|AiSetting|null $setting = null;
-
-    public function reload(): void
-    {
-        $this->loaded = false;
-        $this->setting = null;
-    }
-
     public function getProvider(): AiProvider
     {
-        return $this->setting()?->provider ?? AiProvider::OpenAi;
+        $value = (string) config('ai.provider');
+
+        return AiProvider::tryFrom($value) ?? throw AiNotConfiguredException::invalidProvider($value);
     }
 
-    /**
-     * The key of the active provider, read from .env only.
-     */
     public function getApiKey(): ?string
     {
         return $this->getProvider()->apiKey();
@@ -43,67 +31,57 @@ class AiConfigurationService
 
     public function getBaseUrl(): string
     {
-        return $this->setting()?->base_url ?: $this->getProvider()->defaultBaseUrl();
+        return $this->stringOrNull('ai.base_url') ?? $this->getProvider()->defaultBaseUrl();
     }
 
     public function getModel(): string
     {
-        return $this->setting()?->model ?: $this->getProvider()->defaultModel();
+        return $this->stringOrNull('ai.model') ?? $this->getProvider()->defaultModel();
     }
 
     public function getTemperature(): float
     {
-        return (float) ($this->setting()?->temperature ?? 0.3);
+        return (float) config('ai.temperature', 0.3);
     }
 
     public function getMaxTokens(): int
     {
-        return max((int) ($this->setting()?->max_tokens ?? 0), self::MINIMUM_MAX_TOKENS);
+        return max((int) config('ai.max_tokens', 0), self::MINIMUM_MAX_TOKENS);
     }
 
     public function getTimeout(): int
     {
-        return (int) ($this->setting()?->timeout ?? 60);
+        return (int) config('ai.timeout', 60);
     }
 
     public function getTopP(): ?float
     {
-        $setting = $this->setting();
-
-        return $setting instanceof AiModel ? $setting->top_p : null;
+        return $this->floatOrNull('ai.top_p');
     }
 
     public function getReasoningEffort(): ?string
     {
-        $setting = $this->setting();
-
-        return $setting instanceof AiModel ? $setting->reasoning_effort : null;
+        return $this->stringOrNull('ai.reasoning_effort');
     }
 
     public function getPresencePenalty(): ?float
     {
-        $setting = $this->setting();
-
-        return $setting instanceof AiModel ? $setting->presence_penalty : null;
+        return $this->floatOrNull('ai.presence_penalty');
     }
 
     public function getFrequencyPenalty(): ?float
     {
-        $setting = $this->setting();
-
-        return $setting instanceof AiModel ? $setting->frequency_penalty : null;
+        return $this->floatOrNull('ai.frequency_penalty');
     }
 
-    public function getResponseFormat(): ?string
+    public function getResponseFormat(): string
     {
-        $setting = $this->setting();
-
-        return $setting instanceof AiModel ? $setting->response_format?->value : null;
+        return (ResponseFormat::tryFrom((string) config('ai.response_format')) ?? ResponseFormat::Text)->value;
     }
 
     public function isEnabled(): bool
     {
-        return (bool) ($this->setting()?->enabled ?? false);
+        return (bool) config('ai.enabled', false);
     }
 
     public function isConfigured(): bool
@@ -130,13 +108,17 @@ class AiConfigurationService
         );
     }
 
-    private function setting(): AiModel|AiSetting|null
+    private function stringOrNull(string $key): ?string
     {
-        if (! $this->loaded) {
-            $this->setting = AiModel::default() ?? AiSetting::current();
-            $this->loaded = true;
-        }
+        $value = config($key);
 
-        return $this->setting;
+        return filled($value) ? (string) $value : null;
+    }
+
+    private function floatOrNull(string $key): ?float
+    {
+        $value = config($key);
+
+        return filled($value) ? (float) $value : null;
     }
 }

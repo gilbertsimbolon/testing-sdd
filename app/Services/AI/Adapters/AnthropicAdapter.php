@@ -3,7 +3,6 @@
 namespace App\Services\AI\Adapters;
 
 use App\DataTransferObjects\AiChatResponse;
-use App\DataTransferObjects\AiConnectionTestResult;
 use App\DataTransferObjects\AiSettingsData;
 use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Support\Facades\Log;
@@ -57,11 +56,6 @@ class AnthropicAdapter extends AbstractAiProviderAdapter
         ]);
 
         return new AiChatResponse(trim($content), $usage, $response->json('model'));
-    }
-
-    public function testConnection(AiSettingsData $settings): AiConnectionTestResult
-    {
-        return $this->probe(fn () => $this->authenticated($settings)->get('/v1/models'));
     }
 
     private function authenticated(AiSettingsData $settings): PendingRequest

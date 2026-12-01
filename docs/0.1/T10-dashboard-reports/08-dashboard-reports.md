@@ -9,7 +9,7 @@
 
 | Kunci | Definisi |
 |---|---|
-| `ai_provider`, `active_model` | `AiModel::default()` → `provider.label()`, `model` |
+| `ai_provider`, `active_model` | `AiConfigurationService` → `getProvider()->label()`, `getModel()` (dari `.env`) |
 | `ai_requests_today`, `ai_errors_today`, `ai_healthy` | jumlah `ai_logs` hari ini; yang `status=failed`; `healthy = errors==0` |
 | `incoming_today`, `outgoing_today` | `messages` `sender_type` customer/agent dengan `sent_at` hari ini (**hanya Gmail**, karena pesan GHL tidak disimpan) |
 | `pending_reply` | `conversations.status=pending_review` |
@@ -20,7 +20,7 @@
 | `total_knowledge_bases`, `total_templates`, `total_workflows`, `total_escalations` | hitung baris tabel |
 | `email_chart` | per hari bulan ini: `labels (j M)`, `incoming`, `outgoing` (messages), `pending`, `replied` (conversations menurut `last_message_at`) |
 | `ai_usage` | `prompt_tokens, completion_tokens, total_tokens, requests, estimated_cost` bulan ini |
-| `model_usage` | per `AiModel` dengan ≥1 request bulan ini: `name, provider, model, requests, tokens, cost` urut `requests` menurun |
+| `model_usage` | per pasangan `ai_logs.provider` + `ai_logs.model` dengan ≥1 request bulan ini: `provider, model, requests, tokens, cost` urut `requests` menurun |
 | `period_label` | `translatedFormat('F Y')` |
 
 `ResponseTimeCalculator`: per percakapan yang punya pesan agen (dan, bila rentang diberikan, punya pesan customer dalam rentang): selisih menit antara **pesan customer pertama** dan **pesan agen pertama setelahnya**; `stats` = `average` (1 desimal), `median`, `fastest`, `slowest`, `count`; kosong → semua 0.

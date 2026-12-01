@@ -21,7 +21,7 @@ Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta ruteâ†
 kriteria 09.6 lolos.
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
-- agent 403 di `/ai-center/*`, `/settings/ai-config`, `/users`, `/settings/gmail-config`, `POST /escalations/types` (09.6 #1).
+- agent 403 di `/ai-center/*`, `/users`, `/settings/gmail-config`, `POST /escalations/types` (09.6 #1).
 - developer lolos semua rute (#2); tidak dapat menghapus diri sendiri (#3).
 - Login gagal: pesan persis `Email atau password yang Anda masukkan salah.` + input email dipertahankan (#4).
 - Token reset salah â†’ pesan Indonesia; token dihapus setelah dipakai (#5).

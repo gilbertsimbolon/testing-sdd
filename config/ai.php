@@ -3,9 +3,33 @@
 return [
 
     /*
-    | The AI API key of each provider lives ONLY in .env: it is never stored in
-    | the database and cannot be changed from the UI. Provider, model and the
-    | other parameters live in the database (ai_models).
+    | All AI settings live in .env. Nothing is stored in the database and there
+    | is no settings page: change a value here (or in .env), then run
+    | `php artisan config:clear` and restart queue workers.
+    */
+
+    'enabled' => (bool) env('AI_ENABLED', true),
+
+    // openai | openrouter | anthropic | gemini | ollama
+    'provider' => env('AI_PROVIDER', 'openai'),
+
+    // Empty = the provider default (AiProvider::defaultModel() / defaultBaseUrl()).
+    'model' => env('AI_MODEL'),
+    'base_url' => env('AI_BASE_URL'),
+
+    'temperature' => (float) env('AI_TEMPERATURE', 0.3),
+    'max_tokens' => (int) env('AI_MAX_TOKENS', 2048),
+    'timeout' => (int) env('AI_TIMEOUT', 60),
+    'top_p' => env('AI_TOP_P'),
+    'reasoning_effort' => env('AI_REASONING_EFFORT'),
+    'presence_penalty' => env('AI_PRESENCE_PENALTY'),
+    'frequency_penalty' => env('AI_FREQUENCY_PENALTY'),
+
+    // text | json
+    'response_format' => env('AI_RESPONSE_FORMAT', 'text'),
+
+    /*
+    | One API key per provider; only the key of the active provider is used.
     */
 
     'providers' => [

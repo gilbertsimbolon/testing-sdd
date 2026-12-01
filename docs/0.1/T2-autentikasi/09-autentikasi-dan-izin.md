@@ -49,7 +49,7 @@ Developer memegang gabungan seluruh 20 izin.
 | `manage escalations` | `POST /inbox/{c}/escalate-dynamic|escalate-precheck|escalate-confirm`; seluruh `/escalations/*` |
 | `manage escalations` **+** `manage ai center` | `POST /escalations/settings`, `POST|PUT|DELETE /escalations/types…` |
 | `manage gmail` | `/settings/gmail-config/*` |
-| `manage models` | `/settings/ai-config/*` |
+| `manage models` | (tidak dipakai rute mana pun sejak halaman AI Configuration dihapus, V8; izin tetap di seeder agar jumlah 20 tetap) |
 | `manage ai center` | `/ai-center/*` kecuali Workflow |
 | `manage workflow` | `/ai-center/workflows/*` |
 | `view reports` | `GET /reports` |
@@ -76,7 +76,7 @@ Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureU
 
 | Rahasia | Penyimpanan | Perlindungan |
 |---|---|---|
-| API key AI (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`) | `.env` saja | `config/ai.php`; tidak disimpan di DB (tidak ada kolom `api_key`), tidak dapat diubah dari UI, tidak pernah di-render/dilog; halaman AI Configuration hanya menampilkan status "Terisi/Belum diisi" (G25) |
+| Konfigurasi AI (`AI_*`) dan API key AI (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`) | `.env` saja | `config/ai.php`; tidak disimpan di DB, tidak ada UI untuk mengubahnya, key tidak pernah di-render/dilog (V7/V8) |
 | `gmail_accounts.access_token/refresh_token` | DB | `encrypted`, `$hidden` |
 | `gmail_settings.client_secret` | DB | `encrypted`, `$hidden`; form tak menampilkan; kosong = pertahankan |
 | `GHL_API_KEY` | `.env` saja | hanya di header `Authorization`; log hanya fingerprint 12 hex + panjang; `redactSensitive()` pada log payload/respons |
@@ -87,7 +87,7 @@ AI Logs menampilkan `prompt/response` dengan `SecretRedactor` (06.9); prompt mem
 
 ## 9.6 Kriteria penerimaan (autentikasi & izin)
 
-1. Pengguna `agent` login mendapat 403 pada `/ai-center/*`, `/settings/ai-config`, `/users`, `/settings/gmail-config`, dan `POST /escalations/types`; dapat membuka `/inbox`, `/escalations`, `/reports`.
+1. Pengguna `agent` login mendapat 403 pada `/ai-center/*`, `/users`, `/settings/gmail-config`, dan `POST /escalations/types`; dapat membuka `/inbox`, `/escalations`, `/reports`.
 2. Pengguna `developer` lolos semua rute (termasuk bila izin tertentu dihapus dari role, karena `manage everything` + `Gate::before`).
 3. Developer tidak dapat menghapus akunnya sendiri; email pengguna unik.
 4. Login gagal menampilkan tepat pesan `Email atau password yang Anda masukkan salah.` dan mempertahankan input email.

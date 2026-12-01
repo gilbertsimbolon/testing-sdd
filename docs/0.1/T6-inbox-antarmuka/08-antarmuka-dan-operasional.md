@@ -72,11 +72,10 @@ Tidak ada Sneat, jQuery, ApexCharts, perfect-scrollbar, Tailwind, maupun Vite un
 | Reports | `GET /reports` | `view reports` | `reports/overview` |
 | Settings (Gmail akun) | `/settings`, `/settings/gmail/*` | auth | `settings/index` |
 | Gmail OAuth config | `/settings/gmail-config` | `manage gmail` | `settings/gmail-config` |
-| AI Configuration | `/settings/ai-config` | `manage models` | `settings/ai-config` |
 | Pengguna | `/users` (resource kecuali `show`) | `manage users` | `users/index`, `users/form` |
 | Health | `GET /up` | publik | (Laravel health) |
 
-Sidebar (`partials/sidebar`) — kelompok menu: *Conversations* (Dashboard, Inbox GHL, Inbox Gmail dengan badge unread, Escalations bila `@can('manage escalations')`), *AI Knowledge* (Knowledge Base, Reply Templates, AI Instructions bila `manage ai center`), *Automation* (Workflows bila `manage workflow`; Escalations bila `manage ai center`), *Advanced* (Template Variables, AI Logs bila `manage ai center`), *Reports* (bila `view reports`), *Administration* (AI Configuration bila `manage models`, Users bila `manage users`; Settings & Gmail Config bila `manage gmail`), Profil.
+Sidebar (`partials/sidebar`) — kelompok menu: *Conversations* (Dashboard, Inbox GHL, Inbox Gmail dengan badge unread, Escalations bila `@can('manage escalations')`), *AI Knowledge* (Knowledge Base, Reply Templates, AI Instructions bila `manage ai center`), *Automation* (Workflows bila `manage workflow`; Escalations bila `manage ai center`), *Advanced* (Template Variables, AI Logs bila `manage ai center`), *Reports* (bila `view reports`), *Administration* (Users bila `manage users`; Settings & Gmail Config bila `manage gmail`), Profil.
 Badge Gmail unread = jumlah percakapan `is_read=false` pada akun Gmail milik user login (view composer di `AppServiceProvider`).
 
 ## 8.3 Inbox GHL (`/inbox`)

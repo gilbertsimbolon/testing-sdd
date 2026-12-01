@@ -49,11 +49,12 @@ Kendala host (dari `DEPLOY.md`): port 8080 dipakai cadvisor stack lain; pakai 80
 | Mail | `MAIL_MAILER=log`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` |
 | Gmail | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI="${APP_URL}/settings/gmail/callback"`, `GMAIL_SYNC_INTERVAL_SECONDS=30`, `GMAIL_HISTORY_MAX_RESULTS=100` (hanya fallback; DB menang) |
 | GHL | `GHL_BASE_URL`, `GHL_API_KEY`, `GHL_LOCATION_ID`, `GHL_CONVERSATION_PROVIDER_ID`, `GHL_API_VERSION=2021-07-28`, `GHL_CONVERSATIONS_API_VERSION=2021-04-15`, `GHL_TIMEOUT=10`, `GHL_CONNECT_TIMEOUT=5`, `GHL_RETRY_TIMES=2` |
-| AI (rahasia) | `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY` — **hanya di `.env`**, tidak pernah di DB/UI (04.1a) |
-| AI (non-rahasia) | `AI_EMBEDDINGS_ENABLED`, `AI_EMBEDDINGS_MODEL`, `AI_EMBEDDINGS_BATCH_SIZE`, `AI_CASE_ANALYSIS_ENABLED`, `AI_KB_SEMANTIC_RETRIEVAL`, `AI_KB_*` (04.8) — provider/model/parameter AI ada di DB (`ai_models`); **API key AI hanya di env** (baris di atas) |
+| AI (provider, model, parameter) | `AI_ENABLED`, `AI_PROVIDER`, `AI_MODEL`, `AI_BASE_URL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS`, `AI_TIMEOUT`, `AI_TOP_P`, `AI_REASONING_EFFORT`, `AI_PRESENCE_PENALTY`, `AI_FREQUENCY_PENALTY`, `AI_RESPONSE_FORMAT` — **hanya di `.env`**, tidak ada di DB/UI (04.1a) |
+| AI (rahasia) | `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY` — hanya `.env`; hanya key provider aktif yang dipakai (04.1a) |
+| AI (embedding/KB) | `AI_EMBEDDINGS_ENABLED`, `AI_EMBEDDINGS_MODEL`, `AI_EMBEDDINGS_BATCH_SIZE`, `AI_CASE_ANALYSIS_ENABLED`, `AI_KB_SEMANTIC_RETRIEVAL`, `AI_KB_*` (04.8) |
 | Produksi tambahan (DEPLOY.md) | `LOG_CHANNEL=stderr` (**wajib**: `entrypoint.sh` menjalankan artisan sebagai root sementara Apache sebagai www-data; log berbasis file meninggalkan `laravel.log` milik root dan semua request web berikutnya 500) |
 
-Aturan yang mengikat (CLAUDE.md): **baris DB menang atas env** untuk Gmail dan parameter AI (provider, model); **API key AI sebaliknya hanya di env** (G25); jangan menambah "perbaikan" berbasis env untuk hal yang otoritatifnya DB. Cadangan `.env` bernama **`.env.backup`** (`.env.bak` tidak di-gitignore dan akan ter-commit).
+Aturan yang mengikat (CLAUDE.md): **baris DB menang atas env** untuk Gmail; **konfigurasi AI sebaliknya hanya di env** (V8; tidak ada tabel AI); jangan menambah "perbaikan" berbasis env untuk hal yang otoritatifnya DB. Cadangan `.env` bernama **`.env.backup`** (`.env.bak` tidak di-gitignore dan akan ter-commit).
 
 ## 10.6 Provisioning dan redeploy (ringkas dari `DEPLOY.md`)
 

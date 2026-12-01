@@ -4,7 +4,7 @@
 > `app/Enums/AiCenter/*`, `database/seeders/*`, `routes/web.php`, `resources/views/ai-center/*`.
 > Seluruh rute AI Center berada di grup `auth` + `permission:manage ai center` (kecuali Workflow: `permission:manage workflow`).
 
-AI Center adalah tempat **konten** yang dibaca pipeline Generate Reply (05): Knowledge Base, AI Instructions, Reply Templates, aturan Escalation, Forbidden Actions, Template Variables. AI Center **bukan** tempat memilih provider AI (itu Settings → AI Configuration, 04.7).
+AI Center adalah tempat **konten** yang dibaca pipeline Generate Reply (05): Knowledge Base, AI Instructions, Reply Templates, aturan Escalation, Forbidden Actions, Template Variables. AI Center **bukan** tempat memilih provider AI (provider, model, dan key hanya di `.env`, 04.1a; tidak ada halaman pengaturannya).
 
 ---
 
@@ -74,7 +74,7 @@ AI Center adalah tempat **konten** yang dibaca pipeline Generate Reply (05): Kno
 
 ## 6.9 AI Logs (`/ai-center/ai-logs`)
 
-- **Daftar** (`index`): kolom saja (tanpa `prompt`/`response` agar ringan): `id, created_at, source, generation_mode, memory_rebuilt, conversation_id, intent_id, workflow_id, ai_model_id, prompt_tokens, completion_tokens, total_tokens, latency_ms, cost, confidence_score, status`; relasi `conversation`, `intent`, `workflow`; `latest()`, paginate **25**. Filter server-side: `source`, `status`, `mode` (`generation_mode`), `model` (`ai_model_id`), `date` (`whereDate created_at`), `q` (LIKE pada `error`, `generation_mode`, `last_message_key`, subjek percakapan, nama model; angka murni juga cocok `id`/`conversation_id`). Opsi filter model dan mode diambil dari yang benar-benar ada di log.
+- **Daftar** (`index`): kolom saja (tanpa `prompt`/`response` agar ringan): `id, created_at, source, generation_mode, memory_rebuilt, conversation_id, intent_id, workflow_id, provider, model, prompt_tokens, completion_tokens, total_tokens, latency_ms, cost, confidence_score, status`; relasi `conversation`, `intent`, `workflow`; `latest()`, paginate **25**. Filter server-side: `source`, `status`, `mode` (`generation_mode`), `model` (`ai_logs.model`), `date` (`whereDate created_at`), `q` (LIKE pada `error`, `generation_mode`, `last_message_key`, subjek percakapan, nama model; angka murni juga cocok `id`/`conversation_id`). Opsi filter model dan mode diambil dari yang benar-benar ada di log.
 - **Detail** (`show`): memuat relasi, lalu **`SecretRedactor::redact`** pada `prompt`, `response`, `error` sebelum dirender. Bila `response` JSON valid → tampilan pretty (`JSON_PRETTY_PRINT|UNESCAPED_SLASHES|UNESCAPED_UNICODE`). Menampilkan instruksi AI yang diterapkan (`applied_instruction_ids`, diurut `orderedForPrompt`).
 - **`SecretRedactor`** (hanya bentuk kredensial berkeyakinan tinggi; data pelanggan tidak disentuh): mengganti bagian rahasia dengan `«redacted»` untuk pola: `Authorization: Bearer|Basic|Token xxxxx` (≥12 karakter), `Bearer xxxx` (≥16), awalan kunci provider (`sk|rk|pk|xoxb|xoxp|ghp|gho|ghs|AIza` + `-`/`_` + ≥16 karakter), `sk-(proj-|ant-|live-)?…`, `api_key|secret|client_secret|access_token|refresh_token|webhook_secret|password|passwd|pwd` `[:=]` nilai ≥8 karakter, dan `x-api-key|api-key`.
 - Penyimpanan `prompt`/`response` tidak dipotong (LONGTEXT).
@@ -91,11 +91,11 @@ Seeder adalah **artefak data** yang harus ikut dibangkitkan apa adanya; isi leng
 | `Content360HelpCenterSeeder` (794 baris) | ya | 12 artikel Help Center Content360 |
 | `EscalationReplyTemplateSeeder` | ya | template balasan untuk "Send Customer Update" (stage refund: Under Review, Approved/Initiated, Not Eligible) |
 | `AiInstructionSeeder` | ya | 8 instruksi AI (6.3) |
-| `DevelopmentDataSeeder` | ya | 11 variabel, 3 template starter (*General Acknowledgement*, *Refund Received*, *Login Help*), 1 baris `ai_models` `Development (set your key)` (provider `openai`; key diisi di `.env` via `OPENAI_API_KEY`) |
+| `DevelopmentDataSeeder` | ya | 11 variabel, 3 template starter (*General Acknowledgement*, *Refund Received*, *Login Help*) |
 | `AiCenterSeeder` (585 baris) | **tidak** | Kategori, 4 Intent contoh (`Refund Review`, `Billing Support`, `Technical Support`, `Supervisor Review`), variabel template (grup `Customer`, `Agent / Reviewer`, `Order & Transaction Details`, `Refund / Issue Context`, `Escalation Context`), KB, Reply Template, Workflow contoh per intent (node Start, Identify Intent, Load Knowledge, Generate Draft, Human Review, Send Email, End), konfigurasi model AI, `AiCenterSetting`, dan contoh Escalation |
 | `AiCenterEscalationSeeder` | **tidak** | 4 tipe eskalasi: `technical_account_escalation`, `billing_refund_escalation`, `general_support_escalation`, `publishing_scheduling_escalation` |
 
-Seeder idempotent (`firstOrCreate`/`updateOrCreate`); tidak ada API key yang diseed (AI key hanya lewat `.env`, tidak lewat UI maupun DB).
+Seeder idempotent (`firstOrCreate`/`updateOrCreate`); tidak ada API key yang diseed (konfigurasi AI hanya lewat `.env`, bukan UI maupun DB).
 
 ---
 

@@ -85,7 +85,7 @@ test('user facing messages are in indonesian', function (GenerateReplyException 
     'truncated' => [
         GenerateReplyException::responseTruncated(),
         'AI_RESPONSE_TRUNCATED',
-        'Balasan AI terpotong sebelum selesai. Naikkan "Max Tokens" pada model di AI Settings → Advanced → AI Models (disarankan 2048 atau lebih), lalu coba Generate lagi.',
+        'Balasan AI terpotong sebelum selesai. Naikkan `AI_MAX_TOKENS` di file .env server (disarankan 2048 atau lebih), lalu coba Generate lagi.',
     ],
 ]);
 

@@ -86,3 +86,29 @@
 | `T0-fondasi-deployment/10-konfigurasi-dan-deployment.md` | 10.5 (variabel AI rahasia; aturan "DB menang atas env") |
 | `T8-ai-center/06-ai-center.md` | tabel seeder, catatan idempotensi |
 | `00-pendahuluan.md` | catatan di 0.5 |
+
+## Revisi pemilik setelah T3 (lanjutan: halaman AI Configuration dihapus)
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V8 | Halaman *Settings → AI Configuration* dihapus. Seluruh konfigurasi AI (provider, model, parameter, key) hanya di `.env` → `config/ai.php` | Menggantikan asumsi G25 ("hanya key yang pindah"): tidak ada lagi tabel `ai_models`/`ai_settings`. Mengganti G19, G20, G22 (bagian `AiModel`), G23 (scoped). |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G26 | T3 | V8 / 04.1a, 04.3, 04.7 | (1) Variabel baru: `AI_ENABLED` (default `true`), `AI_PROVIDER` (default `openai`), `AI_MODEL`, `AI_BASE_URL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS`, `AI_TIMEOUT`, `AI_TOP_P`, `AI_REASONING_EFFORT`, `AI_PRESENCE_PENALTY`, `AI_FREQUENCY_PENALTY`, `AI_RESPONSE_FORMAT`; nama-nama ini dipilih agen. Hanya key milik provider aktif yang dipakai. (2) `AI_PROVIDER` tak dikenal → `AiNotConfiguredException::invalidProvider()` (bukan jatuh diam-diam ke OpenAI). (3) Tabel `ai_models`/`ai_settings` dihapus dari migrasi T1 (`..._000003`), model `AiModel`/`AiSetting` dihapus. `ai_logs.ai_model_id` (FK) diganti dua kolom string `provider` dan `model` (migrasi `..._000005`, model `AiLog` tanpa relasi `aiModel`). Migrasi T1 diedit langsung (bukan migrasi baru) sehingga DB yang sudah ter-migrasi perlu `php artisan migrate:fresh --seed` (hanya dev/lokal). (4) `testConnection`, `AiConnectionTestResult`, controller, form request, view, rute, dan tes halaman dihapus (dead code tanpa halaman). Enum `AiConnectionStatus` dibiarkan (milik T1, dicek `EnumValuesTest`) tetapi tidak dipakai; pemilik boleh menghapusnya bersama tesnya. (5) Izin `manage models` tetap di `RolePermissionSeeder` agar jumlah 20 izin dan `PermissionTest` tidak berubah; tidak dipakai rute mana pun. (6) T7 dan T10 dirujuk ulang: `AiLog.provider/model` diisi dari `config('ai.provider')`/`getModel()`; dashboard memakai `AiConfigurationService` dan mengelompokkan `model_usage` per `ai_logs.provider + model`. (7) Konfigurasi dibaca langsung dari `config()` (tanpa memo/scoped); worker antrean memakai nilai saat dimulai, jadi ubah `.env` → `config:clear` → restart worker. |
+
+### Revisi SDD yang diterapkan langsung (V8/G26, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T3-ai-provider/04-ai-provider-layer.md` | ditulis ulang: catatan revisi, 4.1a (semua variabel `.env`), 4.2, 4.3, 4.4, 4.5 (tanpa `testConnection`), 4.6 (pesan galat ke `.env`), 4.7 (kini "tidak ada halaman"), 4.10 |
+| `T3-ai-provider/SDD.md` | ditulis ulang (lingkup, tes, rujukan) |
+| `11-rencana-implementasi.md` | batasan global #2, T3 |
+| `00-pendahuluan.md` | D19 (tidak berlaku), catatan 0.5 |
+| `T1-model-data/01-model-data.md` | 1.5 (konfigurasi AI tidak di DB), `ai_logs` (`provider`/`model`), diagram relasi |
+| `T0-fondasi-deployment/10-konfigurasi-dan-deployment.md` | 10.5 (variabel `AI_*`, aturan "DB menang atas env") |
+| `T2-autentikasi/09-autentikasi-dan-izin.md`, `T2-autentikasi/SDD.md` | peta izin (`manage models` tak dipakai), 09.5, 09.6 #1 |
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | tabel rute dan sidebar tanpa AI Configuration |
+| `T7-pipeline-generate-reply/05-pipeline-generate-reply.md` | kolom `AiLog` (`provider`, `model`) |
+| `T8-ai-center/06-ai-center.md` | seeder `ai_models` dihapus, kolom log, catatan AI Center |
+| `T10-dashboard-reports/08-dashboard-reports.md` | `ai_provider`/`active_model`, `model_usage` |

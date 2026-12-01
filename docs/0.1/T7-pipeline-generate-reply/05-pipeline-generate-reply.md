@@ -229,7 +229,7 @@ Mengembalikan struktur terstandar atau melempar `AiResponseException` (kode `AI_
 `validationViolations = validation.violations`; bila masih `hardFail` dan `error===null` → `error='Validation: {ringkasan} — review before sending.'` (status tetap Success; agen yang memutuskan).
 
 **AiLog** (selalu dibuat setelah loop): `source=production`, `generation_mode=context.mode`, `memory_version=case.version`, `last_message_key`, `memory_rebuilt`,
-`conversation_id`, `intent_id = conversation.analysis?.intent_id`, `workflow_id=null`, `reply_template_id=null`, `ai_model_id = AiModel::default()?.id`, `triggered_by=auth()->id()`,
+`conversation_id`, `intent_id = conversation.analysis?.intent_id`, `workflow_id=null`, `reply_template_id=null`, `provider = config('ai.provider')`, `model = AiConfigurationService::getModel()`, `triggered_by=auth()->id()`,
 `matched_rule_ids=[]`, `matched_action_types=[]`, `matched_knowledge_base_ids`, `applied_instruction_ids`, `prompt = flatten(messages)` (`"{ROLE}:\n{content}"` digabung `"\n\n---\n\n"`),
 `response` (mentah), `prompt_tokens/completion_tokens/total_tokens`, `latency_ms`, `cost = AiCostEstimator`, `confidence_score` (0..1; >1 dibagi 100; dibulatkan 3 desimal), `validation_violations` (null bila kosong), `status`, `error`.
 
