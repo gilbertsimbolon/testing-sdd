@@ -475,3 +475,7 @@ Sidebar: satu tautan "Eskalasi"; tombol "Template Eskalasi" di halaman Eskalasi 
 ### T6 — Revisi pemilik (V25): Eskalasi di sidebar kiri Conversations
 
 Ikon (tertutup) dan baris "Eskalasi" (terbuka) di bawah Search, menaut ke `escalations.index`, izin `manage escalations`. Berkas: `inbox/index.blade.php`, `app.css`, `InboxPageTest`. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
+
+### T6 — Revisi pemilik (V26): Daftar Eskalasi
+
+Teks reguler (400). Entri bernama "Daftar Eskalasi" berupa dropdown berisi template eskalasi aktif (model `Escalation`), tiap butir menaut ke `escalations.index?type=key`. Berkas: `InboxController`, `inbox/index.blade.php`, `app.css`, `InboxPageTest`. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.

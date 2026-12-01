@@ -3,6 +3,7 @@
 use App\Enums\ConversationStatus;
 use App\Enums\DraftStatus;
 use App\Models\Conversation;
+use App\Models\Escalation;
 use App\Models\Draft;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
@@ -911,28 +912,57 @@ test('the rail script opens and closes the sidebar from the icon and the arrow',
         ->and($navigation)->not->toContain('inbox:rail-open')->not->toContain('restoreRail')->not->toContain('closeSearchFlyout');
 });
 
-test('the left sidebar has an Eskalasi entry under the search, an icon when closed and a row when open', function () {
+test('the left sidebar has Daftar Eskalasi under the search: an icon when closed, a dropdown row when open', function () {
     fakeInboxGhl();
 
     $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
 
     $response->assertOk()
-        ->assertSeeInOrder(['id="inboxSearchToggle"', 'id="inboxEscalationIcon"', 'id="inboxSearchForm"', 'id="inboxEscalationLink"', 'id="inboxRailHandle"'], false);
+        ->assertSeeInOrder(['id="inboxSearchToggle"', 'id="inboxEscalationIcon"', 'id="inboxSearchForm"', 'id="inboxEscalationGroup"', 'id="inboxRailHandle"'], false)
+        ->assertSee('<span>Daftar Eskalasi</span>', false)
+        ->assertSee('aria-label="Daftar Eskalasi"', false);
 
-    expect(substr_count($response->getContent(), 'href="'.route('escalations.index').'"'))->toBeGreaterThanOrEqual(2)
-        ->and($response->getContent())->toMatch('/id="inboxEscalationLink"[^>]*>\s*<i class="bx bx-error-circle"[^>]*><\/i>\s*<span>Eskalasi<\/span>/');
-
-    $css = file_get_contents(public_path('css/app.css'));
-
-    expect($css)->toContain('.inbox-rail-link')->toContain('.inbox-rail-links');
+    expect($response->getContent())->toMatch('/<details class="inbox-rail-group" id="inboxEscalationGroup">\s*<summary/');
 });
 
-test('the Eskalasi entry is hidden from users without the escalation permission', function () {
+test('the Daftar Eskalasi dropdown lists the enabled escalation templates by name, in order, and links each one', function () {
     fakeInboxGhl();
+
+    Escalation::create(['name' => 'Refund', 'key' => 'refund', 'enabled' => true, 'sort_order' => 2]);
+    Escalation::create(['name' => 'Komplain Produk', 'key' => 'komplain', 'enabled' => true, 'sort_order' => 1]);
+    Escalation::create(['name' => 'Nonaktif', 'key' => 'nonaktif', 'enabled' => false, 'sort_order' => 0]);
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index'));
+
+    $response->assertSeeInOrder(['Komplain Produk', 'Refund'])
+        ->assertDontSee('Nonaktif')
+        ->assertDontSee('Belum ada template eskalasi.')
+        ->assertSee(route('escalations.index', ['type' => 'komplain']), false)
+        ->assertSee(route('escalations.index', ['type' => 'refund']), false);
+});
+
+test('Daftar Eskalasi says so when no template is configured', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('Belum ada template eskalasi.');
+});
+
+test('the sidebar menu text is regular weight, not bold', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.inbox-rail-link \{[^}]*font-weight: 400;/s')
+        ->and($css)->not->toMatch('/\.inbox-rail-link \{[^}]*font-weight: (500|600|700)/s');
+});
+
+test('Daftar Eskalasi and its templates are hidden from users without the escalation permission', function () {
+    fakeInboxGhl();
+
+    Escalation::create(['name' => 'Refund', 'key' => 'refund', 'enabled' => true, 'sort_order' => 1]);
 
     $user = User::factory()->create()->givePermissionTo('inbox');
 
     $this->actingAs($user)->get(route('inbox.index'))->assertOk()
         ->assertDontSee('id="inboxEscalationIcon"', false)
-        ->assertDontSee('id="inboxEscalationLink"', false);
+        ->assertDontSee('id="inboxEscalationGroup"', false)
+        ->assertDontSee('Refund');
 });

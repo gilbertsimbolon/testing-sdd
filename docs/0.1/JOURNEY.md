@@ -379,3 +379,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9l — T6 revisi pemilik (V25)
 - **Prompt (verbatim):** buatkan dong untuk menu daftar eskalasinya di sidebar sama seperti search itu.
 - **Keluaran:** entri Eskalasi di sidebar kiri Conversations (ikon/baris). Keputusan: V25.
+
+### Langkah 9m — T6 revisi pemilik (V26)
+- **Prompt (verbatim):** revisi. 1; teksnya jangan terlalu tebal; 2. namanya Daftar Eskalasi yang ada dropdownnya sesuai dengan nama template konfigurasi eskalasi yang sudah dibuat;
+- **Keluaran:** dropdown Daftar Eskalasi dari tabel `escalations`. Keputusan: V26.

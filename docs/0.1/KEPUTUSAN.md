@@ -365,3 +365,9 @@
 | # | Perubahan | Catatan |
 |---|---|---|
 | V25 | Pemilik: menu daftar eskalasi di sidebar kiri halaman Conversations, sama seperti Search | Tertutup: ikon `bx-error-circle` di bawah ikon search; terbuka: baris "Eskalasi" (ikon + teks) di bawah bar pencarian, keduanya menautkan ke `escalations.index`; hanya terlihat dengan izin `manage escalations`. Tafsiran agen: entri berupa **tautan ke halaman daftar eskalasi**, bukan daftar yang dimuat di dalam panel (belum ada data kasus sebelum T9). Menu "Eskalasi" di sidebar utama (V24) **tetap ada**; hapus bila hanya ingin lewat sidebar Conversations. |
+
+## Revisi pemilik setelah V25 (V26): Daftar Eskalasi dengan dropdown template
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V26 | Pemilik: (1) teks entri tidak terlalu tebal; (2) namanya **Daftar Eskalasi**, berupa dropdown yang isinya nama template konfigurasi eskalasi | Teks `font-weight: 400`. Dropdown (`<details>`, tanpa JS) di sidebar kiri Conversations berisi `Escalation` yang `enabled`, urut `sort_order` lalu nama; tiap butir menaut ke `escalations.index?type={key}`; kosong → "Belum ada template eskalasi.". Hanya dengan izin `manage escalations`. **Catatan agen:** halaman daftar eskalasi belum menyaring menurut `type` (itu isi T9); saat ini tautan membuka daftar yang sama. Ikon saat tertutup berlabel "Daftar Eskalasi". Mengganti nama entri V25. |

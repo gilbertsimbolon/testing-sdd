@@ -8,6 +8,7 @@ use App\Http\Controllers\Concerns\AuthorizesConversationAccess;
 use App\Http\Requests\BulkConversationActionRequest;
 use App\Http\Requests\UpdateConversationStatusRequest;
 use App\Models\Conversation;
+use App\Models\Escalation;
 use App\Models\Message;
 use App\Services\Ghl\GoHighLevelApiService;
 use App\Services\Inbox\GhlInboxListService;
@@ -65,6 +66,9 @@ class InboxController extends Controller
             'ghlConfigured' => $this->ghlConfigured(),
             'ghlError' => $result['error'],
             'tabs' => $this->tabs(),
+            'escalationTypes' => $request->user()?->can('manage escalations')
+                ? Escalation::query()->where('enabled', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'key'])
+                : collect(),
             'badges' => ['unread' => $this->ghlConfigured() ? $this->list->unreadCount() : 0],
             'active' => $conversationId !== '' ? $this->activeConversationData($conversationId) : null,
         ]));

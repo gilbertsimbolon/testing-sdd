@@ -34,7 +34,7 @@
                 </button>
                 @can('manage escalations')
                     <a href="{{ route('escalations.index') }}" id="inboxEscalationIcon" class="inbox-rail-btn"
-                       aria-label="Eskalasi" title="Eskalasi">
+                       aria-label="Daftar Eskalasi" title="Daftar Eskalasi">
                         <i class="bx bx-error-circle"></i>
                     </a>
                 @endcan
@@ -59,12 +59,22 @@
                 </form>
 
                 @can('manage escalations')
-                    <nav class="inbox-rail-links" aria-label="Menu percakapan">
-                        <a href="{{ route('escalations.index') }}" id="inboxEscalationLink" class="inbox-rail-link">
+                    <details class="inbox-rail-group" id="inboxEscalationGroup">
+                        <summary class="inbox-rail-link">
                             <i class="bx bx-error-circle" aria-hidden="true"></i>
-                            <span>Eskalasi</span>
-                        </a>
-                    </nav>
+                            <span>Daftar Eskalasi</span>
+                            <i class="bx bx-chevron-down inbox-rail-caret" aria-hidden="true"></i>
+                        </summary>
+                        <ul class="inbox-rail-sub">
+                            @forelse ($escalationTypes as $escalationType)
+                                <li>
+                                    <a href="{{ route('escalations.index', ['type' => $escalationType->key]) }}" class="inbox-rail-link">{{ $escalationType->name }}</a>
+                                </li>
+                            @empty
+                                <li class="inbox-rail-empty">Belum ada template eskalasi.</li>
+                            @endforelse
+                        </ul>
+                    </details>
                 @endcan
             </div>
 
