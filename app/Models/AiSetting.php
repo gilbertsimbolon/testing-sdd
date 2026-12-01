@@ -14,6 +14,14 @@ use Illuminate\Database\Eloquent\Model;
 class AiSetting extends Model
 {
     /**
+     * Legacy fallback row, read when no default ai_models row exists.
+     */
+    public static function current(): ?self
+    {
+        return static::query()->first();
+    }
+
+    /**
      * @return array<string, mixed>
      */
     protected function casts(): array

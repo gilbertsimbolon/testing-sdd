@@ -100,3 +100,38 @@
 - Logo `public/img/logo.png` dipasang di `layouts/guest.blade.php` dan navbar `dashboard.blade.php`; tes logo ditambah di `DashboardTest`.
 - Aturan 3.10 di `ATURAN-EKSEKUSI.md`: revisi SDD langsung di berkas SDD. SDD yang diubah: `T2/09-autentikasi-dan-izin.md` (09.1, 09.2, 09.4, 09.6), `T2/SDD.md`, `T3/04-ai-provider-layer.md` (04.9), `T0/SDD.md`. `REVISI.md` kini hanya memuat R4–R5.
 - **Belum dijalankan/diuji.**
+
+## T3 — Lapisan Provider AI
+
+**Cacat terkait:** D19 belum diputuskan pemilik → `save()` tidak dibuat (lihat G19).
+
+**Berkas dibuat/diubah**
+- Diubah: `app/Enums/AiProvider.php` (`label`, `defaultBaseUrl`, `defaultModel`), `app/Enums/AiConnectionStatus.php` (`defaultMessage`), `app/Models/AiModel.php` (`default()`, `markAsDefault()`), `app/Models/AiSetting.php` (`current()`), `app/Providers/AppServiceProvider.php` (binding), `routes/web.php`, `tests/Pest.php` (helper `createDefaultAiModel`).
+- Dibuat: `app/DataTransferObjects/{AiSettingsData,AiChatResponse,AiConnectionTestResult}.php`; `app/Exceptions/{AiNotConfiguredException,GenerateReplyException,AiResponseException,EmbeddingException}.php`; `app/Services/AI/{AiProviderAdapterInterface,AiClientInterface,EmbeddingClientInterface,AiProviderFactory,AiConfigurationService,AiClientService,OpenAiEmbeddingClient}.php`; `app/Services/AI/Adapters/{AbstractAiProviderAdapter,OpenAiCompatibleAdapter,OpenAiAdapter,OpenRouterAdapter,OllamaAdapter,AnthropicAdapter,GeminiAdapter}.php`; `app/Services/Reports/AiCostEstimator.php`; `app/Http/Controllers/AiSettingsController.php`; `app/Http/Requests/{AiModelRequest,TestAiConnectionRequest}.php`; `resources/views/settings/ai-config.blade.php`.
+- Tes: `tests/Feature/Ai/{AiConfigurationServiceTest,AiClientServiceTest,AiSettingsControllerTest,GenerateReplyExceptionTest,AiCostEstimatorTest,OpenAiEmbeddingClientTest}.php`.
+- Dokumen: `KEPUTUSAN.md` (G19–G24), `JOURNEY.md`.
+
+**Tes dan kriteria 04.10** (semua `Http::fake` + `Http::preventStrayRequests()`)
+- #1 Anthropic `system` digabung, tanpa pesan `system` di `messages` (`AiClientServiceTest`).
+- #2 Gemini `assistant`→`model`, kunci di header `x-goog-api-key` (`AiClientServiceTest`).
+- #3 `max_tokens` 500→2048, 4000→4000 (`AiConfigurationServiceTest`, `AiClientServiceTest`).
+- #4 tanpa baris → `disabled()`; key kosong → `missingApiKey()` (`AiClientServiceTest`).
+- #5 JSON berpagar kode ter-decode; JSON rusak → `RuntimeException` (`AiClientServiceTest`).
+- #6 key kosong saat update mempertahankan key; key tidak dirender di HTML/respons (`AiSettingsControllerTest`). Pemeriksaan "tidak muncul di log" tidak diuji otomatis (log hanya memuat provider/model/usage/pesan galat).
+- #7 hapus default saat ada konfigurasi lain ditolak (`AiSettingsControllerTest`).
+- #8 probe per provider (`/models`, `/auth/key`, `/v1/models`); 401→`invalid_api_key`, 404→`invalid_base_url`, koneksi timeout/unreachable (`AiSettingsControllerTest`).
+- #9 embedding hanya untuk `openai`/`openrouter` (`OpenAiEmbeddingClientTest`).
+- Tambahan: pemetaan provider→adapter, retry hanya 429/5xx, klasifikasi galat Generate Reply (urutan pemeriksaan) dan pesan Indonesia, estimasi biaya (urutan kunci `-mini`), sumber konfigurasi `AiModel::default() ?? AiSetting::current()`, izin `manage models` (agent 403).
+
+**Perintah untuk pemilik (tidak dijalankan agen)**
+- `php artisan route:list --path=settings/ai-config`
+- `php artisan test --filter=Ai` (atau `php artisan test tests/Feature/Ai`)
+- `vendor/bin/pint --test` (bila ada temuan: `vendor/bin/pint`)
+
+**Paket baru:** tidak ada.
+
+**Butir ambigu/asumsi:** `KEPUTUSAN.md` G19–G24. Hal yang paling mungkin perlu penyesuaian saat tes pertama dijalankan: urutan/tipe header pada `assertSent` (`$request->header(...)` mengembalikan array), dan pembulatan float di `AiCostEstimatorTest`.
+
+**Usulan pesan komit:** `feat: add T3 AI provider layer (adapters, config service, AI settings page)`
+
+**Belum dijalankan/diuji.**

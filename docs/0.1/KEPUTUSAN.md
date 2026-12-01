@@ -52,3 +52,14 @@
 | `T2-autentikasi/SDD.md` | catatan revisi + daftar tes | V1–V6 |
 | `T3-ai-provider/04-ai-provider-layer.md` | 04.9 bentuk `config/ai_pricing.php` | G3/R3 |
 | `T0-fondasi-deployment/SDD.md` | catatan pembagian T0/T11 | G1/R1 |
+
+## Celah SDD — T3
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G19 | T3 | 04.3 / D19 | D19 (`AiConfigurationService::save()` tanpa pemanggil) belum diputuskan pemilik. Agen **tidak membuat** `save()`: tanpa pemanggil, metode itu hanya jebakan tulis ke `ai_settings` yang tidak dibaca (04.3 mewajibkan invarian "tidak ada jalur tulis ke baris yang tidak dibaca"). Halaman AI Configuration menulis ke `ai_models`. Bila pemilik memilih "reproduksi", `save()` perlu ditambahkan. |
+| G20 | T3 | 04.7 vs T6 | Halaman *Settings → AI Configuration* butuh `layouts/app` (T6). Seperti dashboard placeholder (V5), view `settings/ai-config.blade.php` dibuat mandiri (HTML penuh, Bootstrap CDN, navbar sederhana) dan diganti memakai layout T6 nanti. Rute `settings.ai-config.{index,store,update,activate,destroy,test}` di bawah `permission:manage models`. |
+| G21 | T3 | 04.6 | Bentuk `details` untuk `AI_PROVIDER_ERROR` tidak ditentukan selain "detail pesan"/"connection"; dipakai `['detail' => ...]`. `AI_AUTH_ERROR`/`AI_QUOTA_EXCEEDED` memakai `fix` + `provider_message` sesuai SDD. Pembuat galat statis (`missingConversation`, `noCustomerMessage`, `noKnowledge`, `timeout`, `responseTruncated`, ...) dibuat di `GenerateReplyException` agar T7 memakainya; `AiResponseException` dipakai untuk galat provider. |
+| G22 | T3 | 04.4 | Log `error` di `AiClientService::chat()` hanya membungkus panggilan adapter; galat "AI tidak aktif/key kosong" dilempar tanpa log (itu kondisi konfigurasi, bukan kegagalan provider). `json()` juga menolak hasil decode yang bukan array/objek. |
+| G23 | T3 | 04.3 | `AiConfigurationService` didaftarkan `scoped` (bukan `singleton`) agar memo "sekali per request/job" ikut reset per job antrean; ada `reload()` untuk tes. `AiClientInterface` dan `EmbeddingClientInterface` di-bind di `AppServiceProvider`; kontrak ditaruh di `app/Services/AI/` (tanpa folder dasar baru). |
+| G24 | T3 | 04.5 | Konten Anthropic/Gemini digabung dengan `''` (tanpa pemisah), lalu di-`trim`. Anthropic tidak mengirim `system` bila kosong; Gemini tidak mengirim `systemInstruction` bila kosong. |

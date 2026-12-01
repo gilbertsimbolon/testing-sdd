@@ -37,6 +37,21 @@ class AiModel extends Model
         ];
     }
 
+    /**
+     * The first model flagged as default. Intentionally ignores `enabled`.
+     */
+    public static function default(): ?self
+    {
+        return static::query()->where('is_default', true)->first();
+    }
+
+    public function markAsDefault(): void
+    {
+        static::query()->whereKeyNot($this->getKey())->update(['is_default' => false]);
+
+        $this->forceFill(['is_default' => true])->save();
+    }
+
     public function aiLogs(): HasMany
     {
         return $this->hasMany(AiLog::class);

@@ -22,7 +22,7 @@
 | 3 | T0 fondasi-deployment | 13.3 `<FITUR>=T0-fondasi-deployment` | [x] kode ditulis, belum diuji |
 | 4 | T1 model-data | 13.3 | [x] kode ditulis, belum diuji |
 | 5 | T2 autentikasi | 13.3 | [x] kode ditulis, belum diuji |
-| 6 | T3 ai-provider | 13.3 | |
+| 6 | T3 ai-provider | 13.3 | [x] kode ditulis, belum diuji |
 | 7 | T4 gmail | 13.3 | |
 | 8 | T5 ghl | 13.3 | |
 | 9 | T6 inbox-antarmuka | 13.3 | |
@@ -137,6 +137,20 @@
 - **Pengujian lokal (oleh saya):** (diisi pemilik)
 - **Review manual:** (diisi pemilik)
 - **Keputusan baru:** `KEPUTUSAN.md` V6 dan tabel "Revisi SDD yang diterapkan langsung".
+- **Waktu / catatan lain:** (diisi pemilik)
+
+### Langkah 6 — T3 ai-provider
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  lanjutkan ke T3
+  ```
+- **Beda dari prompt baku (dan alasannya):** bukan prompt baku 13.3; prompt singkat dari pemilik, agen membaca `T3-ai-provider/SDD.md`, `04-ai-provider-layer.md`, `ATURAN-EKSEKUSI.md`, dan `KEPUTUSAN.md` sendiri.
+- **Keluaran agen (ringkas):** lapisan provider AI (DTO, factory, 5 adapter dalam 3 keluarga, `AiConfigurationService`, `AiClientService`, `OpenAiEmbeddingClient`, `GenerateReplyException`, `AiCostEstimator`), halaman Settings → AI Configuration, dan 6 berkas tes Pest di `tests/Feature/Ai`. Rincian di `LAPORAN.md`. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` G19–G24 (D19 belum diputuskan; `save()` tidak dibuat).
+- **Revisi SDD yang diusulkan:** tidak ada.
 - **Waktu / catatan lain:** (diisi pemilik)
 
 ## Pelajaran dan perubahan prompt

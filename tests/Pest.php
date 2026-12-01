@@ -48,3 +48,21 @@ function something()
 {
     // ..
 }
+
+/**
+ * Create an `ai_models` row that is the active default, with a stored API key.
+ *
+ * @param  array<string, mixed>  $overrides
+ */
+function createDefaultAiModel(array $overrides = []): App\Models\AiModel
+{
+    return App\Models\AiModel::create(array_merge([
+        'name' => 'Primary',
+        'provider' => App\Enums\AiProvider::OpenAi,
+        'api_key' => 'sk-test-key',
+        'model' => 'gpt-4o',
+        'max_tokens' => 4000,
+        'is_default' => true,
+        'enabled' => true,
+    ], $overrides));
+}
