@@ -209,6 +209,20 @@
 - **Revisi SDD yang diusulkan:** hanya penyesuaian kecil pada T4 `SDD.md` dan 02.7.
 - **Waktu / catatan lain:** (diisi pemilik)
 
+### Langkah 7c — T4 revisi pemilik (logo baru dan menu Conversations)
+- **Tanggal:** 2026-12-01
+- **Prompt yang dikirim (verbatim):**
+  ```
+  ada revisi. 1; saya sudah menambahkan foto logo yang baru itu gunakan untuk panel; 2. perbaikan pada sidebar. conversation itu bukan teks header melainkan menu yang nantinya didalam akan sama tampilannya seperti yang ada di ghl. ada 3 kolom di dalam halaman tersebut a)bagian nama customer yang b) conversation yang mirip seperti dengan ghl 3) bagian detail profil yang mirip seperti ghl.
+  ```
+- **Beda dari prompt baku (dan alasannya):** prompt tambahan/perbaikan dari pemilik.
+- **Keluaran agen (ringkas):** logo bulat di panel sidebar/navbar, menu Conversations (bukan judul grup), bingkai halaman tiga kolom (`inbox.index`), tes dan SDD (T4, T6, 11) direvisi. Tidak ada commit.
+- **Pengujian lokal (oleh saya):** (diisi pemilik)
+- **Review manual:** (diisi pemilik)
+- **Keputusan baru:** `KEPUTUSAN.md` V10, G33.
+- **Revisi SDD yang diusulkan:** sudah diterapkan langsung (aturan 3.10).
+- **Waktu / catatan lain:** (diisi pemilik)
+
 ## Pelajaran dan perubahan prompt
 Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang perlu diubah, dan versi perbaikannya, agar prompt baku di `cara-menjalankan-sdd-0.1.md` dapat diperbarui.
 

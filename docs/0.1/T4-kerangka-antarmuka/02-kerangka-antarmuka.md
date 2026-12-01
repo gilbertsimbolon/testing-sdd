@@ -53,7 +53,7 @@ Tidak ada Sneat, jQuery, ApexCharts, perfect-scrollbar, Tailwind, maupun Vite un
 
 Layout untuk semua halaman **setelah login** (halaman tamu tetap `layouts/guest`, T2). Halaman mengisi layout lewat `@extends('layouts.app')`, `@section('title')`, `@section('content')`, dan `@push('styles')` / `@push('scripts')`.
 
-**`<head>`** (urutan): `<meta charset="utf-8">`; **`<meta name="viewport" content="width=device-width, initial-scale=1">`** (wajib, tanpa `maximum-scale`/`user-scalable=no`); `<meta name="csrf-token">`; `<title>{{ judul }} - {{ config('app.name') }}</title>`; ikon (`public/img/logo.png`); CDN CSS (Bootstrap, Boxicons); `public/css/app.css`; `@stack('styles')`; skrip kecil sinkron yang memulihkan `layout-menu-collapsed` dari `localStorage.sidebarCollapsed` sebelum render pertama (2.2 butir 1).
+**`<head>`** (urutan): `<meta charset="utf-8">`; **`<meta name="viewport" content="width=device-width, initial-scale=1">`** (wajib, tanpa `maximum-scale`/`user-scalable=no`); `<meta name="csrf-token">`; `<title>{{ judul }} - {{ config('app.name') }}</title>`; ikon (`public/img/logo-profil.jpg`, logo bulat); CDN CSS (Bootstrap, Boxicons); `public/css/app.css`; `@stack('styles')`; skrip kecil sinkron yang memulihkan `layout-menu-collapsed` dari `localStorage.sidebarCollapsed` sebelum render pertama (2.2 butir 1).
 
 **`<body>` / struktur** (nama kelas dari 2.2):
 ```
@@ -80,7 +80,7 @@ Isi dari kiri ke kanan:
 1. **Tombol toggle sidebar** (`layout-menu-toggle`, ikon `bx-menu`, `type="button"`, `aria-controls="layout-menu"`, `aria-expanded`, `aria-label="Buka/tutup menu"`). Perilaku di 2.2 dan 2.6.
 2. **Judul halaman** (`@yield('page-title')`, opsional; bila kosong tidak dirender). Di < 768 px dipotong satu baris (`text-truncate`).
 3. (kanan, `ms-auto`) **Menu pengguna**: dropdown Bootstrap berisi avatar inisial (`avatar avatar-initial`), nama, **label peran** (`Admin` untuk role `developer`, `Agent` untuk `agent`; nama role di sistem tetap `developer`/`agent`, V2), tautan **Profil** (`profil.*`, bila rute ada), dan tombol **Logout** (`<form method="POST" action="{{ route('logout') }}">` + `@csrf`).
-- Logo `public/img/logo.png` tampil di kepala sidebar (`app-brand`), dan di navbar hanya pada < 1200 px bila sidebar tersembunyi.
+- Logo **`public/img/logo-profil.jpg`** (ikon bulat "K") dipakai di panel sidebar (`app-brand`, di samping nama aplikasi; hanya ikon saat sidebar terlipat) dan di navbar pada < 1200 px bila sidebar tersembunyi, serta sebagai ikon tab. Logo lebar `public/img/logo.png` hanya untuk halaman tamu (login/reset) dan halaman galat.
 - Navbar `layout-navbar-fixed` (tetap di atas); isi tidak boleh membungkus ke dua baris pada lebar ≥ 320 px (nama dan label peran disembunyikan di < 768 px, hanya avatar yang tampil).
 
 ## 2.5 Sidebar (`partials/sidebar`, `aside#layout-menu.layout-menu.menu-vertical`)
@@ -89,7 +89,8 @@ Kepala: `app-brand` (logo + `config('app.name')`; teks disembunyikan saat `layou
 
 | Grup | Item (rute) | Syarat |
 |---|---|---|
-| *Conversations* | Dashboard (`dashboard`); Inbox GHL (`inbox.index`) | Dashboard: semua; Inbox: `inbox` |
+| *(tanpa judul grup)* | Dashboard (`dashboard`) | semua |
+| | **Conversations** (`inbox.index`) | `inbox` |
 | | Escalations (`escalations.index`) | `manage escalations` |
 | *AI Knowledge* | Knowledge Base, Reply Templates, AI Instructions | `manage ai center` |
 | *Automation* | Workflows | `manage workflow` |
@@ -98,6 +99,7 @@ Kepala: `app-brand` (logo + `config('app.name')`; teks disembunyikan saat `layou
 | *Reports* | Reports (`reports.index`) | `view reports` |
 | *Administration* | Users (`users.index`) | `manage users` |
 
+- **Conversations adalah menu (tautan), bukan judul grup.** Tiga menu utama (Dashboard, Conversations, Escalations) berada di bagian paling atas tanpa teks judul grup. Conversations membuka halaman tiga kolom ala GoHighLevel (2.7; isi diisi T6, 08.3).
 - Grup tanpa satu pun item yang boleh dilihat **tidak dirender** (judul grup ikut hilang).
 - **Rute yang belum ada dilewati:** setiap item memiliki nama rute; item dirender hanya bila `Route::has(nama)` dan izin terpenuhi. Dengan begitu kerangka T4 berfungsi sebelum tugas pemilik halaman (T6, T8, T9, T10) selesai, dan menu "menyala" otomatis saat rutenya ada. Daftar menu disimpan sebagai satu array di `partials/sidebar` (bukan tersebar di Blade).
 - Item aktif: `menu-item active` bila `request()->routeIs(pola)`; grup dengan item aktif otomatis terbuka (`open`) bila memakai submenu.
@@ -130,7 +132,8 @@ Aturan umum:
 
 ## 2.7 Halaman yang dibangun di T4 (pemakai pertama kerangka)
 
-Agar kerangka dapat dilihat dan diuji sendiri, T4 menyediakan halaman yang controller/rutenya sudah ada dari T2:
+Agar kerangka dapat dilihat dan diuji sendiri, T4 menyediakan halaman berikut (kecuali Conversations, controller/rutenya sudah ada dari T2):
+- **Conversations (kerangka)** (`GET /inbox`, `inbox.index`, `permission:inbox`; `InboxController` + `inbox/index.blade.php`): bingkai **tiga kolom** seperti GHL, masing-masing dengan keadaan kosong: **(a)** `#conversationListPanel` daftar customer (judul, kolom pencarian), **(b)** `#threadPanel` percakapan dengan customer terpilih (area pesan + kotak balasan), **(c)** `#infoPanel` detail profil customer. Di ≥ 1200 px ketiganya berdampingan (320 px | fleksibel | 340 px) setinggi layar; di < 1200 px panel menumpuk dan masing-masing menggulir di dalamnya. **T4 hanya bingkai statis tanpa data**; isi, polling, dan navigasi per panel dibangun di T6 (08.3), yang menggantikan `InboxController`.
 - **Dashboard sementara** (`dashboard.blade.php`): diubah memakai `layouts.app` (isi tetap "Anda berhasil login sebagai Admin/Agent"; tombol Logout dipindah ke menu pengguna navbar). T10 mengganti isinya.
 - **Pengguna** (`users/index`, `users/form`; `UserController` T2): daftar (tabel responsif, tombol Tambah/Ubah/Hapus dengan konfirmasi SweetAlert2) dan form tambah/ubah; menggantikan penundaan G13.
 - **Profil** (`profile/index`; `ProfilController` T2): form profil dan ganti password; rute `GET /profil` (`profil.index`) ditambahkan di T4.
@@ -144,9 +147,10 @@ Halaman 403/404/419/500 memakai tampilan sederhana yang konsisten dengan kerangk
 ## 2.9 Kriteria penerimaan (kerangka antarmuka)
 
 1. Halaman setelah login memakai `layouts.app` dengan `<meta name="viewport">` dan struktur 2.3 (sidebar, navbar, `main`, overlay, flash).
-2. Menu sidebar menampilkan hanya grup/item yang diizinkan; developer melihat grup administrasi, agent tidak; grup kosong tidak dirender; item dengan rute yang belum ada dilewati tanpa galat; tanpa izin → 403 (butir 8 lama di 08.12).
+2. Menu sidebar menampilkan hanya grup/item yang diizinkan; **Conversations adalah menu tanpa judul grup** dan membuka halaman tiga kolom (daftar customer, percakapan, detail profil); developer melihat grup administrasi, agent tidak; grup kosong tidak dirender; item dengan rute yang belum ada dilewati tanpa galat; tanpa izin → 403 (butir 8 lama di 08.12).
 3. Navbar menampilkan nama pengguna dan label peran (`Admin`/`Agent`), tautan Profil, dan Logout yang berfungsi (POST + CSRF) untuk kedua role.
 4. `public/css/app.css` mendefinisikan semua kelas tabel 2.2 dan media query pada `1199.98px` dan `767.98px`; ada aturan `prefers-reduced-motion`.
 5. **Responsif:** pada 1280 px sidebar tetap dan dapat dilipat (tersimpan, pulih tanpa berkedip); pada 1024 px dan 375 px sidebar tersembunyi dan terbuka sebagai panel geser yang menutup lewat latar/Esc/klik menu; pada 320 px tidak ada scroll horizontal halaman; tabel Pengguna menggulir di dalam wadahnya.
 6. `grep -rni sneat resources public` kosong; tidak ada folder `public/sneat`; tidak ada galat konsol karena `bootstrap`/`Swal` tidak terdefinisi.
-7. Halaman Pengguna dan Profil dapat dipakai dengan kerangka ini (CRUD pengguna dan ganti password berfungsi seperti kriteria 09.6).
+7. Logo bulat `logo-profil.jpg` tampil di panel sidebar. Halaman Conversations (kerangka) memuat tiga panel dan tertutup untuk pengguna tanpa izin `inbox`.
+8. Halaman Pengguna dan Profil dapat dipakai dengan kerangka ini (CRUD pengguna dan ganti password berfungsi seperti kriteria 09.6).

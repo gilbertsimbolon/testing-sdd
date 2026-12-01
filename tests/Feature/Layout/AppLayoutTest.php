@@ -174,3 +174,57 @@ test('there is no trace of the sneat template in the views or public assets', fu
 
     expect($hits)->toBe([])->and(is_dir(public_path('sneat')))->toBeFalse();
 });
+
+test('conversations is a menu link and not a group header', function (string $role) {
+    $response = $this->actingAs(layoutUser($role))->get(route('dashboard'));
+
+    expect($response->getContent())
+        ->toMatch('/<a href="'.preg_quote(route('inbox.index'), '/').'" class="menu-link"/')
+        ->not->toContain('menu-header-text">Conversations');
+})->with(['developer', 'agent']);
+
+test('the main menus have no group header', function () {
+    $response = $this->actingAs(layoutUser('developer'))->get(route('dashboard'));
+
+    $response->assertSeeInOrder(['menu-text">Dashboard', 'menu-text">Conversations', 'menu-text">Users'], false);
+
+    expect($response->getContent())->not->toContain('menu-header-text">Dashboard');
+});
+
+test('the sidebar panel uses the round profile logo', function () {
+    $response = $this->actingAs(layoutUser('agent'))->get(route('dashboard'));
+
+    expect($response->getContent())
+        ->toMatch('/<aside id="layout-menu".*?img src="[^"]*img\/logo-profil\.jpg"/s')
+        ->and(file_exists(public_path('img/logo-profil.jpg')))->toBeTrue();
+});
+
+test('the conversations page has the three columns', function (string $role) {
+    $this->actingAs(layoutUser($role))
+        ->get(route('inbox.index'))
+        ->assertOk()
+        ->assertSee('id="conversationListPanel"', false)
+        ->assertSee('id="threadPanel"', false)
+        ->assertSee('id="infoPanel"', false)
+        ->assertSee('aria-label="Daftar customer"', false)
+        ->assertSee('aria-label="Percakapan"', false)
+        ->assertSee('aria-label="Detail profil customer"', false);
+})->with(['developer', 'agent']);
+
+test('the conversations menu is active on the conversations page', function () {
+    $response = $this->actingAs(layoutUser('agent'))->get(route('inbox.index'));
+
+    expect($response->getContent())->toMatch('/menu-item active[^>]*>\s*<a href="'.preg_quote(route('inbox.index'), '/').'"/');
+});
+
+test('a user without the inbox permission cannot open conversations', function () {
+    $this->actingAs(User::factory()->create())->get(route('inbox.index'))->assertForbidden();
+});
+
+test('the conversations frame stacks on small screens and uses three columns on large ones', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toContain('.conversations')
+        ->and($css)->toContain('grid-template-columns: 320px minmax(0, 1fr) 340px')
+        ->and($css)->toContain('grid-template-columns: minmax(0, 1fr)');
+});

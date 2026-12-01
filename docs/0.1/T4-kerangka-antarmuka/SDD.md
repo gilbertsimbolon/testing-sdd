@@ -15,12 +15,14 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | — |
 
 ## Yang dibangun
-`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin, melewati rute yang belum ada), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka `public/js/app-shell.js` (toggle sidebar, panel geser, tooltip; vanilla) dan `public/js/confirm-forms.js` (konfirmasi hapus SweetAlert2), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
+`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; melewati rute yang belum ada), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom (`InboxController`, `inbox/index`), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka `public/js/app-shell.js` (toggle sidebar, panel geser, tooltip; vanilla) dan `public/js/confirm-forms.js` (konfirmasi hapus SweetAlert2), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
 
 ## Selesai bila
 kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
+- Conversations tampil sebagai menu (bukan judul grup); halaman `/inbox` memuat tiga panel dan 403 tanpa izin `inbox`.
+- Panel sidebar memakai `logo-profil.jpg`.
 - Halaman terautentikasi memuat `viewport`, sidebar, navbar, `main`, overlay, dan form Logout.
 - Sidebar: developer melihat grup administrasi, agent tidak; grup tanpa item tidak dirender; item dengan rute yang belum ada dilewati (tidak error); URL tanpa izin tetap 403.
 - Navbar menampilkan nama dan label peran `Admin`/`Agent` sesuai role.

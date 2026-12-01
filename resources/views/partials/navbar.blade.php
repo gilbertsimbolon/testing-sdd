@@ -9,7 +9,7 @@
         <i class="bx bx-menu"></i>
     </button>
 
-    <img src="{{ asset('img/logo.png') }}" alt="{{ config('app.name') }}" class="layout-navbar-logo d-xl-none">
+    <img src="{{ asset('img/logo-profil.jpg') }}" alt="{{ config('app.name') }}" class="layout-navbar-logo d-xl-none">
 
     @hasSection('page-title')
         <h1 class="layout-navbar-title d-none d-md-block">@yield('page-title')</h1>

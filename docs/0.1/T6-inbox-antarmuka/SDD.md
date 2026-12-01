@@ -15,7 +15,7 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D17 (handler JS mati di `inbox-toolbar.js`) |
 
 ## Yang dibangun
-`InboxController`, `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter`; view/JS `inbox/index` (mengisi `layouts.app` dari T4, kelas `lockViewport`), `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-composer.js`, `inbox-toolbar.js`, `table-filter.js`. Tampilan Inbox pada < 1200 px berupa **satu panel per layar** (daftar → thread → info) dengan tombol kembali, mengikuti kontrak responsif 02.6.
+`InboxController` (menggantikan kerangka dari T4), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter`; view/JS `inbox/index` (mengisi `layouts.app` dari T4, kelas `lockViewport`), `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-composer.js`, `inbox-toolbar.js`, `table-filter.js`. Tampilan Inbox pada < 1200 px berupa **satu panel per layar** (daftar → thread → info) dengan tombol kembali, mengikuti kontrak responsif 02.6.
 
 ## Selesai bila
 kriteria 08.12 butir 1–6 lolos (butir 7 ada di T10; butir 8–9 ada di T4).

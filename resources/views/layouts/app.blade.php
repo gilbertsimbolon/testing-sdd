@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Dashboard') - {{ config('app.name') }}</title>
-    <link rel="icon" type="image/png" href="{{ asset('img/logo.png') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('img/logo-profil.jpg') }}">
     <script>
         /* Restore the collapsed sidebar before the first paint to avoid a flash. */
         try {

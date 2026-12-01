@@ -25,7 +25,7 @@ Stack front-end, kontrak tanpa template (Bootstrap 5.3 CDN, Boxicons, Chart.js, 
 | Logout | `POST /logout` | — | — |
 | Profil | `GET /profil`, `POST /profil/update`, `POST /profil/password` | auth | `profile/index` |
 | Dashboard | `GET /dashboard` | auth | `dashboard` |
-| Inbox GHL | `GET /inbox` + sub-rute | `inbox` | `inbox/index` + `inbox/components/*` |
+| Conversations (menu sidebar; GHL) | `GET /inbox` + sub-rute | `inbox` | `inbox/index` + `inbox/components/*` |
 | Escalations | `/escalations/*` | `manage escalations` | `escalations/index` (2046 baris), `escalations/show` |
 | AI Center | `/ai-center/*` | `manage ai center` / `manage workflow` | `ai-center/**` |
 | Reports | `GET /reports` | `view reports` | `reports/overview` |
@@ -34,7 +34,9 @@ Stack front-end, kontrak tanpa template (Bootstrap 5.3 CDN, Boxicons, Chart.js, 
 
 Sidebar dan navbar: lihat `../T4-kerangka-antarmuka/02-kerangka-antarmuka.md` (02.4–02.5). Tidak ada Inbox Gmail, badge unread Gmail, maupun menu Settings/Gmail (V9).
 
-## 8.3 Inbox GHL (`/inbox`)
+## 8.3 Conversations (`/inbox`, menu sidebar "Conversations")
+
+**Tampilan mirip GoHighLevel, tiga kolom** (kerangka statisnya dibangun di T4, 02.7; T6 mengisinya): **(a)** kolom kiri `#conversationListPanel`: daftar customer (nama, cuplikan pesan terakhir, waktu, penanda belum dibaca, pencarian dan filter); **(b)** kolom tengah `#threadPanel`: percakapan dengan customer terpilih (bubble pesan + composer); **(c)** kolom kanan `#infoPanel`: detail profil customer (kontak GHL, riwayat pembayaran, AI Case). Di < 1200 px tampil satu panel per layar dengan tombol kembali (kontrak responsif 02.6).
 
 Layout tiga panel dalam `#inboxApp` (`d-flex`): `#conversationListPanel` (daftar), `#threadPanel` (thread + composer), `#infoPanel` (panel AI/ info, `d-none d-xl-flex`; di layar kecil dalam `offcanvas` `#mobileInfoPanel`). Tombol `#btn-toggle-ai-panel` mengubah/ mengingat lipatan panel AI di `localStorage` kunci `inbox:ai-panel-collapsed`.
 Atribut `#inboxApp`: `data-star-url-template` (`inbox.star` dengan `__ID__`), `data-read-url-template` (`inbox.read.toggle`), `data-list-poll-url` (`inbox.index` + `filter` + `q`), `data-messages-poll-url-template` (`inbox.messages`), `data-active-conversation-id` (`ghl_conversation_id` aktif).

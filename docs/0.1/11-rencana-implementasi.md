@@ -37,7 +37,7 @@
 - **Selesai bila:** kriteria 04.10 lolos (uji dengan `Http::fake`).
 
 ### T4 — Kerangka antarmuka (layout, sidebar, navbar, responsif)
-- `layouts/app` (viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin; item dengan rute yang belum ada dilewati), `public/css/app.css` (kelas pengganti Sneat + media query responsif 1199.98/767.98 px), skrip kerangka (toggle, panel geser, tooltip), halaman Dashboard sementara, Pengguna, Profil, dan `errors/*` memakai kerangka ini (02).
+- `layouts/app` (viewport, struktur layout, flash, overlay), `partials/navbar`, `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; item dengan rute yang belum ada dilewati), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom, `public/css/app.css` (kelas pengganti Sneat + media query responsif 1199.98/767.98 px), skrip kerangka (toggle, panel geser, tooltip), halaman Dashboard sementara, Pengguna, Profil, dan `errors/*` memakai kerangka ini (02).
 - Pengganti T4 Gmail lama: sistem tidak menghubungkan Gmail, percakapan langsung dari API GHL (V9).
 - **Selesai bila:** kriteria 02.9 lolos (termasuk responsif 320/375/1024/1280 px dan `grep -rni sneat resources public` kosong).
 
@@ -46,7 +46,7 @@
 - **Selesai bila:** kriteria 03.9 lolos, terutama: transaksi `pending` tersembunyi; `failed` tanpa panggilan receipt; `receipt_display="REC67342"`; `chargeSnapshot.receipt_number`/`receipt_url` tak pernah dipakai.
 
 ### T6 — Inbox (kontroler + UI inti)
-- `InboxController` (daftar GHL + filter lokal + kontrak AJAX), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter` (08.3, 08.6–08.7, 05.4).
+- `InboxController` (menggantikan kerangka T4; halaman tiga kolom Conversations: daftar customer, percakapan, detail profil; daftar GHL + filter lokal + kontrak AJAX), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter` (08.3, 08.6–08.7, 05.4).
 - Layout, sidebar, navbar, dan CSS **sudah dibangun di T4**; Inbox hanya mengisi `@section('content')` dengan kelas `lockViewport`.
 - View + JS: `inbox/index` dan komponen, `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-composer.js`, `inbox-toolbar.js` (tanpa jalur mati D17 bila diputuskan), `table-filter.js` (08).
 - **Selesai bila:** kriteria 08.12 butir 1–6 lolos.

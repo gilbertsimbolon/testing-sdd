@@ -150,3 +150,21 @@
 | G30 | T4 | 02.5 | Nama rute item sidebar untuk tugas berikutnya ditentukan agen dan **harus dipakai atau disesuaikan** oleh T6/T8/T9/T10: `inbox.index`, `escalations.index`, `reports.index`, `ai-center.knowledge-bases.index`, `ai-center.reply-templates.index`, `ai-center.instructions.index`, `ai-center.workflows.index`, `ai-center.escalation-types.index`, `ai-center.template-variables.index`, `ai-center.logs.index`. Bila tugas itu memakai nama lain, ubah array di `partials/sidebar.blade.php` (satu tempat); item muncul otomatis saat rutenya ada. |
 | G31 | T4 | 02.2 | Skrip dipecah dua: `public/js/app-shell.js` (kerangka) dan `public/js/confirm-forms.js` (konfirmasi hapus `form[data-confirm]`). Status "terbuka/tertutup" sidebar sebagai `layout-menu-open` pada `<html>`; `aria-expanded` mengikuti keadaan sidebar (desktop: terbuka = tidak terlipat). Tooltip item menu hanya aktif saat sidebar terlipat dan tidak sedang di-hover. |
 | G32 | T4 | 02.7 | `DashboardController` tidak diubah (hanya view). Halaman Pengguna (`users/index`, `users/form`) menggantikan `users/create` dan `users/edit` yang tak pernah dibuat (G13 selesai); `UserController@create/edit` kini memakai `users.form`. Rute `GET /profil` (`profil.index`) dan `ProfilController@index` ditambahkan. Halaman galat 403/404/419/500 berdiri sendiri (`errors/layout`), tidak memakai `layouts.app` agar tetap tampil untuk tamu. |
+
+## Revisi pemilik setelah T4 (V10)
+
+| # | Perubahan | Catatan |
+|---|---|---|
+| V10 | (1) Logo baru `public/img/logo-profil.jpg` (ikon bulat "K") dipakai untuk panel sidebar. (2) Pada sidebar, **Conversations adalah menu**, bukan teks judul grup; di dalamnya halaman tiga kolom mirip GHL: (a) daftar customer, (b) percakapan, (c) detail profil | Logo lebar `logo.png` tetap untuk login dan halaman galat. Halaman tiga kolom diisi di T6; T4 hanya menyediakan bingkai. |
+
+| # | Fitur | Butir | Celah / asumsi agen |
+|---|---|---|---|
+| G33 | T4/T6 | 02.5, 02.7, 08.3 | (1) Tiga menu utama (Dashboard, Conversations, Escalations) kini di bagian atas **tanpa judul grup**; judul "Conversations" dihapus. Label menu "Inbox GHL" diganti "Conversations". (2) Agar menu terlihat sekarang, T4 membuat **bingkai statis** halaman Conversations: `GET /inbox` (`inbox.index`, `permission:inbox`), `InboxController@index`, view `inbox/index` dengan tiga panel kosong (id `conversationListPanel`, `threadPanel`, `infoPanel` mengikuti 08.3); T6 menggantikan isinya. (3) Responsif bingkai: ≥1200 px tiga kolom (320 px | fleksibel | 340 px), <1200 px panel menumpuk; navigasi satu-panel-per-layar dengan tombol kembali dibangun di T6. (4) Logo bulat dipakai juga di navbar (<1200 px) dan sebagai ikon tab. (5) Padanan "mirip GHL" hanya pada tata letak tiga kolom; tidak ada referensi visual GHL di repo, bentuk detail panel mengikuti 08.3/08.5. |
+
+### Revisi SDD yang diterapkan langsung (V10, aturan 3.10)
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md`, `SDD.md` | 02.3 (ikon), 02.4–02.5 (logo, menu Conversations), 02.7 (bingkai Conversations), 02.9 (kriteria), daftar tes |
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md`, `SDD.md` | 8.2 (label menu), 8.3 (tiga kolom ala GHL), `InboxController` menggantikan kerangka T4 |
+| `11-rencana-implementasi.md` | T4 dan T6 |

@@ -3,12 +3,13 @@
      * One menu definition for the whole sidebar. An item is rendered only when
      * the user holds its permission AND its route exists, so the shell works
      * before the pages of later tasks are built. A group with no visible item
-     * is not rendered at all.
+     * is not rendered at all. The first group (empty title) holds the main menus
+     * (Dashboard, Conversations, Escalations) and has no header text.
      */
     $menuGroups = [
-        'Conversations' => [
+        '' => [
             ['label' => 'Dashboard', 'icon' => 'bx-home-circle', 'route' => 'dashboard', 'active' => 'dashboard', 'can' => null],
-            ['label' => 'Inbox GHL', 'icon' => 'bx-envelope', 'route' => 'inbox.index', 'active' => 'inbox.*', 'can' => 'inbox'],
+            ['label' => 'Conversations', 'icon' => 'bx-chat', 'route' => 'inbox.index', 'active' => 'inbox.*', 'can' => 'inbox'],
             ['label' => 'Escalations', 'icon' => 'bx-error-circle', 'route' => 'escalations.index', 'active' => 'escalations.*', 'can' => 'manage escalations'],
         ],
         'AI Knowledge' => [
@@ -37,7 +38,7 @@
 <aside id="layout-menu" class="layout-menu menu-vertical menu-theme" aria-label="Menu utama">
     <div class="app-brand">
         <a href="{{ route('dashboard') }}" class="app-brand-link">
-            <img src="{{ asset('img/logo.png') }}" alt="" class="app-brand-logo">
+            <img src="{{ asset('img/logo-profil.jpg') }}" alt="" class="app-brand-logo">
             <span class="app-brand-text">{{ config('app.name') }}</span>
         </a>
     </div>
@@ -52,9 +53,11 @@
             @endphp
 
             @if ($visibleItems !== [])
-                <li class="menu-header">
-                    <span class="menu-header-text">{{ $groupLabel }}</span>
-                </li>
+                @if ($groupLabel !== '')
+                    <li class="menu-header">
+                        <span class="menu-header-text">{{ $groupLabel }}</span>
+                    </li>
+                @endif
 
                 @foreach ($visibleItems as $item)
                     <li class="menu-item {{ request()->routeIs($item['active']) ? 'active' : '' }}">

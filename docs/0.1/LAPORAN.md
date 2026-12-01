@@ -207,3 +207,13 @@ Atas perintah pemilik, sisa kode Gmail dihapus. **Belum dijalankan/diuji.**
 **Usulan pesan komit:** `feat: add T4 app shell (layout, sidebar, navbar, responsive CSS, users and profile pages)`
 
 **Belum dijalankan/diuji.**
+
+### T4 — Revisi pemilik (V10): logo baru dan menu Conversations
+
+- **Logo:** `public/img/logo-profil.jpg` (ikon bulat) dipakai di panel sidebar (`partials/sidebar`), navbar (<1200 px), dan ikon tab; CSS `.app-brand-logo`/`.layout-navbar-logo` dibuat bulat 36/32 px. Logo lebar `logo.png` tetap di login dan halaman galat.
+- **Sidebar:** judul grup "Conversations" dihapus. Dashboard, **Conversations**, dan Escalations kini menu teratas tanpa judul grup; "Inbox GHL" diganti "Conversations" (ikon `bx-chat`).
+- **Halaman Conversations (bingkai):** `app/Http/Controllers/InboxController.php` (`index`), `resources/views/inbox/index.blade.php`, rute `GET /inbox` (`inbox.index`, `permission:inbox`), dan gaya `.conversations*` di `public/css/app.css`. Tiga panel kosong: (a) `#conversationListPanel` daftar customer, (b) `#threadPanel` percakapan, (c) `#infoPanel` detail profil. ≥1200 px tiga kolom; <1200 px menumpuk. **Isi dan navigasi satu-panel-per-layar dikerjakan di T6.**
+- **Tes:** `tests/Feature/Layout/AppLayoutTest.php` (menu bukan judul grup, tanpa judul untuk menu utama, logo bulat di panel, tiga panel, izin `inbox`, menu aktif, CSS tiga kolom), `tests/Feature/Auth/DashboardTest.php` (logo dashboard kini `logo-profil.jpg`).
+- **SDD direvisi:** `KEPUTUSAN.md` V10, G33.
+- **Perintah uji:** `php artisan test --filter=Layout`, `php artisan test --filter=Auth`, `vendor/bin/pint --test`. Cek manual: ikon bulat tampak jelas di sidebar (terbuka dan terlipat), menu Conversations membuka tiga panel, di 375 px panel menumpuk.
+- **Belum dijalankan/diuji.**
