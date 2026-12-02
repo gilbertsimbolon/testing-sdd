@@ -271,10 +271,10 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/inbox-navigation.js') }}"></script>
-    <script src="{{ asset('js/inbox-polling.js') }}"></script>
-    <script src="{{ asset('js/inbox-selection.js') }}"></script>
-    <script src="{{ asset('js/inbox-row-star.js') }}"></script>
-    <script src="{{ asset('js/inbox-tabs.js') }}"></script>
-    <script src="{{ asset('js/inbox-time.js') }}"></script>
+    <script src="{{ asset('js/inbox-navigation.js') }}?v={{ filemtime(public_path('js/inbox-navigation.js')) }}"></script>
+    <script src="{{ asset('js/inbox-polling.js') }}?v={{ filemtime(public_path('js/inbox-polling.js')) }}"></script>
+    <script src="{{ asset('js/inbox-selection.js') }}?v={{ filemtime(public_path('js/inbox-selection.js')) }}"></script>
+    <script src="{{ asset('js/inbox-row-star.js') }}?v={{ filemtime(public_path('js/inbox-row-star.js')) }}"></script>
+    <script src="{{ asset('js/inbox-tabs.js') }}?v={{ filemtime(public_path('js/inbox-tabs.js')) }}"></script>
+    <script src="{{ asset('js/inbox-time.js') }}?v={{ filemtime(public_path('js/inbox-time.js')) }}"></script>
 @endpush

@@ -77,6 +77,24 @@
         star.setAttribute('title', 'Memproses...');
     }
 
+    // A star that goes back to its old state must not do so silently.
+    function notifyFailure(error) {
+        if (window.console) {
+            window.console.error('Bintang gagal diperbarui', error);
+        }
+
+        if (window.Swal) {
+            window.Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'error',
+                title: 'Bintang gagal diperbarui. Coba lagi.',
+                showConfirmButton: false,
+                timer: 3000,
+            });
+        }
+    }
+
     function toggle(star) {
         var row = star.closest('.conversation-row');
         var id = row ? row.getAttribute('data-conversation-id') : null;
@@ -109,8 +127,9 @@
             if (!starred && isStarredTab()) {
                 removeRow(row);
             }
-        }).catch(function () {
+        }).catch(function (error) {
             render(star, wasStarred);
+            notifyFailure(error);
         }).then(function () {
             pending[id] = false;
         });

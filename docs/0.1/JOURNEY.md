@@ -437,3 +437,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** revisi. 1. pada tab starred ketika saya menghilangkan bintang list percakapannya tetap masih ada di tab starred saya mau ketika selesai loading dia langsung hilang dari tab starred tanpa reload; 2. jangan sampai ada border ketika saya ke tab starred pada icon urutkan.
 - **Keluaran:** baris dibuang dari Starred saat bintang dilepas (juga dari header thread); `border: 0` pada tombol filter/urutkan. Keputusan: V36. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9z — T6 tindak lanjut V36 (V37)
+- **Prompt (verbatim):** kenapa masih tetap harus reload dulu baru hilang dari starred dan malah ketika diklik hapus bintang tetap saja masih hidup ikon bintangnya
+- **Keluaran:** penyebab tidak direproduksi; aset diberi versi, hover bintang tidak kuning, kegagalan terlihat. Keputusan: V37. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

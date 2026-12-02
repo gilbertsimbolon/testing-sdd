@@ -1517,3 +1517,24 @@ test('the filter and sort buttons never draw a border, also when the sort button
         ->and($css)->toMatch('/\.conversation-filter-btn,\s*\.conversation-sort-btn \{[^}]*border: 0;/s')
         ->and($css)->toMatch('/\.conversation-sort-btn:disabled \{[^}]*opacity: \.4;/s');
 });
+
+test('the inbox scripts and the stylesheet are loaded with the time of their file so an edited file is never served from the browser cache', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    foreach (['navigation', 'polling', 'selection', 'row-star', 'tabs', 'time'] as $name) {
+        expect($content)->toContain('js/inbox-'.$name.'.js?v='.filemtime(public_path('js/inbox-'.$name.'.js')));
+    }
+
+    expect($content)->toContain('css/app.css?v='.filemtime(public_path('css/app.css')));
+});
+
+test('a star that cannot be saved goes back to its state and tells the agent', function () {
+    $script = file_get_contents(public_path('js/inbox-row-star.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($script)->toContain('render(star, wasStarred)')->toContain('notifyFailure(error)')->toContain('Bintang gagal diperbarui')->toContain('toast: true')
+        ->and($css)->toMatch('/\.conversation-item-star:hover,\s*\.conversation-item-star:focus-visible \{[^}]*color: var\(--bs-body-color\);/s')
+        ->and($css)->not->toMatch('/\.conversation-item-star:hover[^{]*\{[^}]*--bs-warning/s');
+});

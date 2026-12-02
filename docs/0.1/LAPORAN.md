@@ -580,3 +580,13 @@ Klik tab (juga butir menu filter dan urutkan) kini tidak memuat ulang halaman: d
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menghapus baris dari tab starred saat bintang dilepas dan menghilangkan border tombol urutkan`
+
+### T6 — Tindak lanjut V36 (V37): baris Starred tetap ada dan bintang tetap menyala
+
+Laporan pemilik: baris baru hilang dari Starred setelah reload, dan ikon bintang tetap menyala setelah dilepas. **Tidak direproduksi dan penyebab belum terbukti** (rincian dugaan di `KEPUTUSAN.md` V37). Perbaikan pencegahan: URL aset diberi versi waktu berkas (`?v=`) agar tidak memakai salinan cache lama; hover bintang tidak lagi kuning; kegagalan menyimpan bintang kini terlihat (toast + `console.error`).
+
+**Berkas diubah:** `resources/views/inbox/index.blade.php`, `resources/views/layouts/app.blade.php` (versi pada URL aset), `public/js/inbox-row-star.js`, `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php` (2 tes baru), `KEPUTUSAN.md`.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`; muat ulang halaman Inbox (kini otomatis mengambil JS/CSS terbaru). Bila masih terjadi, kirim pesan galat konsol dan sebutkan bintang mana yang diklik. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: memberi versi pada aset inbox dan memperjelas kegagalan serta hover pada bintang baris`

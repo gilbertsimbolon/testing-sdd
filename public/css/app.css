@@ -975,9 +975,11 @@ body {
     cursor: pointer;
 }
 
+/* Yellow means starred: hovering an empty star darkens it instead, so it never looks starred when the cursor rests on it. */
+
 .conversation-item-star:hover,
 .conversation-item-star:focus-visible {
-    color: var(--bs-warning);
+    color: var(--bs-body-color);
 }
 
 /* The star while its request runs: a spinning loader (clicks are ignored by the script, not passed to the row link). */
