@@ -1042,3 +1042,118 @@ test('choosing a filter marks it in the menu and highlights the button', functio
         ->toMatch('/dropdown-item active"\s+href="[^"]*filter=closed[^"]*">Ditutup/')
         ->not->toMatch('/dropdown-item active"\s+href="[^"]*">Semua/');
 });
+
+test('the list column has a sort button after the filter button with the four sort choices', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect($content)
+        ->toContain('id="conversationSortButton"')
+        ->toContain('aria-label="Urutkan percakapan"')
+        ->toContain('bx bx-sort')
+        ->not->toContain('conversation-sort-btn is-active');
+
+    preg_match('/id="conversationSortButton".*?<\/ul>/s', $content, $menu);
+    preg_match_all('/dropdown-item[^"]*"\s+href="[^"]*">([^<]+)</', $menu[0], $labels);
+
+    expect($labels[1])->toBe(['Latest - All Messages', 'Oldest - All Messages', 'Latest - Manual Messages', 'Oldest - Manual Messages'])
+        ->and($menu[0])->toMatch('/dropdown-item active"\s+href="[^"]*">Latest - All Messages/');
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))
+        ->assertSeeInOrder(['id="conversationFilterButton"', 'id="conversationSortButton"', 'class="conversation-tabs"'], false);
+});
+
+test('the default sort sends no sort parameters to GHL', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertOk();
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['limit'] ?? null) === '20');
+    Http::assertNotSent(fn (Request $request) => array_key_exists('sortBy', ghlQuery($request)) || array_key_exists('sort', ghlQuery($request)));
+});
+
+test('each sort choice is sent to GHL as its sort field and direction', function (string $choice, string $sortBy, string $direction) {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['sort' => $choice]))->assertOk();
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search')
+        && (ghlQuery($request)['sortBy'] ?? null) === $sortBy
+        && (ghlQuery($request)['sort'] ?? null) === $direction);
+})->with([
+    'oldest, all messages' => ['oldest_all', 'last_message_date', 'asc'],
+    'latest, manual messages' => ['latest_manual', 'last_manual_message_date', 'desc'],
+    'oldest, manual messages' => ['oldest_manual', 'last_manual_message_date', 'asc'],
+]);
+
+test('an unknown sort value falls back to the default order', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['sort' => 'random']))->assertOk();
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['limit'] ?? null) === '20');
+    Http::assertNotSent(fn (Request $request) => array_key_exists('sortBy', ghlQuery($request)) || array_key_exists('sort', ghlQuery($request)));
+});
+
+test('the unread tab is sorted too and the polling list follows the sort', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'unread', 'sort' => 'oldest_manual']))->assertOk();
+    inboxJson(route('inbox.index', ['sort' => 'oldest_all']))->assertOk();
+
+    Http::assertSent(fn (Request $request) => (ghlQuery($request)['status'] ?? null) === 'unread'
+        && (ghlQuery($request)['sortBy'] ?? null) === 'last_manual_message_date' && (ghlQuery($request)['sort'] ?? null) === 'asc');
+    Http::assertSent(fn (Request $request) => ! isset(ghlQuery($request)['status'])
+        && (ghlQuery($request)['sortBy'] ?? null) === 'last_message_date' && (ghlQuery($request)['sort'] ?? null) === 'asc');
+});
+
+test('the chosen sort is marked in the menu, highlights the button and is kept by the tabs, filters, search and load more', function () {
+    fakeInboxGhl(collect(range(1, 20))->map(fn (int $i) => ghlRow('c'.$i))->all());
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['sort' => 'oldest_all', 'q' => 'budi']))->getContent();
+
+    expect($content)
+        ->toContain('conversation-sort-btn is-active')
+        ->toMatch('/dropdown-item active"\s+href="[^"]*sort=oldest_all[^"]*">Oldest - All Messages/')
+        ->not->toMatch('/dropdown-item active"\s+href="[^"]*">Latest - All Messages/')
+        ->toContain(e(route('inbox.index', ['filter' => 'unread', 'q' => 'budi', 'sort' => 'oldest_all'])))
+        ->toContain(e(route('inbox.index', ['filter' => 'closed', 'q' => 'budi', 'sort' => 'oldest_all'])))
+        ->toContain('<input type="hidden" name="sort" value="oldest_all">')
+        ->toContain(e(route('inbox.index', ['q' => 'budi', 'sort' => 'oldest_all', 'startAfterDate' => '2026-08-16T10:00:00Z', 'startAfter' => 'c20'])))
+        ->toContain('conversation=c1&amp;q=budi&amp;sort=oldest_all');
+
+    preg_match('/id="conversationSortButton".*?<\/ul>/s', $content, $menu);
+
+    expect($menu[0])->toContain(e(route('inbox.index', ['q' => 'budi'])))
+        ->toContain(e(route('inbox.index', ['q' => 'budi', 'sort' => 'latest_manual'])));
+});
+
+test('the next page of a manual sort starts after the last manual message date', function () {
+    $rows = collect(range(1, 20))->map(fn (int $i) => ghlRow('c'.$i, ['lastManualMessageDate' => '2026-07-0'.min($i, 9).'T08:00:00Z']))->all();
+    fakeInboxGhl($rows);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['sort' => 'latest_manual']))->getContent();
+
+    expect($content)->toContain(e(route('inbox.index', ['sort' => 'latest_manual', 'startAfterDate' => '2026-07-09T08:00:00Z', 'startAfter' => 'c20'])));
+});
+
+test('the recent tab and the local filters are not sorted and the sort button is disabled on them', function (string $filter) {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => $filter, 'sort' => 'oldest_manual']))->getContent();
+
+    expect($content)
+        ->toMatch('/id="conversationSortButton"[^>]*disabled/')
+        ->not->toContain('conversation-sort-btn is-active');
+
+    Http::assertNotSent(fn (Request $request) => array_key_exists('sortBy', ghlQuery($request)));
+})->with(['recent', 'starred', 'closed']);
+
+test('the sort button is enabled on the all and unread tabs', function (string $filter) {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => $filter]))->getContent();
+
+    expect($content)->not->toMatch('/id="conversationSortButton"[^>]*disabled/');
+})->with(['all', 'unread']);

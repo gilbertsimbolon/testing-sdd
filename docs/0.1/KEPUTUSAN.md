@@ -400,3 +400,21 @@ Belum tercermin di SDD karena belum diputuskan: isi kolom daftar saat "Daftar Es
 | # | Perubahan | Catatan |
 |---|---|---|
 | V30 | Pemilik: kolom sidebar selesai; lanjut ke kolom Inbox (daftar percakapan). Di atas tab ada **nama kolom** dan di kanannya **filter** | Judul "Inbox" + tombol filter (dropdown). Isi filter adalah **tafsiran agen**: memakai filter lokal yang sudah didukung layanan daftar (Menunggu agent, Menunggu customer, Draf AI, Ditutup) karena screenshot GHL hanya menunjukkan ikon filter dan urut tanpa isinya; tidak ada pengurutan. Bila ingin isi lain (mis. menurut assignee, tag, tanggal), sebutkan. Filter lokal hanya mencakup percakapan yang sudah dibuka/disinkron (anchor lokal), bukan seluruh percakapan GHL. |
+
+### Penyelarasan SDD sampai V30 (aturan 3.10)
+
+Pemilik meminta revisi SDD disesuaikan dengan perbaikan yang sudah ada sampai tahap ini. Permintaan menyebut "T5", tetapi tidak ada revisi yang menyentuh T5 (GHL); **tafsiran agen: yang dimaksud T6** (Inbox/Conversations), seperti permintaan serupa sebelum V28.
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/SDD.md` | catatan revisi V13–V28 menjadi V13–V30; menyebut judul "Inbox" + filter (V30) dan tanpa huruf tebal (V29) |
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | paragraf "Filter daftar, tab, dan Select all": filter `waiting_agent`/`waiting_customer`/`ai_draft`/`closed` kini dipilih lewat tombol filter di judul kolom (sebelumnya tertulis "tidak punya tab" tanpa menyebut jalur UI-nya) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.7: rentang V18–V30 dan kolom (a) memuat judul + filter |
+
+Tidak ada perubahan kode. Belum tercermin di SDD karena belum diputuskan: isi filter lain (assignee, tag, tanggal) dan pengurutan (V30), serta butir yang sudah tercatat di penyelarasan V28.
+
+## Revisi pemilik setelah V30 (V31): urutkan daftar percakapan
+
+| # | Revisi pemilik | Keputusan / tafsiran agen |
+|---|---|---|
+| V31 | Pemilik: di header kolom kiri tambahkan fitur urutkan dengan ikon; saat diklik muncul 4 pilihan: Latest - All Messages, Oldest - All Messages, Latest - Manual Messages, Oldest - Manual Messages | Tombol urutkan (ikon `bx-sort`) di kanan tombol filter; parameter URL `sort` (`latest_all` default, `oldest_all`, `latest_manual`, `oldest_manual`). Dipetakan ke `sortBy`/`sort` pada `/conversations/search` GHL: `last_message_date` (All Messages) dan `last_manual_message_date` (Manual Messages), `desc`/`asc`. **Tafsiran agen, perlu diperiksa pemilik:** (1) nama parameter GHL di atas ditulis dari pengetahuan agen tentang API GHL, belum diuji ke GHL sungguhan; (2) "Manual Messages" ditafsirkan sebagai pesan terakhir yang ditulis orang (bukan otomatis/bot); (3) **hanya tab All dan Unread yang dapat diurutkan**: Recent (24 jam terakhir, terbaru dulu menurut definisinya) dan filter lokal (dibaca dari tabel anchor) mengabaikan `sort`, tombol dinonaktifkan di sana. Bila ingin urutan juga berlaku di tab lain, sebutkan; (4) kursor halaman berikutnya untuk urutan Manual memakai `lastManualMessageDate` baris terakhir (cadangan `dateUpdated`), juga belum diuji ke GHL. |

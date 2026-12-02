@@ -499,3 +499,21 @@ Tab, nama percakapan, subjek, label profil, badge tab, dan tag `strong` di halam
 ### T6 — Revisi pemilik (V30): judul kolom Inbox dan filter
 
 Judul "Inbox" di atas tab dan tombol filter di kanannya (dropdown: Semua, Menunggu agent, Menunggu customer, Draf AI, Ditutup; `q` terbawa). Berkas: `inbox/index.blade.php`, `app.css`, `InboxPageTest`, SDD T6 08.3. **Belum dijalankan/diuji.** `php artisan test --filter=Inbox`.
+
+### T6 — Penyelarasan SDD sampai V30
+
+SDD T6/T4 disesuaikan dengan kondisi sampai V30 (`T6/SDD.md`, `T6/08` bagian filter daftar, `T4/02` 02.7). Rincian: `KEPUTUSAN.md` ("Penyelarasan SDD sampai V30"). Tidak ada perubahan kode.
+
+### T6 — Revisi pemilik (V31): urutkan daftar percakapan
+
+Tombol urutkan (ikon `bx-sort`) di header kolom Inbox, di kanan tombol filter, dengan 4 pilihan: Latest - All Messages (default), Oldest - All Messages, Latest - Manual Messages, Oldest - Manual Messages. Hanya tab All dan Unread yang diurutkan (tombol nonaktif di tab lain). Pilihan dikirim ke GHL sebagai `sortBy`/`sort`.
+
+**Berkas diubah:** `app/Services/Inbox/GhlInboxListService.php` (`SORTS`, `SORTABLE_FILTERS`, parameter `sort`, kursor Manual), `app/Http/Controllers/InboxController.php` (validasi `sort`), `resources/views/inbox/index.blade.php` (tombol + menu, `sort` terbawa di semua tautan daftar), `resources/views/inbox/components/conversation-item.blade.php` (tautan baris membawa `sort`), `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php` (9 tes baru, tiga di antaranya memakai dataset), SDD `T6/08` (8.3), `T6/SDD.md`.
+
+**Asumsi (lihat `KEPUTUSAN.md` V31):** nama parameter GHL `sortBy`/`sort` dan nilai `last_manual_message_date` belum diuji ke GHL; "Manual" = pesan yang ditulis orang; Recent dan filter lokal tidak diurutkan.
+
+**Temuan di tes lama (tidak diubah):** `tests/Feature/Inbox/InboxPageTest.php` tes "the old filter dropdown is gone" memakai `assertDontSee('Filter percakapan')`, padahal tombol filter V30 memiliki `aria-label="Filter percakapan"`; kemungkinan tes itu gagal sejak V30.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menambahkan fitur urutkan pada daftar percakapan inbox`

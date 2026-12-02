@@ -30,6 +30,28 @@ class GhlInboxListService
 
     private const LOCAL_ONLY_FILTERS = ['starred', 'waiting_agent', 'waiting_customer', 'ai_draft', 'closed'];
 
+    public const DEFAULT_SORT = 'latest_all';
+
+    /**
+     * Sort choices of the list column, mapped to the `sortBy` and `sort`
+     * parameters of the GHL conversation search. "Manual" orders by the last
+     * message written by a person, "all" by the last message of any kind.
+     *
+     * @var array<string, array{sortBy: string, sort: string}>
+     */
+    public const SORTS = [
+        'latest_all' => ['sortBy' => 'last_message_date', 'sort' => 'desc'],
+        'oldest_all' => ['sortBy' => 'last_message_date', 'sort' => 'asc'],
+        'latest_manual' => ['sortBy' => 'last_manual_message_date', 'sort' => 'desc'],
+        'oldest_manual' => ['sortBy' => 'last_manual_message_date', 'sort' => 'asc'],
+    ];
+
+    /**
+     * Only the live GHL lists can be sorted: "recent" is newest-first by
+     * definition and the local filters read the anchor table.
+     */
+    public const SORTABLE_FILTERS = ['all', 'unread'];
+
     public function __construct(
         private GoHighLevelApiService $api,
         private GhlParserService $parser,
@@ -38,15 +60,16 @@ class GhlInboxListService
     /**
      * @return array{items: Collection<int, GhlConversationListItem>, nextCursor: ?array{startAfterDate: mixed, startAfter: string}, localPaginator: ?LengthAwarePaginator, error: bool}
      */
-    public function list(string $filter, ?string $search, ?string $startAfterDate, ?string $startAfter): array
+    public function list(string $filter, ?string $search, ?string $startAfterDate, ?string $startAfter, string $sort = self::DEFAULT_SORT): array
     {
         $filter = in_array($filter, self::FILTERS, true) ? $filter : 'all';
+        $sort = array_key_exists($sort, self::SORTS) ? $sort : self::DEFAULT_SORT;
 
         if (in_array($filter, self::LOCAL_ONLY_FILTERS, true)) {
             return $this->localList($filter, $search);
         }
 
-        return $this->ghlList($filter, $search, $startAfterDate, $startAfter);
+        return $this->ghlList($filter, $search, $startAfterDate, $startAfter, $sort);
     }
 
     /**
@@ -69,12 +92,20 @@ class GhlInboxListService
     /**
      * @return array{items: Collection<int, GhlConversationListItem>, nextCursor: ?array{startAfterDate: mixed, startAfter: string}, localPaginator: ?LengthAwarePaginator, error: bool}
      */
-    private function ghlList(string $filter, ?string $search, ?string $startAfterDate, ?string $startAfter): array
+    private function ghlList(string $filter, ?string $search, ?string $startAfterDate, ?string $startAfter, string $sort): array
     {
         $params = ['limit' => self::PAGE_SIZE];
 
         if (filled($search)) {
             $params['query'] = $search;
+        }
+
+        $sortBy = null;
+
+        if ($sort !== self::DEFAULT_SORT && in_array($filter, self::SORTABLE_FILTERS, true)) {
+            $sortBy = self::SORTS[$sort]['sortBy'];
+            $params['sortBy'] = $sortBy;
+            $params['sort'] = self::SORTS[$sort]['sort'];
         }
 
         if ($filter === 'unread') {
@@ -114,8 +145,12 @@ class GhlInboxListService
         }
 
         $last = $rows !== [] ? end($rows) : null;
+        $cursorDate = $sortBy === 'last_manual_message_date'
+            ? ($last['lastManualMessageDate'] ?? $last['dateUpdated'] ?? null)
+            : ($last['dateUpdated'] ?? null);
+
         $nextCursor = count($rows) >= self::PAGE_SIZE && is_array($last) && isset($last['id'])
-            ? ['startAfterDate' => $last['dateUpdated'] ?? null, 'startAfter' => (string) $last['id']]
+            ? ['startAfterDate' => $cursorDate, 'startAfter' => (string) $last['id']]
             : null;
 
         return ['items' => $items->values(), 'nextCursor' => $nextCursor, 'localPaginator' => null, 'error' => false];

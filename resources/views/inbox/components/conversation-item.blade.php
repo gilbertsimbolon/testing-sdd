@@ -5,6 +5,7 @@
         'conversation' => $item['ghl_conversation_id'],
         'filter' => request('filter') && request('filter') !== 'all' ? request('filter') : null,
         'q' => request('q'),
+        'sort' => in_array(request('sort'), ['oldest_all', 'latest_manual', 'oldest_manual'], true) ? request('sort') : null,
     ]));
 @endphp
 <div class="conversation-row {{ $unread ? 'is-unread' : '' }} {{ ($active ?? false) ? 'bg-label-primary' : '' }}"

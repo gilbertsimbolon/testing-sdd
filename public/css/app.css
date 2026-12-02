@@ -1270,12 +1270,26 @@ body {
     font-size: 1rem;
 }
 
-.conversation-filter-btn {
+.conversation-list-actions {
+    display: flex;
+    align-items: center;
+    gap: .25rem;
+}
+
+.conversation-filter-btn,
+.conversation-sort-btn {
     color: var(--app-muted);
 }
 
 .conversation-filter-btn:hover,
 .conversation-filter-btn:focus-visible,
-.conversation-filter-btn.is-active {
+.conversation-filter-btn.is-active,
+.conversation-sort-btn:hover,
+.conversation-sort-btn:focus-visible,
+.conversation-sort-btn.is-active {
     color: var(--bs-primary);
+}
+
+.conversation-sort-btn:disabled {
+    opacity: .4;
 }

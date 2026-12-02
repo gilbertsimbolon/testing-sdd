@@ -38,6 +38,7 @@ class InboxController extends Controller
     public function index(Request $request): View|JsonResponse
     {
         $filter = in_array($request->query('filter'), GhlInboxListService::FILTERS, true) ? (string) $request->query('filter') : 'all';
+        $sort = array_key_exists((string) $request->query('sort'), GhlInboxListService::SORTS) ? (string) $request->query('sort') : GhlInboxListService::DEFAULT_SORT;
         $search = trim((string) $request->query('q', ''));
         $conversationId = trim((string) $request->query('conversation', ''));
 
@@ -46,7 +47,7 @@ class InboxController extends Controller
         }
 
         $result = $this->ghlConfigured()
-            ? $this->list->list($filter, $search, $request->string('startAfterDate')->toString(), $request->string('startAfter')->toString())
+            ? $this->list->list($filter, $search, $request->string('startAfterDate')->toString(), $request->string('startAfter')->toString(), $sort)
             : ['items' => collect(), 'nextCursor' => null, 'localPaginator' => null, 'error' => false];
 
         if ($request->expectsJson()) {
@@ -62,6 +63,7 @@ class InboxController extends Controller
 
         return view('inbox.index', array_merge($result, [
             'filter' => $filter,
+            'sort' => $sort,
             'search' => $search,
             'ghlConfigured' => $this->ghlConfigured(),
             'ghlError' => $result['error'],

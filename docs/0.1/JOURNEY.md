@@ -403,3 +403,12 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9r — T6 revisi pemilik (V30)
 - **Prompt (verbatim):** kolom sidebar nya sudah selesai kita lanjut ke kolom inbox ketika icon inbox dibuka melainkan conversation. diatas tab itu buatkan nama kolom kemudian di kanannya itu ada filter
 - **Keluaran:** judul "Inbox" + tombol filter di atas tab. Keputusan: V30.
+
+### Langkah 9s — penyelarasan SDD sampai V30
+- **Prompt (verbatim):** berarti sampai disini revisi tahap t5 terhadap perbaikan yang sudah ada sampai di tahap ini.
+- **Keluaran:** "t5" ditafsirkan sebagai T6; SDD T6/T4 diselaraskan sampai V30. Tidak ada perubahan kode.
+
+### Langkah 9t — T6 revisi pemilik (V31)
+- **Prompt (verbatim):** pada bagian header kolom kiri buatkan juga fitur urutkan buatkan ikonnya ketika di klik akan muncul 4 bagian. Latest - All Messages, Oldest - All Messages, Latest - Manual Messages, dan Oldest - Manual Messages
+- **Keluaran:** tombol urutkan + 4 pilihan, `sort` dikirim ke GHL; hanya tab All/Unread. Keputusan: V31. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

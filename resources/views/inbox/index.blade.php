@@ -6,10 +6,12 @@
 @php
     $activeId = $active['conversation']->ghl_conversation_id ?? null;
     $hasActive = is_array($active) && ! isset($active['error']);
+    $sortQuery = $sort !== \App\Services\Inbox\GhlInboxListService::DEFAULT_SORT ? $sort : null;
     $nextLink = $nextCursor
         ? route('inbox.index', array_filter([
             'filter' => $filter !== 'all' ? $filter : null,
             'q' => $search,
+            'sort' => $sortQuery,
             'startAfterDate' => $nextCursor['startAfterDate'],
             'startAfter' => $nextCursor['startAfter'],
         ], fn ($value) => $value !== null && $value !== ''))
@@ -21,7 +23,7 @@
          data-star-url-template="{{ route('inbox.star', '__ID__') }}"
          data-read-url-template="{{ route('inbox.read.toggle', '__ID__') }}"
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
-         data-list-poll-url="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null, 'q' => $search])) }}"
+         data-list-poll-url="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null, 'q' => $search, 'sort' => $sortQuery])) }}"
          data-messages-poll-url-template="{{ route('inbox.messages', '__ID__') }}"
          data-active-conversation-id="{{ $activeId }}">
 
@@ -49,12 +51,15 @@
                     @if ($filter !== 'all')
                         <input type="hidden" name="filter" value="{{ $filter }}">
                     @endif
+                    @if ($sortQuery)
+                        <input type="hidden" name="sort" value="{{ $sortQuery }}">
+                    @endif
                     <div class="conversation-search-bar">
                         <i class="bx bx-search" aria-hidden="true"></i>
                         <input type="search" id="inboxSearchInput" name="q" value="{{ $search }}" placeholder="Cari nama, email, atau nomor telepon"
                                aria-label="Cari customer" autocomplete="off" enterkeyhint="search">
                         @if ($search !== '')
-                            <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null])) }}"
+                            <a href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null, 'sort' => $sortQuery])) }}"
                                class="conversation-search-clear" aria-label="Hapus pencarian" title="Hapus pencarian">
                                 <i class="bx bx-x"></i>
                             </a>
@@ -107,9 +112,17 @@
                         'closed' => 'Ditutup',
                     ];
                     $extraActive = array_key_exists($filter, $extraFilters) && $filter !== 'all';
+                    $sortOptions = [
+                        'latest_all' => 'Latest - All Messages',
+                        'oldest_all' => 'Oldest - All Messages',
+                        'latest_manual' => 'Latest - Manual Messages',
+                        'oldest_manual' => 'Oldest - Manual Messages',
+                    ];
+                    $sortable = in_array($filter, \App\Services\Inbox\GhlInboxListService::SORTABLE_FILTERS, true);
                 @endphp
                 <div class="conversation-list-title">
                     <h2 id="conversationListTitle" class="h6 mb-0">Inbox</h2>
+                    <div class="conversation-list-actions">
                     <div class="dropdown">
                         <button type="button" id="conversationFilterButton" class="btn btn-icon btn-sm conversation-filter-btn {{ $extraActive ? 'is-active' : '' }}"
                                 data-bs-toggle="dropdown" aria-expanded="false" aria-label="Filter percakapan" title="Filter">
@@ -119,10 +132,26 @@
                             @foreach ($extraFilters as $value => $label)
                                 <li>
                                     <a class="dropdown-item {{ ($value === 'all' ? ! $extraActive : $filter === $value) ? 'active' : '' }}"
-                                       href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search])) }}">{{ $label }}</a>
+                                       href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search, 'sort' => $sortQuery])) }}">{{ $label }}</a>
                                 </li>
                             @endforeach
                         </ul>
+                    </div>
+                    <div class="dropdown">
+                        <button type="button" id="conversationSortButton" class="btn btn-icon btn-sm conversation-sort-btn {{ $sortable && $sortQuery ? 'is-active' : '' }}"
+                                data-bs-toggle="dropdown" aria-expanded="false" aria-label="Urutkan percakapan"
+                                title="{{ $sortable ? 'Urutkan' : 'Urutan hanya untuk tab All dan Unread' }}" @disabled(! $sortable)>
+                            <i class="bx bx-sort"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="conversationSortButton">
+                            @foreach ($sortOptions as $value => $label)
+                                <li>
+                                    <a class="dropdown-item {{ $sort === $value ? 'active' : '' }}"
+                                       href="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null, 'q' => $search, 'sort' => $value !== \App\Services\Inbox\GhlInboxListService::DEFAULT_SORT ? $value : null])) }}">{{ $label }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                     </div>
                 </div>
 
@@ -131,7 +160,7 @@
                     @foreach ($tabs as $value => $tab)
                         <li class="conversation-tab-item">
                             <a class="conversation-tab {{ $filter === $value ? 'active' : '' }}"
-                               href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search])) }}"
+                               href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search, 'sort' => $sortQuery])) }}"
                                title="{{ $tab['label'] }}" aria-label="{{ $tab['label'] }}"
                                @if ($filter === $value) aria-current="page" @endif>
                                 <span class="conversation-tab-icon">
