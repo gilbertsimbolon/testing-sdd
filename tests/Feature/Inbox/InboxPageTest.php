@@ -1692,16 +1692,18 @@ test('the full page also leaves the profile for later and carries its address', 
     Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/contacts/') || str_contains($request->url(), '/payments/'));
 });
 
-test('a thread opens with the newest pages only, so a very long conversation cannot run out of time', function () {
+test('a thread opens with one small page of its newest messages and a sentinel for the older ones', function () {
     $page = fn (string $last) => Http::response(['messages' => ['lastMessageId' => $last, 'nextPage' => true, 'messages' => [
         ['id' => 'm'.$last, 'direction' => 'inbound', 'body' => 'Pesan '.$last, 'dateAdded' => '2026-08-16T09:00:00Z'],
     ]]]);
 
     fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => $page('x')]);
 
-    inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
 
-    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/conversations/c1/messages'))->count())->toBe(3);
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('data-thread-older')->toContain('data-before="x"')->toContain(e(route('inbox.older', 'c1')));
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/c1/messages') && (ghlQuery($request)['limit'] ?? null) === '8');
 });
 
 test('the profile endpoint needs the inbox permission and a loadable conversation', function () {
@@ -1791,17 +1793,11 @@ test('an email whose content cannot be read stays in the thread as a placeholder
 });
 
 test('a page of messages GHL does not answer is announced instead of silently shortening the thread', function () {
-    $first = ['messages' => ['lastMessageId' => 'x', 'nextPage' => true, 'messages' => [
-        ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Pesan terbaru', 'dateAdded' => '2026-08-16T09:00:00Z'],
-    ]]];
-
-    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => fn (Request $request) => str_contains($request->url(), 'lastMessageId')
-        ? Http::response(['message' => 'down'], 500)
-        : Http::response($first)]);
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['message' => 'down'], 500)]);
 
     $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
 
-    expect($thread)->toContain('Pesan terbaru')->toContain('Sebagian pesan tidak berhasil diambil')->toContain('data-thread-retry');
+    expect($thread)->toContain('Sebagian pesan tidak berhasil diambil')->toContain('data-thread-retry');
 });
 
 test('a complete thread shows no notice, and the retry button loads the conversation again', function () {
@@ -1947,4 +1943,53 @@ test('the list is shown newest message first even when the search answers out of
     ]);
 
     $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSeeInOrder(['Baru', 'Tengah', 'Lama']);
+});
+
+test('the older endpoint returns the next older page of bubbles from the cursor, with the cursor after it', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => fn (Request $request) => str_contains($request->url(), 'lastMessageId=x')
+        ? Http::response(['messages' => ['lastMessageId' => 'y', 'nextPage' => true, 'messages' => [
+            ['id' => 'm0', 'direction' => 'inbound', 'body' => 'Pesan lama', 'dateAdded' => '2026-08-10T09:00:00Z'],
+        ]]])
+        : Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => []]])]);
+
+    $response = inboxJson(route('inbox.older', ['conversation' => 'c1', 'before' => 'x']))->assertOk();
+
+    expect($response->json('html'))->toContain('Pesan lama')->toContain('data-message-id="m0"')->toContain('data-thread-day="2026-08-10"')
+        ->and($response->json('next_cursor'))->toBe('y');
+
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), 'lastMessageId=x') && (ghlQuery($request)['limit'] ?? null) === '8');
+});
+
+test('the older endpoint needs a cursor, the inbox permission and a page GHL answers', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['message' => 'down'], 500)]);
+
+    inboxJson(route('inbox.older', 'c1'))->assertStatus(422);
+    inboxJson(route('inbox.older', ['conversation' => 'c1', 'before' => 'x']))->assertStatus(502);
+    $this->actingAs(User::factory()->create())->getJson(route('inbox.older', ['conversation' => 'c1', 'before' => 'x']))->assertForbidden();
+});
+
+test('the last older page removes the sentinel: the cursor is empty when the thread starts there', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm0', 'direction' => 'inbound', 'body' => 'Pesan pertama', 'dateAdded' => '2026-08-10T09:00:00Z'],
+    ]]])]);
+
+    inboxJson(route('inbox.older', ['conversation' => 'c1', 'before' => 'x']))->assertOk()->assertJsonPath('next_cursor', null);
+    expect(inboxJson(route('inbox.index', ['conversation' => 'c1']))->json('thread_html'))->not->toContain('data-thread-older');
+});
+
+test('the thread script loads older messages while scrolling up, with a skeleton, keeping the scroll position', function () {
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($script)->toContain('IntersectionObserver')->toContain('function loadOlderMessages()')->toContain("classList.add('is-loading')")
+        ->toContain('container.scrollTop = topBefore + (container.scrollHeight - heightBefore)')->toContain('[data-older-retry]')
+        ->and($css)->toContain('.thread-older.is-loading .thread-skeleton-card');
+});
+
+test('polling the open thread reads one page only', function () {
+    fakeInboxGhl();
+
+    inboxJson(route('inbox.messages', ['conversation' => 'c1', 'since' => 1]))->assertOk();
+
+    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/conversations/c1/messages'))->count())->toBe(1);
 });

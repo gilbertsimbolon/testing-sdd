@@ -37,6 +37,7 @@ Route::middleware('auth')->group(function () {
             Route::post('/bulk', [InboxController::class, 'bulk'])->name('bulk');
             Route::get('/{conversation}', [InboxController::class, 'show'])->name('show');
             Route::get('/{conversation}/messages', [InboxController::class, 'messages'])->name('messages');
+            Route::get('/{conversation}/older', [InboxController::class, 'older'])->name('older');
             Route::get('/{conversation}/profile', [InboxController::class, 'profile'])->name('profile');
             Route::put('/{conversation}/status', [InboxController::class, 'updateStatus'])->name('status');
             Route::put('/{conversation}/star', [InboxController::class, 'toggleStar'])->name('star');

@@ -597,4 +597,123 @@
     fitFrames(threadPanel);
     loadProfile();
     scrollThreadToBottom(true);
+
+    /*
+     * A thread opens with its newest few messages only (a thread of hundreds of emails could not be read from GHL
+     * within the time limit of PHP). While the agent scrolls up, the next older few are read: a skeleton shows
+     * while they load, and the scroll position is kept so the message being read does not jump.
+     */
+    var olderObserver = null;
+    var olderLoading = false;
+
+    function olderSentinel() {
+        return document.querySelector('#threadMessages [data-thread-older]');
+    }
+
+    function setupOlderMessages() {
+        var container = document.getElementById('threadMessages');
+        var sentinel = olderSentinel();
+
+        if (olderObserver) {
+            olderObserver.disconnect();
+            olderObserver = null;
+        }
+
+        olderLoading = false;
+
+        if (!container || !sentinel || !window.IntersectionObserver) {
+            return;
+        }
+
+        olderObserver = new window.IntersectionObserver(function (entries) {
+            if (entries.some(function (entry) { return entry.isIntersecting; })) {
+                loadOlderMessages();
+            }
+        }, { root: container, rootMargin: '200px 0px 0px 0px' });
+        olderObserver.observe(sentinel);
+    }
+
+    function loadOlderMessages() {
+        var container = document.getElementById('threadMessages');
+        var sentinel = olderSentinel();
+
+        if (olderLoading || !container || !sentinel) {
+            return;
+        }
+
+        olderLoading = true;
+        sentinel.classList.remove('is-error');
+        sentinel.classList.add('is-loading');
+
+        var url = new URL(sentinel.getAttribute('data-older-url'), window.location.origin);
+
+        url.searchParams.set('before', sentinel.getAttribute('data-before'));
+
+        fetch(url.toString(), {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+            cache: 'no-store',
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('older messages failed');
+            }
+
+            return response.json();
+        }).then(function (data) {
+            // The agent moved to another conversation meanwhile: this answer belongs to the old thread.
+            if (!document.body.contains(sentinel) || olderSentinel() !== sentinel) {
+                return;
+            }
+
+            var template = document.createElement('template');
+
+            template.innerHTML = data.html || '';
+
+            var fragment = template.content;
+            var days = fragment.querySelectorAll('[data-thread-day]');
+            var lastNewDay = days.length ? days[days.length - 1].getAttribute('data-thread-day') : null;
+            var firstOldDay = sentinel.parentNode.querySelector('.thread-day');
+
+            // The same day continues from the older chunk into the newer one: keep one separator.
+            if (lastNewDay !== null && firstOldDay && firstOldDay.getAttribute('data-thread-day') === lastNewDay) {
+                firstOldDay.remove();
+            }
+
+            var heightBefore = container.scrollHeight;
+            var topBefore = container.scrollTop;
+
+            sentinel.classList.remove('is-loading');
+            sentinel.after(fragment);
+
+            if (data.next_cursor) {
+                sentinel.setAttribute('data-before', data.next_cursor);
+            } else {
+                sentinel.remove();
+            }
+
+            container.scrollTop = topBefore + (container.scrollHeight - heightBefore);
+            fitFrames(container);
+            olderLoading = false;
+
+            // Still at the top (a short chunk): ask for the next one right away.
+            var next = olderSentinel();
+
+            if (next && container.scrollTop < 120) {
+                window.setTimeout(loadOlderMessages, 50);
+            }
+        }).catch(function () {
+            sentinel.classList.remove('is-loading');
+            sentinel.classList.add('is-error');
+            olderLoading = false;
+        });
+    }
+
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('[data-older-retry]')) {
+            loadOlderMessages();
+        }
+    });
+
+    document.addEventListener('inbox:thread-loaded', setupOlderMessages);
+    setupOlderMessages();
 })();

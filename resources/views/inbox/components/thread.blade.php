@@ -2,8 +2,6 @@
     $name = $conversation->contact_name ?: ($conversation->contact_email ?: ($conversation->contact_phone ?: 'Tanpa nama'));
     $nameWords = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
     $initials = mb_strtoupper(mb_substr($nameWords[0], 0, 1).(count($nameWords) > 1 ? mb_substr(end($nameWords), 0, 1) : ''));
-    $today = now()->startOfDay();
-    $previousDay = null;
 @endphp
 <div class="conversations-panel-header thread-header" data-ghl-conversation-id="{{ $conversation->ghl_conversation_id }}">
     <div class="thread-header-row">
@@ -36,49 +34,34 @@
     @php
         $status = $threadStatus ?? [];
         $incomplete = ($status['failed_page'] ?? false) || ($status['unloaded_emails'] ?? 0) > 0;
-        $olderMissing = $status['reached_page_limit'] ?? false;
+        $olderCursor = $status['next_cursor'] ?? null;
         $unloadedEmails = (int) ($status['unloaded_emails'] ?? 0);
         $incompleteText = 'Sebagian pesan tidak berhasil diambil dari GoHighLevel'.($unloadedEmails > 0 ? " ({$unloadedEmails} email tanpa isi)" : '').'.';
     @endphp
-    @if ($incomplete || $olderMissing)
+    @if ($incomplete)
         <div class="alert alert-warning thread-notice d-flex align-items-center gap-2 mb-0" role="alert" data-thread-notice>
             <i class="bx bx-error-circle"></i>
-            <span class="flex-grow-1">
-                @if ($incomplete)
-                    {{ $incompleteText }}
-                @else
-                    Hanya pesan terbaru yang ditampilkan; pesan yang lebih lama tidak dimuat.
-                @endif
-            </span>
-            @if ($incomplete)
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-thread-retry>Coba lagi</button>
-            @endif
+            <span class="flex-grow-1">{{ $incompleteText }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-thread-retry>Coba lagi</button>
         </div>
     @endif
-    @forelse ($messages as $message)
-        @php
-            $day = $message->sent_at?->copy()->startOfDay();
-            $dayKey = $day?->toDateString();
-        @endphp
-        @if ($dayKey !== null && $dayKey !== $previousDay)
-            @php
-                $dayLabel = match (true) {
-                    $day->equalTo($today) => 'Today',
-                    $day->equalTo($today->copy()->subDay()) => 'Yesterday',
-                    $day->year === $today->year => $day->format('M j'),
-                    default => $day->format('M j, Y'),
-                };
-                $previousDay = $dayKey;
-            @endphp
-            <div class="thread-day" data-thread-day="{{ $dayKey }}"><span><i class="bx bx-calendar"></i> {{ $dayLabel }}</span></div>
-        @endif
-        @include('inbox.components.message-bubble', ['message' => $message, 'isLastMessage' => $loop->last])
-    @empty
+    @if ($olderCursor)
+        <div class="thread-older" data-thread-older data-older-url="{{ route('inbox.older', $conversation->ghl_conversation_id) }}" data-before="{{ $olderCursor }}">
+            <div class="thread-skeleton-card"><div class="thread-skeleton-bar"><span class="skeleton-line w-50"></span></div>
+                <div class="thread-skeleton-row"><span class="skeleton-line thread-skeleton-avatar"></span><div class="thread-skeleton-who"><span class="skeleton-line w-50"></span><span class="skeleton-line w-75"></span></div><span class="skeleton-line thread-skeleton-time"></span></div></div>
+            <div class="thread-skeleton-card"><div class="thread-skeleton-bar"><span class="skeleton-line w-75"></span></div>
+                <div class="thread-skeleton-row"><span class="skeleton-line thread-skeleton-avatar"></span><div class="thread-skeleton-who"><span class="skeleton-line w-50"></span><span class="skeleton-line"></span></div><span class="skeleton-line thread-skeleton-time"></span></div></div>
+            <button type="button" class="btn btn-sm btn-outline-secondary thread-older-retry" data-older-retry>Gagal memuat pesan lama, coba lagi</button>
+        </div>
+    @endif
+    @if ($messages->isEmpty())
         <div class="conversations-empty">
             <i class="bx bx-message-x"></i>
             <p class="mb-0">Belum ada pesan pada percakapan ini.</p>
         </div>
-    @endforelse
+    @else
+        @include('inbox.components.thread-messages', ['messages' => $messages, 'markLast' => true])
+    @endif
 </div>
 
 @include('inbox.components.composer')

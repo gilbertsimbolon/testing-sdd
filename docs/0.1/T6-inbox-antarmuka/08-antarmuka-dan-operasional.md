@@ -142,6 +142,13 @@ Kontrak AJAX: `ai_panel_html` pada respons buka-thread kini placeholder, bukan i
 - **Waktu daftar** memakai `lastMessageDate` (waktu pesan terakhir, seperti GHL), bukan `dateUpdated`.
 - **"Muat lebih banyak"** (`data-load-more`) mengambil halaman berikutnya lewat fetch dan menambahkan baris di tempat: tanpa reload, percakapan yang terbuka dan posisi gulir daftar tidak berubah, baris yang sudah ada tidak diduplikasi; gagal → tombol menampilkan "Gagal memuat, coba lagi".
 
+**Thread dimuat sedikit demi sedikit (V57):**
+- **Buka = halaman kecil terbaru:** percakapan dibuka dengan **8 entri terbaru** (`InboxConversationService::THREAD_CHUNK`, satu panggilan GHL) — bukan 5 halaman × 100 — sehingga tidak lagi menabrak batas 30 detik PHP.
+- **Pesan lama dimuat saat menggulir ke atas:** bila GHL masih punya halaman lebih lama, di atas thread ada penanda `[data-thread-older]` (kursor `lastMessageId` di `data-before`). `IntersectionObserver` memicu `GET /inbox/{id}/older?before=` (`InboxController::older`, 8 entri berikutnya, JSON `{html, next_cursor, count}`); selama memuat tampil **skeleton** dua kartu (`.is-loading`), sesudahnya pesan disisipkan di atas, **posisi gulir dijaga** (`scrollTop += selisih tinggi`) dan pemisah hari yang sama digabung. Gagal → tombol "Gagal memuat pesan lama, coba lagi" (`.is-error`). Kursor kosong → penanda dihapus (awal thread).
+- Pesan lama tampil **tertutup** (hanya bar dan kepala) sehingga tinggi stabil.
+- **Polling pesan** (`/messages?since=`) kini membaca **satu halaman saja** (sebelumnya dapat menelusuri hingga 50 halaman tiap 5 detik).
+- Pemberitahuan "Hanya pesan terbaru yang ditampilkan" dihapus (digantikan pemuatan saat menggulir); pemberitahuan "Sebagian pesan tidak berhasil diambil" tetap.
+
 ### Kontrak AJAX `GET /inbox`
 - **Navigasi thread** (`Accept: application/json` + `?conversation=ID`): respons JSON `{thread_html, ai_panel_html, conversation_id, is_read}`; gagal memuat → HTTP 502 `{message:'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.'}`. Jalur ini sengaja **tidak** memanggil `getConversations()`.
 - **Poll daftar** (JSON tanpa `conversation`): `{items:[{id, is_read, html}], nextCursor:{startAfterDate,startAfter}|null}`. Memakai parameter `filter`, `q`, dan `sort` yang sama dengan halaman (dari `data-list-poll-url`).

@@ -19,6 +19,9 @@ use Throwable;
  */
 class InboxConversationService
 {
+    /** Entries of GHL read per request when a thread opens and when older ones are asked for while scrolling up. */
+    public const THREAD_CHUNK = 8;
+
     public function __construct(
         private GoHighLevelApiService $api,
         private GhlParserService $parser,
@@ -110,10 +113,22 @@ class InboxConversationService
 
 
     /**
+     * One small page of the thread: the newest when `$before` is null, else the page older than that cursor. A thread
+     * opens fast and older messages are read when the agent scrolls up; `threadStatus()['next_cursor']` is the cursor
+     * of the next older page (null when the thread starts here).
+     *
+     * @return Collection<int, \App\Models\Message>
+     */
+    public function messagesPage(Conversation $anchor, ?string $before = null): Collection
+    {
+        return $this->threads->messages((string) $anchor->ghl_conversation_id, null, 1, keepUnloadedEmails: true, pageSize: self::THREAD_CHUNK, before: $before);
+    }
+
+    /**
      * What the last messages() call could not deliver (a page GHL did not answer, the page limit, emails whose
      * content could not be read), so the thread can say it is incomplete.
      *
-     * @return array{failed_page: bool, reached_page_limit: bool, unloaded_emails: int}
+     * @return array{failed_page: bool, reached_page_limit: bool, unloaded_emails: int, next_cursor: ?string}
      */
     public function threadStatus(): array
     {

@@ -163,6 +163,7 @@ Pemakai `GhlPaymentService::getAllPaymentDetails()` (diverifikasi `grep`): `Inbo
 - Parse gagal untuk satu entri → `error`, entri dilewati.
 - Hasil: koleksi `Message` (model **tidak disimpan**, hanya dibuat di memori) dengan
   `sender_type = Customer` bila `isInbound()` selain itu `Agent`, diurutkan `sent_at` naik.
+- **Halaman kecil dan kursor (V57):** `messages()` menerima `pageSize` (1–100) dan `before` (kursor `lastMessageId`); `lastStatus()['next_cursor']` berisi kursor halaman lebih lama bila pembacaan berhenti karena batas halaman. Inbox membuka thread dengan 1 halaman 8 entri dan membaca halaman lebih lama saat menggulir (T6 08.3); polling memakai 1 halaman.
 - Parameter `sinceTimestamp` (dipakai endpoint polling `/inbox/{id}/messages?since=`):
   entri yang tanggalnya **lebih lama dari** (`<`, bukan `<=`) cursor dilewati tanpa hidrasi.
   Alasan `<`: dua pesan bisa berbagi detik yang sama.

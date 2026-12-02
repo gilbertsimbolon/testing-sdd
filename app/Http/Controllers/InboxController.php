@@ -28,9 +28,6 @@ class InboxController extends Controller
 
     private const LOAD_ERROR = 'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.';
 
-    /** Pages of 100 messages read when a thread opens; older ones are not fetched (each page is a GHL call). */
-    private const OPEN_MAX_PAGES = 5;
-
     public function __construct(
         private GhlInboxListService $list,
         private InboxConversationService $conversations,
@@ -109,6 +106,40 @@ class InboxController extends Controller
     }
 
     /**
+     * The next older page of the thread, asked for while the agent scrolls up: a few bubbles (with their day
+     * separators) and the cursor of the page after it.
+     */
+    public function older(Request $request, string $conversation): JsonResponse
+    {
+        $before = trim((string) $request->query('before', ''));
+
+        if ($before === '') {
+            return response()->json(['success' => false, 'message' => 'Cursor pesan tidak ada.'], 422);
+        }
+
+        try {
+            $anchor = $this->conversations->resolveAnchor($conversation);
+        } catch (Throwable) {
+            return response()->json(['success' => false, 'message' => self::LOAD_ERROR], 502);
+        }
+
+        $this->authorizeConversation($anchor);
+
+        $messages = $this->conversations->messagesPage($anchor, $before);
+        $status = $this->conversations->threadStatus();
+
+        if ($status['failed_page']) {
+            return response()->json(['success' => false, 'message' => 'Pesan yang lebih lama belum berhasil dimuat. Coba lagi.'], 502);
+        }
+
+        return response()->json([
+            'html' => view('inbox.components.thread-messages', ['messages' => $messages, 'markLast' => false, 'conversation' => $anchor])->render(),
+            'next_cursor' => $status['next_cursor'],
+            'count' => $messages->count(),
+        ]);
+    }
+
+    /**
      * Polling of the open thread: only messages not older than `since`.
      */
     public function messages(Request $request, string $conversation): JsonResponse
@@ -124,7 +155,7 @@ class InboxController extends Controller
         $since = $request->integer('since') > 0 ? $request->integer('since') : null;
 
         try {
-            $messages = $this->conversations->messages($anchor, $since);
+            $messages = $this->conversations->messages($anchor, $since, 1);
         } catch (Throwable) {
             return response()->json(['success' => false, 'message' => 'Unable to load messages from GHL.'], 502);
         }
@@ -323,7 +354,7 @@ class InboxController extends Controller
 
         return [
             'conversation' => $anchor,
-            'messages' => $this->conversations->messages($anchor, null, self::OPEN_MAX_PAGES),
+            'messages' => $this->conversations->messagesPage($anchor),
             'threadStatus' => $this->conversations->threadStatus(),
             'statuses' => ConversationStatus::cases(),
         ];

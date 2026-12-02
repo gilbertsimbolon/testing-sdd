@@ -551,3 +551,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** oke sudah berhasil menampilkan list percakapan yang terbaru sesuai dengan ghl. silahkan diperbaiki tahap T5 nya terlebih dahulu karena kan itu berhubungan dengan GHL
 - **Keluaran:** V56, revisi dokumen T5.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9aw — T6 thread dimuat sedikit demi sedikit (V57)
+- **Prompt (verbatim):** sekarang kita balik ke T6 di kolom tengah. saya rasa max execution time of 30 seocnds ini menyebalkan gimana kalo kita buka chat, jangan langsung menampilkan semua melainkan 1 persatu agar tidak terjadi seperti ini, jadi seperti on scroll tapi tidak ketika gilirannya itu loading, buatkan skeleton screens kaya tadi aja, agar tidak terlalu lama membuka thread conversation
+- **Keluaran:** V57. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

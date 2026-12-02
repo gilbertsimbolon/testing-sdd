@@ -26,6 +26,8 @@ class GhlThreadLoader
 
     private bool $reachedPageLimit = false;
 
+    private ?string $nextCursor = null;
+
     public function __construct(
         private GoHighLevelApiService $api,
         private GhlParserService $parser,
@@ -34,17 +36,20 @@ class GhlThreadLoader
     /**
      * @param  CarbonInterface|int|null  $sinceTimestamp  messages strictly older than this are skipped
      * @param  ?int  $maxPages  read at most this many pages (newest first); null reads up to MAX_PAGES
+     * @param  int  $pageSize  entries per page; a small page opens a thread fast, older ones follow on scroll
+     * @param  ?string  $before  cursor (`next_cursor` of lastStatus()) of the page of older messages to read
      * @return Collection<int, Message> oldest first
      */
-    public function messages(string $ghlConversationId, CarbonInterface|int|null $sinceTimestamp = null, ?int $maxPages = null, bool $keepUnloadedEmails = false): Collection
+    public function messages(string $ghlConversationId, CarbonInterface|int|null $sinceTimestamp = null, ?int $maxPages = null, bool $keepUnloadedEmails = false, int $pageSize = self::PAGE_SIZE, ?string $before = null): Collection
     {
         $this->failedPage = false;
         $this->reachedPageLimit = false;
+        $this->nextCursor = null;
         $this->parser->unloadedEmails = 0;
         $this->parser->keepUnloadedEmails = $keepUnloadedEmails;
 
         try {
-            return $this->loadMessages($ghlConversationId, $sinceTimestamp, $maxPages);
+            return $this->loadMessages($ghlConversationId, $sinceTimestamp, $maxPages, max(1, min(self::PAGE_SIZE, $pageSize)), $before);
         } finally {
             $this->parser->keepUnloadedEmails = false;
         }
@@ -53,11 +58,12 @@ class GhlThreadLoader
     /**
      * What the last messages() call could not deliver, for the inbox to say so.
      *
-     * @return array{failed_page: bool, reached_page_limit: bool, unloaded_emails: int}
+     * @return array{failed_page: bool, reached_page_limit: bool, unloaded_emails: int, next_cursor: ?string}
      */
     public function lastStatus(): array
     {
         return [
+            'next_cursor' => $this->nextCursor,
             'failed_page' => $this->failedPage,
             'reached_page_limit' => $this->reachedPageLimit,
             'unloaded_emails' => $this->parser->unloadedEmails,
@@ -67,7 +73,7 @@ class GhlThreadLoader
     /**
      * @return Collection<int, Message> oldest first
      */
-    private function loadMessages(string $ghlConversationId, CarbonInterface|int|null $sinceTimestamp, ?int $maxPages): Collection
+    private function loadMessages(string $ghlConversationId, CarbonInterface|int|null $sinceTimestamp, ?int $maxPages, int $pageSize, ?string $before): Collection
     {
         $since = match (true) {
             $sinceTimestamp instanceof CarbonInterface => $sinceTimestamp,
@@ -78,7 +84,7 @@ class GhlThreadLoader
         $messages = collect();
         $seenEntries = [];
         $seenMessages = [];
-        $params = ['limit' => self::PAGE_SIZE];
+        $params = ['limit' => $pageSize] + ($before !== null ? ['lastMessageId' => $before] : []);
         $pageLimit = min(self::MAX_PAGES, max(1, $maxPages ?? self::MAX_PAGES));
 
         for ($page = 1; $page <= $pageLimit; $page++) {
@@ -139,6 +145,7 @@ class GhlThreadLoader
 
             if ($page === $pageLimit) {
                 $this->reachedPageLimit = true;
+                $this->nextCursor = $lastMessageId;
                 Log::warning('GHL thread reached the page limit and older messages were not loaded', [
                     'conversation_id' => $ghlConversationId,
                     'max_pages' => $pageLimit,
@@ -147,7 +154,7 @@ class GhlThreadLoader
                 break;
             }
 
-            $params = ['limit' => self::PAGE_SIZE, 'lastMessageId' => $lastMessageId];
+            $params = ['limit' => $pageSize, 'lastMessageId' => $lastMessageId];
         }
 
         return $this->sorted($messages);

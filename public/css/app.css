@@ -1708,3 +1708,23 @@ body {
     background-color: #fff;
     opacity: 1;
 }
+
+/* Older messages of a thread: a skeleton shows only while they load, a small retry when they could not. */
+
+.thread-older {
+    min-height: 1px;
+}
+
+.thread-older .thread-skeleton-card,
+.thread-older .thread-older-retry {
+    display: none;
+}
+
+.thread-older.is-loading .thread-skeleton-card {
+    display: block;
+}
+
+.thread-older.is-error .thread-older-retry {
+    display: block;
+    margin: .5rem auto;
+}

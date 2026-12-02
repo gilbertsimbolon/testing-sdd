@@ -694,3 +694,8 @@ Buka tidak menandai read; unread = GHL unread dan belum dibalas; flag lokal tida
 `T5/03` (tabel endpoint, 3.4, 3.5, 3.6) dan `T5/SDD.md` direvisi; tanpa perubahan kode.
 
 **Usulan pesan komit:** `docs: menyamakan spesifikasi T5 GHL dengan perilaku terbukti dari revisi T6`
+
+### T6 — Thread dimuat per potongan saat menggulir (V57)
+Buka 8 entri terbaru; pesan lama via `/inbox/{id}/older` + skeleton; polling 1 halaman. Berkas: `GhlThreadLoader`, `InboxConversationService`, `InboxController`, `routes/web.php`, `thread.blade.php`, `thread-messages.blade.php` (baru), `inbox-navigation.js`, `app.css`, tes, T6/08, KEPUTUSAN V57. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: memuat thread per potongan kecil dan pesan lama saat menggulir dengan skeleton`
