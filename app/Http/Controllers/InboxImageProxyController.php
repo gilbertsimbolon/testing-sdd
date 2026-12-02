@@ -21,6 +21,8 @@ class InboxImageProxyController extends Controller
 
     private const MAX_BYTES = 8 * 1024 * 1024;
 
+    private const MAX_REDIRECTS = 3;
+
     public function __construct(private PublicHostResolver $resolver) {}
 
     public function show(Request $request): Response
@@ -55,56 +57,119 @@ class InboxImageProxyController extends Controller
     }
 
     /**
+     * Fetches the image, following at most three redirects by hand: every hop is checked (public host, resolved
+     * once and pinned) so a redirect can never lead to an internal address. Storage links of GHL often redirect.
+     *
      * @return ?array{body: string, type: string}
      */
     private function fetch(string $url): ?array
     {
-        $parts = parse_url($url);
-        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-        $host = (string) ($parts['host'] ?? '');
+        for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
+            $parts = parse_url($url);
+            $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+            $host = (string) ($parts['host'] ?? '');
 
-        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+                return null;
+            }
+
+            $ips = $this->resolver->resolve($host);
+
+            if ($ips === []) {
+                Log::info('Email image refused: host is not public', ['host' => $host]);
+
+                return null;
+            }
+
+            $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+            $headers = [
+                'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
+                'Accept' => 'image/*,*/*;q=0.8',
+            ];
+
+            // The GHL token only ever goes to the GHL host itself.
+            if (strcasecmp($host, (string) parse_url((string) config('ghl.base_url'), PHP_URL_HOST)) === 0 && filled(config('ghl.api_key'))) {
+                $headers['Authorization'] = 'Bearer '.config('ghl.api_key');
+            }
+
+            try {
+                $response = Http::withHeaders($headers)
+                    ->timeout(10)
+                    ->withOptions(['curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ips[0]}"]], 'allow_redirects' => false])
+                    ->get($url);
+            } catch (Throwable $e) {
+                Log::info('Email image could not be fetched', ['host' => $host, 'message' => $e->getMessage()]);
+
+                return null;
+            }
+
+            if ($response->redirect()) {
+                $location = trim((string) $response->header('Location'));
+                $url = $this->absoluteLocation($url, $location);
+
+                if ($url === null) {
+                    return null;
+                }
+
+                continue;
+            }
+
+            $body = $response->body();
+
+            if (! $response->successful() || strlen($body) > self::MAX_BYTES) {
+                return null;
+            }
+
+            $type = $this->imageType(strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0])), $body);
+
+            return $type === null ? null : ['body' => $body, 'type' => $type];
+        }
+
+        return null;
+    }
+
+    /**
+     * The declared type when it is an image; otherwise the type read from the first bytes (some storages answer
+     * `application/octet-stream` for a picture).
+     */
+    private function imageType(string $declared, string $body): ?string
+    {
+        if (str_starts_with($declared, 'image/') && $declared !== 'image/svg+xml') {
+            return $declared;
+        }
+
+        return match (true) {
+            str_starts_with($body, "\x89PNG") => 'image/png',
+            str_starts_with($body, "\xFF\xD8\xFF") => 'image/jpeg',
+            str_starts_with($body, 'GIF8') => 'image/gif',
+            str_starts_with($body, 'RIFF') && substr($body, 8, 4) === 'WEBP' => 'image/webp',
+            default => null,
+        };
+    }
+
+    private function absoluteLocation(string $current, string $location): ?string
+    {
+        if ($location === '') {
             return null;
         }
 
-        $ips = $this->resolver->resolve($host);
+        if (preg_match('#^https?://#i', $location) === 1) {
+            return $location;
+        }
 
-        if ($ips === []) {
-            Log::info('Email image refused: host is not public', ['host' => $host]);
+        $parts = parse_url($current);
 
+        if (! is_array($parts) || ! isset($parts['scheme'], $parts['host'])) {
             return null;
         }
 
-        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
-        $headers = [
-            'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36',
-            'Accept' => 'image/*,*/*;q=0.8',
-        ];
+        $origin = $parts['scheme'].'://'.$parts['host'].(isset($parts['port']) ? ':'.$parts['port'] : '');
 
-        // The GHL token only ever goes to the GHL host itself.
-        if (strcasecmp($host, (string) parse_url((string) config('ghl.base_url'), PHP_URL_HOST)) === 0 && filled(config('ghl.api_key'))) {
-            $headers['Authorization'] = 'Bearer '.config('ghl.api_key');
+        if (str_starts_with($location, '//')) {
+            return $parts['scheme'].':'.$location;
         }
 
-        try {
-            $response = Http::withHeaders($headers)
-                ->timeout(10)
-                ->withOptions(['curl' => [CURLOPT_RESOLVE => ["{$host}:{$port}:{$ips[0]}"]], 'allow_redirects' => false])
-                ->get($url);
-        } catch (Throwable $e) {
-            Log::info('Email image could not be fetched', ['host' => $host, 'message' => $e->getMessage()]);
-
-            return null;
-        }
-
-        $type = strtolower((string) $response->header('Content-Type'));
-        $body = $response->body();
-
-        if (! $response->successful() || ! str_starts_with($type, 'image/') || strlen($body) > self::MAX_BYTES) {
-            return null;
-        }
-
-        return ['body' => $body, 'type' => trim(explode(';', $type)[0])];
+        return str_starts_with($location, '/') ? $origin.$location : $origin.'/'.ltrim($location, '/');
     }
 
     private function placeholder(): Response

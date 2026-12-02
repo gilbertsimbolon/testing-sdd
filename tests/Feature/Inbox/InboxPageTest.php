@@ -1844,3 +1844,47 @@ test('message frames are fitted to their content and keep following it, so a bod
         ->toContain("removeAttribute('data-fitted')")
         ->and($css)->toMatch('/\.message-bubble-frame \{\s*overflow: hidden;/');
 });
+
+test('attached pictures are shown large and open in a viewer, other files show their name, and nothing is called "Lampiran 1"', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Lihat lampiran', 'dateAdded' => '2026-08-16T09:00:00Z', 'attachments' => [
+            ['url' => 'https://storage.example.com/a/foto%201.jpg', 'name' => 'Foto 1.jpg'],
+            'https://storage.example.com/b/dokumen.pdf',
+        ]],
+    ]]])]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('message-attachment-image')->toContain('data-image-viewer')->toContain('/inbox/image-proxy?url=')
+        ->toContain('alt="Foto 1.jpg"')->toContain('dokumen.pdf')->not->toContain('Lampiran 1')->not->toContain('href="https://storage.example.com/a/');
+});
+
+test('the quoted history has a label that follows its state and a close control at its end', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => "Terima kasih.\n\nOn Mon, 25 Nov 2026, Dom wrote:\n> Salam", 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]])]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('quote-label-show')->toContain('quote-label-hide')->toContain('data-quote-close');
+});
+
+test('a plain text message is normalized: no run of blank lines', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => "Halo   tim\n\n\n\n\nTerima kasih   ", 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]])]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toMatch('/Halo tim<br>\s*<br>\s*Terima kasih/')->not->toMatch('/<br>\s*<br>\s*<br>/');
+});
+
+test('the picture viewer, the quote close control and the frame refit are wired in the script and the page', function () {
+    fakeInboxGhl();
+
+    $page = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($page)->toContain('id="imageViewerModal"')
+        ->and($script)->toContain("closest('[data-image-viewer]')")->toContain("closest('[data-quote-close]')")->toContain("addEventListener('toggle'");
+});

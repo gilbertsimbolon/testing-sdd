@@ -477,6 +477,48 @@
         });
     });
 
+    // An attached picture opens large in a viewer, shown by the browser itself (nothing is downloaded). Inside the
+    // message modal the link keeps its own behaviour (it opens the picture in a new tab) because modals do not stack.
+    document.addEventListener('click', function (event) {
+        var link = event.target.closest('[data-image-viewer]');
+
+        if (!link || event.target.closest('#messageModal') || event.ctrlKey || event.metaKey || event.shiftKey || event.button === 1) {
+            return;
+        }
+
+        var viewer = document.getElementById('imageViewerModal');
+
+        if (!viewer || !window.bootstrap) {
+            return;
+        }
+
+        event.preventDefault();
+        viewer.querySelector('.image-viewer-image').setAttribute('src', link.getAttribute('data-image-src'));
+        viewer.querySelector('.image-viewer-image').setAttribute('alt', link.getAttribute('title') || '');
+        window.bootstrap.Modal.getOrCreateInstance(viewer).show();
+    });
+
+    // The quoted history can be closed again from its own end (long histories hide the heading), and its frame is fitted when it opens.
+    document.addEventListener('click', function (event) {
+        var close = event.target.closest('[data-quote-close]');
+
+        if (!close) {
+            return;
+        }
+
+        var details = close.closest('details');
+        var summary = details.querySelector('summary');
+
+        details.open = false;
+        summary.scrollIntoView({ block: 'nearest' });
+    });
+
+    document.addEventListener('toggle', function (event) {
+        if (event.target.matches && event.target.matches('details.message-bubble-quoted') && event.target.open) {
+            fitFrames(event.target);
+        }
+    }, true);
+
     /*
      * A message card opens and closes its full content when its header (subject bar or sender row) is clicked, anywhere
      * but on a link or a button; the sandboxed frame is fitted once it is visible. The expand icon shows the message

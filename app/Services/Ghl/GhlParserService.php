@@ -465,15 +465,41 @@ class GhlParserService
     }
 
     /**
-     * @return array<int, array{url: string}>
+     * @return array<int, array{url: string, name?: string, type?: string}>
      */
     private function attachments(mixed $value): array
     {
         $attachments = [];
 
+        if (is_array($value) && (isset($value['url']) || isset($value['link']))) {
+            $value = [$value];
+        }
+
         foreach (Arr::wrap($value) as $item) {
             if (is_string($item) && $item !== '') {
                 $attachments[] = ['url' => $item];
+
+                continue;
+            }
+
+            if (is_array($item)) {
+                $url = $this->stringOrNull($this->firstFilled($item['url'] ?? null, $item['link'] ?? null));
+
+                if ($url !== null) {
+                    $attachment = ['url' => $url];
+                    $name = $this->stringOrNull($this->firstFilled($item['name'] ?? null, $item['fileName'] ?? null, $item['filename'] ?? null));
+                    $type = $this->stringOrNull($this->firstFilled($item['type'] ?? null, $item['mimeType'] ?? null, $item['contentType'] ?? null));
+
+                    if ($name !== null) {
+                        $attachment['name'] = $name;
+                    }
+
+                    if ($type !== null) {
+                        $attachment['type'] = $type;
+                    }
+
+                    $attachments[] = $attachment;
+                }
             }
         }
 

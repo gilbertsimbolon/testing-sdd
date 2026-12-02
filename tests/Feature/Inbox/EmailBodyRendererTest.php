@@ -180,3 +180,25 @@ test('javascript links in plain text are never anchors', function () {
 test('plain text with line breaks is formatted to html', function () {
     expect(renderer()->formatPlainTextToHtml("Baris 1\nBaris <2>"))->toBe("Baris 1<br>\nBaris &lt;2&gt;");
 });
+
+test('padding white space is taken out of an html body without touching its text, links or images', function () {
+    $html = '<p>&nbsp;</p><br><br><p>Halo <a href="https://x.test">tautan</a></p><p>&nbsp;</p><p> </p><br><br><br><br><p>Penutup&nbsp;&nbsp;&nbsp;ya</p><div><br></div><br>';
+
+    $result = renderer()->normalizeHtmlSpacing($html);
+
+    expect($result)->toBe('<p>Halo <a href="https://x.test">tautan</a></p><br><br><p>Penutup&nbsp;ya</p>')
+        ->and(renderer()->normalizeHtmlSpacing('<p><img src="a.png"></p>'))->toBe('<p><img src="a.png"></p>');
+});
+
+test('a plain text body loses its extra blank lines and trailing spaces but keeps its paragraphs', function () {
+    expect(renderer()->normalizeEmailText("Halo   Budi  \n\n\n\n\nSampai  jumpa\t \n"))->toBe("Halo Budi\n\nSampai jumpa");
+});
+
+test('only picture file types count as images', function (string $url, bool $image) {
+    expect(renderer()->isImageUrl($url))->toBe($image);
+})->with([
+    ['https://s.test/a/foto.JPG?token=1', true],
+    ['https://s.test/a/foto.png', true],
+    ['https://s.test/a/dokumen.pdf', false],
+    ['https://s.test/a/tanpa-ekstensi', false],
+]);

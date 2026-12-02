@@ -280,6 +280,15 @@
             </div>
         </div>
     </div>
+
+    <div class="modal fade" id="imageViewerModal" tabindex="-1" aria-label="Gambar lampiran" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content image-viewer-content">
+                <button type="button" class="btn-close image-viewer-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                <img class="image-viewer-image" alt="">
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')

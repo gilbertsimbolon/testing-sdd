@@ -12,11 +12,12 @@
             $quotedHtml = null;
         }
 
-        $mainSrcdoc = $renderer->toIframeSrcdoc($renderer->sanitizeHtml($mainHtml, $message->ghl_message_id));
-        $quotedSrcdoc = $quotedHtml !== null ? $renderer->toIframeSrcdoc($renderer->sanitizeHtml($quotedHtml, $message->ghl_message_id)) : null;
+        $mainSrcdoc = $renderer->toIframeSrcdoc($renderer->normalizeHtmlSpacing($renderer->sanitizeHtml($mainHtml, $message->ghl_message_id)));
+        $quotedSrcdoc = $quotedHtml !== null ? $renderer->toIframeSrcdoc($renderer->normalizeHtmlSpacing($renderer->sanitizeHtml($quotedHtml, $message->ghl_message_id))) : null;
     } else {
         [$mainText, $quotedText] = $renderer->splitQuotedPlainText($body);
-        $mainText = $mainText !== '' ? $mainText : trim($body);
+        $mainText = $renderer->normalizeEmailText($mainText !== '' ? $mainText : trim($body));
+        $quotedText = $quotedText !== null ? $renderer->normalizeEmailText($quotedText) : null;
     }
 
     $contactName = isset($conversation) ? trim((string) $conversation->contact_name) : '';
@@ -25,6 +26,16 @@
     $attachments = collect($message->attachments ?? [])
         ->filter(fn ($file) => is_array($file) && preg_match('#^https?://#i', (string) ($file['url'] ?? '')) === 1)
         ->values();
+
+    $prepared = $attachments->map(function (array $file) use ($renderer): array {
+        $path = rawurldecode(basename((string) parse_url($file['url'], PHP_URL_PATH)));
+        $name = trim((string) ($file['name'] ?? '')) !== '' ? (string) $file['name'] : ($path !== '' ? $path : 'Lampiran');
+        $isImage = $renderer->isImageUrl($file['url']) || $renderer->isImageUrl($name) || str_starts_with(strtolower((string) ($file['type'] ?? '')), 'image/');
+
+        return array_merge($file, ['name' => $name, 'is_image' => $isImage, 'src' => $isImage ? \App\Support\EmailImageProxy::proxiedSrc($file['url']) : null]);
+    });
+    $images = $prepared->where('is_image', true)->values();
+    $files = $prepared->where('is_image', false)->values();
 
     $senderWords = preg_split('/\s+/u', trim($sender), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
     $senderInitials = mb_strtoupper(mb_substr($senderWords[0], 0, 1).(count($senderWords) > 1 ? mb_substr(end($senderWords), 0, 1) : ''));
@@ -76,26 +87,38 @@
                     srcdoc="{{ $mainSrcdoc }}" title="Isi pesan" loading="lazy"></iframe>
             @if ($quotedSrcdoc !== null)
                 <details class="message-bubble-quoted">
-                    <summary>Tampilkan riwayat sebelumnya</summary>
+                    <summary><span class="quote-label-show">Tampilkan riwayat sebelumnya</span><span class="quote-label-hide">Sembunyikan riwayat</span></summary>
                     <iframe class="message-bubble-frame" scrolling="no" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                             srcdoc="{{ $quotedSrcdoc }}" title="Riwayat pesan" loading="lazy"></iframe>
+                    <button type="button" class="btn btn-link btn-sm p-0 message-bubble-quote-close" data-quote-close>Sembunyikan riwayat</button>
                 </details>
             @endif
         @else
             <div class="message-bubble-text">{!! $renderer->formatPlainTextToHtml($mainText) !!}</div>
             @if ($quotedText)
                 <details class="message-bubble-quoted">
-                    <summary>Tampilkan riwayat sebelumnya</summary>
+                    <summary><span class="quote-label-show">Tampilkan riwayat sebelumnya</span><span class="quote-label-hide">Sembunyikan riwayat</span></summary>
                     <div class="message-bubble-text">{!! $renderer->formatPlainTextToHtml($quotedText) !!}</div>
+                    <button type="button" class="btn btn-link btn-sm p-0 message-bubble-quote-close" data-quote-close>Sembunyikan riwayat</button>
                 </details>
             @endif
         @endif
 
-        @if ($attachments->isNotEmpty())
+        @if ($images->isNotEmpty())
+            <div class="message-bubble-images">
+                @foreach ($images as $image)
+                    <a class="message-attachment-image" href="{{ $image['src'] }}" target="_blank" rel="noopener noreferrer" data-image-viewer data-image-src="{{ $image['src'] }}" title="{{ $image['name'] }}">
+                        <img src="{{ $image['src'] }}" alt="{{ $image['name'] }}" loading="lazy">
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
+        @if ($files->isNotEmpty())
             <div class="message-bubble-attachments">
-                @foreach ($attachments as $file)
+                @foreach ($files as $file)
                     <a href="{{ $file['url'] }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-label-secondary">
-                        <i class="bx bx-paperclip"></i> Lampiran {{ $loop->iteration }}
+                        <i class="bx bx-paperclip"></i> {{ $file['name'] }}
                     </a>
                 @endforeach
             </div>

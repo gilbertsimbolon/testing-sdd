@@ -1641,3 +1641,70 @@ body {
 .message-bubble-frame {
     overflow: hidden;
 }
+
+/* Quoted history: one label that follows the state, and a close control at its end. */
+
+.message-bubble-quoted summary .quote-label-hide,
+.message-bubble-quoted[open] summary .quote-label-show {
+    display: none;
+}
+
+.message-bubble-quoted[open] summary .quote-label-hide {
+    display: inline;
+}
+
+.message-bubble-quote-close {
+    display: block;
+    margin-top: .35rem;
+    font-size: .85rem;
+    text-decoration: none;
+}
+
+/* Attached pictures: shown large inside the card, opened in a viewer on click. */
+
+.message-bubble-images {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    margin-top: .5rem;
+}
+
+.message-attachment-image {
+    display: block;
+    overflow: hidden;
+    border: 1px solid var(--app-border-color);
+    border-radius: .5rem;
+    background-color: rgba(var(--bs-secondary-rgb), .06);
+    cursor: zoom-in;
+}
+
+.message-attachment-image img {
+    display: block;
+    width: 100%;
+    max-height: 28rem;
+    object-fit: contain;
+}
+
+.image-viewer-content {
+    background: transparent;
+    border: 0;
+    align-items: center;
+}
+
+.image-viewer-image {
+    max-width: 100%;
+    max-height: 90vh;
+    border-radius: .5rem;
+    background-color: #fff;
+}
+
+.image-viewer-close {
+    position: absolute;
+    top: .5rem;
+    right: .5rem;
+    z-index: 2;
+    padding: .6rem;
+    border-radius: 50%;
+    background-color: #fff;
+    opacity: 1;
+}

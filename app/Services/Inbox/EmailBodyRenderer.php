@@ -69,6 +69,40 @@ class EmailBodyRenderer
     }
 
     /**
+     * Takes out the white space that only pads a body without being part of what the sender wrote: empty
+     * paragraphs and divs (`<p>&nbsp;</p>`), runs of `<br>`, repeated `&nbsp;`, and the empty lines before the first
+     * and after the last visible content. Text, links and images are left as they are.
+     */
+    public function normalizeHtmlSpacing(string $html): string
+    {
+        $empty = '(?:\s|&nbsp;|\x{00A0}|<br\s*\/?>)*';
+        $html = str_replace("\u{00A0}", '&nbsp;', $html);
+
+        // Empty blocks; repeated so that blocks that only held empty blocks go too.
+        do {
+            $before = $html;
+            $html = preg_replace('#<(p|div|span)>'.$empty.'</\1>#iu', '', $html) ?? $html;
+        } while ($html !== $before);
+
+        $html = preg_replace('#(?:&nbsp;\s*){2,}#i', '&nbsp;', $html) ?? $html;
+        $html = preg_replace('#(?:<br\s*/?>\s*){3,}#i', '<br><br>', $html) ?? $html;
+        $html = preg_replace('#^(?:\s|&nbsp;|<br\s*/?>)+#i', '', $html) ?? $html;
+        $html = preg_replace('#(?:\s|&nbsp;|<br\s*/?>)+$#i', '', $html) ?? $html;
+
+        return $html;
+    }
+
+    /**
+     * Whether a URL (or a file name) points at an image the browser shows by itself.
+     */
+    public function isImageUrl(string $url): bool
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+
+        return preg_match('/\.(png|jpe?g|gif|webp|bmp|avif)$/i', $path) === 1;
+    }
+
+    /**
      * A full HTML document for an iframe `srcdoc`. The caller must still use
      * `sandbox` on the iframe; the CSP here is a second line of defence.
      */
@@ -78,7 +112,7 @@ class EmailBodyRenderer
             .'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src * data:; style-src \'unsafe-inline\'">'
             .'<base target="_blank">'
             .'<style>body{margin:0;padding:.5rem;font:14px/1.5 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#333;word-wrap:break-word;overflow-wrap:anywhere}'
-            .'img{max-width:100%;height:auto}table{max-width:100%}blockquote{margin:.5rem 0;padding-left:.75rem;border-left:3px solid #ccc;color:#666}a{color:#0d6efd}</style>'
+            .'img{max-width:100%;height:auto}table{max-width:100%}p{margin:.5rem 0}body>:first-child{margin-top:0}body>:last-child{margin-bottom:0}blockquote{margin:.5rem 0;padding-left:.75rem;border-left:3px solid #ccc;color:#666}a{color:#0d6efd}</style>'
             .'</head><body>'.$sanitizedHtml.'</body></html>';
     }
 

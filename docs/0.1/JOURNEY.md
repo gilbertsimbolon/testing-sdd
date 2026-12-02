@@ -511,3 +511,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** sudah bisa mengambil tapi area scrollablenya itu kecil sekali.
 - **Keluaran:** pengukuran tinggi iframe diperbaiki; keputusan V48. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ao — T6 kutipan, normalisasi, gambar (V49)
+- **Prompt (verbatim):** 1. buat agar quote text nya itu bisa ditutup juga; 2. normalisasi isi pesan agar tidak ada white space berlebih atau mengubah tampilan dari isi pesan tersebut; 3. pastikan gambar yang ditampilkan atau dilampirkan itu memang muncul, dan tidak berbentuk Lampiran1 2 3 buatkan yang versi large nya saja ketika diklik langsung terbuka tanpa didownload.
+- **Keluaran:** tiga butir dikerjakan; keputusan V49. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

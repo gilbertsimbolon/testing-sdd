@@ -178,3 +178,31 @@ test('the proxy needs a login and the inbox permission', function () {
 
     $this->get(route('inbox.image-proxy', ['url' => 'https://cdn.example.com/a.png', 'sig' => 'x']))->assertRedirect(route('login.index'));
 });
+
+test('a redirect is followed when its target is public too, and refused when it leads to an internal host', function () {
+    test()->mock(PublicHostResolver::class, function ($mock) {
+        $mock->shouldReceive('resolve')->with('cdn.example.com')->andReturn(['93.184.216.34']);
+        $mock->shouldReceive('resolve')->with('files.example.com')->andReturn(['93.184.216.35']);
+        $mock->shouldReceive('resolve')->with('internal.local')->andReturn([]);
+    });
+
+    Http::fake([
+        'cdn.example.com/a.png' => Http::response('', 302, ['Location' => 'https://files.example.com/real.png']),
+        'files.example.com/real.png' => Http::response(placeholderBytes(), 200, ['Content-Type' => 'image/png']),
+        'cdn.example.com/b.png' => Http::response('', 302, ['Location' => 'http://internal.local/secret.png']),
+    ]);
+
+    expect(proxied('https://cdn.example.com/a.png')->getContent())->toBe(placeholderBytes());
+
+    // The placeholder is the same image, so the redirect to the internal host is told apart by what was requested.
+    proxied('https://cdn.example.com/b.png');
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), 'internal.local'));
+});
+
+test('a picture a storage serves as application/octet-stream is recognised by its first bytes', function () {
+    resolvesTo('cdn.example.com', ['93.184.216.34']);
+    Http::fake(['cdn.example.com/*' => Http::response(placeholderBytes(), 200, ['Content-Type' => 'application/octet-stream'])]);
+
+    proxied('https://cdn.example.com/foto')->assertOk()->assertHeader('Content-Type', 'image/png');
+});

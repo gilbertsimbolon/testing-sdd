@@ -329,3 +329,17 @@ test('an email without readable content is kept as a placeholder when the inbox 
         ->and($messages[1]->body)->toBe('<p>Ada isi</p>')
         ->and($parser->unloadedEmails)->toBe(1);
 });
+
+test('attachments may be plain urls or objects with a url, a name and a type', function () {
+    $message = ghlParser()->messagesFromSearchApi(['id' => 'm1', 'body' => 'Lihat', 'attachments' => [
+        'https://s.test/a.png',
+        ['url' => 'https://s.test/b.pdf', 'name' => 'Tagihan.pdf', 'type' => 'application/pdf'],
+        ['noUrl' => true],
+        '',
+    ]])[0];
+
+    expect($message->attachments)->toBe([
+        ['url' => 'https://s.test/a.png'],
+        ['url' => 'https://s.test/b.pdf', 'name' => 'Tagihan.pdf', 'type' => 'application/pdf'],
+    ]);
+});

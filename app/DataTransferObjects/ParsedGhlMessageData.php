@@ -11,7 +11,7 @@ final readonly class ParsedGhlMessageData
      * @param  array<int, string>  $to
      * @param  array<int, string>  $cc
      * @param  array<int, string>  $bcc
-     * @param  array<int, array{url: string}>  $attachments
+     * @param  array<int, array{url: string, name?: string, type?: string}>  $attachments
      */
     public function __construct(
         public string $ghlMessageId,
