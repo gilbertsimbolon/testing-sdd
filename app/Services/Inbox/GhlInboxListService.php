@@ -139,6 +139,17 @@ class GhlInboxListService
             $items = $items->reject(fn (GhlConversationListItem $item): bool => $item->isRead);
         }
 
+        // The order must agree with the time each row shows: newest message first (or oldest first), whatever
+        // order the search answered in. Rows without a time stay last; equal times keep GHL's order.
+        if (in_array($sort, ['latest_all', 'oldest_all'], true)) {
+            $descending = $sort === 'latest_all';
+            $items = $items->values()->sortBy(
+                fn (GhlConversationListItem $item): int => $item->lastActivityAt?->getTimestamp() ?? ($descending ? PHP_INT_MIN : PHP_INT_MAX),
+                SORT_REGULAR,
+                $descending,
+            )->values();
+        }
+
         // "Recent" is the live list limited to the last 24 hours (GHL returns newest first).
         if ($filter === 'recent') {
             $cutoff = now()->subDay();

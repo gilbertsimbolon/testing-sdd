@@ -1931,3 +1931,19 @@ test('the list poll moves a conversation that got a new message to its place ins
 
     expect($script)->toContain('var expectedNext = previous ? previous.nextElementSibling')->toContain('previous.after(existing)');
 });
+
+test('the list poll takes out a row that left the polled window of GHL', function () {
+    $script = file_get_contents(public_path('js/inbox-polling.js'));
+
+    expect($script)->toContain('stale.forEach(function (row) { row.remove(); })')->toContain('if (row === previous)');
+});
+
+test('the list is shown newest message first even when the search answers out of order', function () {
+    fakeInboxGhl([
+        ghlRow('c1', ['contactName' => 'Lama', 'lastMessageDate' => '2026-11-30T10:00:00Z']),
+        ghlRow('c2', ['contactName' => 'Baru', 'lastMessageDate' => '2026-12-02T09:00:00Z']),
+        ghlRow('c3', ['contactName' => 'Tengah', 'lastMessageDate' => '2026-12-01T09:00:00Z']),
+    ]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSeeInOrder(['Baru', 'Tengah', 'Lama']);
+});

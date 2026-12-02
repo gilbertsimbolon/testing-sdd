@@ -125,6 +125,29 @@
 
                     previous = existing;
                 });
+
+                // A row that sits inside the polled window but is no longer in GHL's answer has left the list
+                // (read in the unread tab, deleted, pushed beyond the page): take it out. Rows below the window
+                // (loaded with "Muat lebih banyak") are left alone.
+                if (previous) {
+                    var answered = {};
+
+                    data.items.forEach(function (item) { answered[item.id] = true; });
+
+                    var stale = [];
+
+                    for (var row = list.querySelector('.conversation-row'); row; row = row.nextElementSibling) {
+                        if (!answered[row.getAttribute('data-conversation-id')]) {
+                            stale.push(row);
+                        }
+
+                        if (row === previous) {
+                            break;
+                        }
+                    }
+
+                    stale.forEach(function (row) { row.remove(); });
+                }
             })
             .catch(function () { /* try again on the next tick */ })
             .then(function () { listBusy = false; });

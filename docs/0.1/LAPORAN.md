@@ -674,3 +674,13 @@ Urutan terbaru dikirim eksplisit ke GHL; cron sinkronisasi dibatalkan pemilik. T
 Baris yang mendapat pesan baru dipindahkan ke atas mengikuti urutan GHL. Tes ditambah di `InboxPageTest`. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: memindahkan percakapan yang mendapat pesan baru ke urutan GHL saat polling daftar`
+
+### T6 — Audit daftar kolom kiri (V53)
+Audit alur daftar; polling kini juga menghapus baris yang keluar dari jawaban GHL; perintah `ghl:list-report` untuk membandingkan dengan layar GHL; tes ditambah. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: menghapus baris daftar yang keluar dari jawaban GHL saat polling dan menambah ghl:list-report`
+
+### T6 — Urutan daftar mengikuti waktu pesan (V54)
+`GhlInboxListService` mengurutkan baris halaman menurut waktu pesan terakhir; tes ditambah. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: mengurutkan daftar percakapan menurut waktu pesan terakhir`

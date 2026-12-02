@@ -531,3 +531,13 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** masih belum real-time juga. maksud saya itu list conversation atau list percakapan itu tidak sesuai dengan yang ada di GHL melainkan yang ada di sistem ini dia delay dan tidak menampikan pesan yang terbaru secara otomatis.
 - **Keluaran:** V52. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9as — T6 audit kolom kiri (V53)
+- **Prompt (verbatim):** kita ini fokus ke kolom kiri bukan kolom tengah. list percakapan nya masih belum sinkron antara GHL tolong di audit dan pahami terlebih dahulu ketika sudah dapat celahnya baru perbaiki
+- **Keluaran:** V53 (audit + perbaikan celah yang terbukti). Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9at — T6 urutan pesan masuk di daftar (V54)
+- **Prompt (verbatim):** urutan pesan yang masuk. tidak ada kaitannya dengan starred dll
+- **Keluaran:** V54. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)
