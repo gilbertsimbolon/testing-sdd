@@ -91,9 +91,9 @@ apikey, private_integration_token`. `safeBodyPreview()` memotong body menjadi 20
 
 | Method di kode | HTTP | URL | Param tetap | `Version` |
 |---|---|---|---|---|
-| `getConversations($params)` | GET | `/conversations/search` | `locationId`, `limit=20` (di-merge dengan `$params`; T6 memakai `query`, `status`, `sortBy`, `sort`, `startAfterDate`, `startAfter`; V31) | conversations |
+| `getConversations($params)` | GET | `/conversations/search` | `locationId`, `limit=20` (di-merge dengan `$params`; T6 memakai `query`, `status`, `sortBy`, `sort`, `startAfterDate`, `startAfter`; V31. **Terverifikasi ke GHL sungguhan (V53, `ghl:list-report`):** `sortBy=last_message_date&sort=desc` dijawab terurut menurun menurut `lastMessageDate`; `total` dibatasi 10000; baris memuat `id, lastMessageDate, dateUpdated, lastManualMessageDate, contactId, contactName, fullName, email, phone, type, lastMessageType, lastMessageBody, lastMessageDirection, unreadCount, tags, followers, dateAdded` dll; tanggal berupa epoch milidetik) | conversations |
 | `getConversation($id)` | GET | `/conversations/{id}` | — (respons tanpa nama, email, dan telepon kontak; V34) | conversations |
-| `updateConversation($id,$payload)` | PUT | `/conversations/{id}` | `locationId` + payload (T6 hanya mengirim `unreadCount`: 0 = dibaca, 1 = belum; V40; **belum diuji ke GHL sungguhan**) | conversations |
+| `updateConversation($id,$payload)` | PUT | `/conversations/{id}` | `locationId` + payload (T6 mengirim `unreadCount` (0 = dibaca, 1 = belum; V40) dan `starred` (V50); **keduanya belum diuji ke GHL sungguhan**, kegagalan hanya dicatat dan tidak memblokir agen) | conversations |
 | `deleteConversation($id)` | DELETE | `/conversations/{id}` | — (V33; menghapus permanen; 404 = sudah tidak ada; scope `conversations.write` pada API key belum diuji) | conversations |
 | `getConversationMessages($id,$params)` | GET | `/conversations/{id}/messages` | `$params` | conversations |
 | `getEmailById($emailId)` | GET | `/conversations/messages/email/{emailId}` | — | conversations |
@@ -129,15 +129,15 @@ Pemakai `GhlPaymentService::getAllPaymentDetails()` (diverifikasi `grep`): `Inbo
 
 ### Daftar (`InboxController::conversationsFromGhl`)
 - Param: `limit=20` (`PAGE_SIZE`), `query` bila ada pencarian `q`, `status=unread`
-  bila filter `unread`, dan kursor `startAfterDate` + `startAfter` hanya bila **keduanya** ada di request.
+  bila filter `unread`, **`sortBy` + `sort` selalu dikirim** untuk tab `all`/`unread` (bawaan `last_message_date` + `desc`; V51 — sebelumnya dihilangkan pada urutan bawaan), dan kursor `startAfterDate` + `startAfter` hanya bila **keduanya** ada di request.
 - Gagal → `items` kosong, `error=true` (halaman tetap tampil).
 - Tiap item di-parse oleh `GhlParserService::conversationFromSearchApi()`, lalu di-*overlay*
   dengan anchor lokal (`has_draft`, `analysis`) yang diambil sekali dengan
   `whereIn('ghl_conversation_id', …)`.
-- Filter `unread` diterapkan **setelah** merge anchor, memakai `isRead` item
-  (anchor lokal menang atas `unreadCount` GHL).
+- Urutan baris halaman dipaksa mengikuti waktu yang ditampilkan (terbaru di atas; "terlama" kebalikannya; tanpa waktu di akhir; waktu sama mempertahankan urutan GHL; V54).
+- **Status baca ditentukan GHL (V55):** belum dibaca = `unreadCount > 0` **dan** `lastMessageDirection` bukan `outbound` (sudah dibalas = terbaca). Flag `is_read` anchor **tidak** menyembunyikan baris; anchor disinkronkan dari GHL saat percakapan dibuka. Filter `unread` menyaring setelah merge memakai aturan ini. Bintang: `starred` dari GHL dipakai bila ada, selain itu `is_starred` anchor (V50).
 - `nextCursor` dihitung hanya bila jumlah baris mentah `>= 20`:
-  `{startAfterDate: last.dateUpdated, startAfter: last.id}`.
+  `{startAfterDate: last.lastMessageDate ?? last.dateUpdated, startAfter: last.id}` (tanggal kursor harus tanggal yang dipakai untuk mengurutkan; urutan manual memakai `lastManualMessageDate`; V50).
 - Filter lokal (`LOCAL_ONLY_FILTERS`): `recent` (updated_at ≥ 1 hari lalu), `starred`,
   `waiting_agent` (status `PendingReview`), `waiting_customer` (status `Replied`),
   `ai_draft` (punya draft status `Active`/`Regenerated`), `closed`. Filter ini
@@ -148,7 +148,7 @@ Pemakai `GhlPaymentService::getAllPaymentDetails()` (diverifikasi `grep`): `Inbo
   render halaman penuh, **tidak** untuk polling list / navigasi thread.
 
 ### Item daftar (`buildListItem`)
-`isRead = anchor.is_read ?? (live ? !live.isUnread() : true)`; `isStarred = anchor.is_starred ?? false`;
+`isRead = !live.needsAttention()` (V55); `isStarred = live.starred ?? anchor.is_starred ?? false`;
 `status = anchor.status ?? PendingReview`; `hasDraft = anchor.has_draft`.
 `channelLabel` dari live (`Conversation` bila kosong), `preview` = `subject` hasil parse.
 
@@ -183,7 +183,9 @@ Pemakai `GhlPaymentService::getAllPaymentDetails()` (diverifikasi `grep`): `Inbo
 | `subject` | `plainTextPreview(lastMessageBody → lastMessage.body)` |
 | `channel` | `lastMessageType` → `type` → `channel` |
 | `unreadCount` | `(int) unreadCount` |
-| `lastActivityAt` | `dateUpdated` → `lastMessageDate` → `dateAdded` → `lastMessage.dateAdded` |
+| `lastActivityAt` | `lastMessageDate` → `dateUpdated` → `dateAdded` → `lastMessage.dateAdded` (V50: GHL menampilkan waktu pesan terakhir, bukan waktu perubahan percakapan) |
+| `starred` | `starred` (boolean; `null` bila tidak ada; V50) |
+| `lastMessageDirection` | `lastMessageDirection` → `lastMessage.direction`; `isReplied()` bila `outbound`; `needsAttention()` = unread dan belum dibalas (V55) |
 
 `plainTextPreview`: hapus blok `<style>…</style>` dan `<script>…</script>` **beserta
 isinya**, lalu `strip_tags`, `html_entity_decode(ENT_QUOTES|ENT_HTML5)`, kolaps spasi,
@@ -202,8 +204,7 @@ Kode numerik → string tipe: `2→TYPE_SMS, 3→TYPE_EMAIL, 11→TYPE_FACEBOOK,
 - `emailMessageIds` = `meta.email.messageIds` yang terisi.
 - **Hidrasi wajib** bila `jumlah id > 1` **atau** (body akar kosong **dan** ada ≥1 id).
   "Body akar kosong" = `body`, `html`, `text` semuanya kosong.
-  - Bila `> 1` id: `preloadEmails()` mengambil semuanya dalam satu pool
-    (`getEmailsById`), mengisi `$emailCache` (memo selama request).
+  - Bila `> 1` id: `preloadEmails()` mengambil semuanya dengan pool **per potongan 10 id** (`EMAIL_POOL_SIZE`; pool tidak punya retry sehingga satu pool besar menjatuhkan email saat kena 429); id yang gagal di pool diambil ulang satu per satu lewat `getEmailById` (yang punya retry); hasil mengisi `$emailCache` (memo selama request). (V45)
   - Tiap id menjadi **satu pesan sendiri** memakai id emailnya sendiri (tidak pernah
     id yang sama dipakai ulang/diberi akhiran, tidak ada pesan yang dibuang diam-diam).
 - Selain itu pesan dibangun dari entri list (`messageFromRawEntry`).
@@ -213,7 +214,7 @@ Kode numerik → string tipe: `2→TYPE_SMS, 3→TYPE_EMAIL, 11→TYPE_FACEBOOK,
 `subject`, `attachments`, tanggal = `dateAdded` email → `dateAdded` entri → `dateUpdated` entri
 → `now()`. Respons email dinormalisasi `normalizeHydratedEmail`: bisa dibungkus
 `emailMessage` atau tidak; body = `body` → `html` → `message`; **body kosong → email
-dianggap gagal (null) dan pesan dibuang**; `from` = `from` → `fromName`.
+dianggap gagal (null) dan pesan dibuang** (default T5); **inbox memakai `keepUnloadedEmails = true` (V46): email yang gagal/kosong menjadi pesan *placeholder* "(Isi email ini tidak dapat dimuat dari GoHighLevel)" dan dihitung di `unloadedEmails`, sehingga thread tidak diam-diam kurang dari GHL**; `from` = `from` → `fromName`.
 
 **Dari entri list** (`messageFromRawEntry`): body = `body` → `html` → `text`; bila semua
 kosong dan ada `meta.email.subject` → `<strong>Subject: {e(subject)}</strong><br><span class='text-muted'>(Pesan masuk tanpa konten body teks)</span>`;
@@ -231,7 +232,7 @@ diperlakukan sebagai bukan inbound → `SenderType::Agent` di `GhlThreadLoader`.
 email saja; selain itu string dianggap nama tanpa email.
 **Parse tanggal** (`parseDate`): array → `date|value|timestamp`; numerik 13 digit → ms ÷ 1000;
 numerik lain → detik; string → `Carbon::parse`; gagal → `null`.
-**Attachments**: hanya string URL non-kosong → `[{url}]`.
+**Attachments** (V49): string URL non-kosong → `{url}`; objek dengan `url`/`link` → `{url, name?, type?}` (`name` ← `name|fileName|filename`, `type` ← `type|mimeType|contentType`); lainnya dibuang. Gambar ditampilkan lewat image proxy (08.7), yang mengikuti ≤ 3 redirect dengan memeriksa tiap lompatan dan mengenali gambar dari byte awal.
 
 ### Kontak (`contactFromApi` → `ParsedGhlContactData`)
 Field: `id, firstName, lastName, email, phone, dateOfBirth, tags, customFields, dnd, companyName,
@@ -249,6 +250,7 @@ Response kontak dibaca dari `contact` atau akar response.
   dengan nilai awal: `ghl_location_id, contact_id, contact_name, contact_email, contact_phone,
   channel = channelSlug(), subject = Str::limit(subject, 100) | null, status = PendingReview,
   is_read = !isUnread()`.
+- `syncReadFromLiveData(anchor, data)` (dipakai saat percakapan dibuka; V55): `is_read = !needsAttention()` agar flag lama atau pembaruan yang gagal tidak menyembunyikan percakapan yang di GHL masih belum dibaca. Membuka percakapan **tidak** menandainya read; hanya tanda read agen (dikirim ke GHL) atau balasan.
 - Setelahnya **selalu** `syncIdentityFromLiveData`: untuk `contact_id, ghl_location_id,
   contact_name, contact_email, contact_phone, channel` — nilai live yang `filled()` dan
   berbeda dari anchor ditulis ke anchor. Nilai live kosong **tidak** menimpa. Tidak

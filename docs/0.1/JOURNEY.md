@@ -546,3 +546,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** 1. ketika pesan itu belum saya balas atau saya beri tanda read berarti badge nya jangan hilang dan posisi nya tetap semula; 2. jika pesan sudah dibalas maka pesannya akan hilang dari unred bukan malah kebawah; 3. pesan yang ditampilkan tetap belum real-time masih mentok di 30 November
 - **Keluaran:** V55. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9av — T5 disamakan setelah daftar sinkron (V56)
+- **Prompt (verbatim):** oke sudah berhasil menampilkan list percakapan yang terbaru sesuai dengan ghl. silahkan diperbaiki tahap T5 nya terlebih dahulu karena kan itu berhubungan dengan GHL
+- **Keluaran:** V56, revisi dokumen T5.
+- **Pengujian lokal / review manual:** (diisi pemilik)

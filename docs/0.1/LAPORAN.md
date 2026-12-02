@@ -689,3 +689,8 @@ Audit alur daftar; polling kini juga menghapus baris yang keluar dari jawaban GH
 Buka tidak menandai read; unread = GHL unread dan belum dibalas; flag lokal tidak menyembunyikan baris; tes diperbarui (unread filter, buka percakapan, parser). **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: status belum dibaca mengikuti GHL, membuka percakapan tidak lagi menandai read, dan yang sudah dibalas keluar dari unread`
+
+### T5 — Spesifikasi GHL disamakan dengan kode dan fakta GHL (V56)
+`T5/03` (tabel endpoint, 3.4, 3.5, 3.6) dan `T5/SDD.md` direvisi; tanpa perubahan kode.
+
+**Usulan pesan komit:** `docs: menyamakan spesifikasi T5 GHL dengan perilaku terbukti dari revisi T6`

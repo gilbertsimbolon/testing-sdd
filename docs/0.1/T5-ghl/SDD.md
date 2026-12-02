@@ -29,3 +29,6 @@ kriteria 03.9 lolos, terutama: transaksi `pending` tersembunyi; `failed` tanpa p
 - Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
 - SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (aturan 3.10); jangan menebak.
 - Di luar lingkup fitur ini: jangan diubah.
+
+## Revisi sesudah T6 (V50–V55)
+Spesifikasi 03 disesuaikan dengan apa yang terbukti saat T6 dipakai ke GHL sungguhan: parameter urutan pencarian selalu dikirim; kursor memakai `lastMessageDate`; waktu daftar = `lastMessageDate`; `starred` dan `lastMessageDirection` dibaca; status baca ditentukan GHL (dibalas = terbaca) dan anchor disinkronkan dari GHL; lampiran berupa objek terbaca; pool email per 10 id dengan pengambilan ulang tunggal; email gagal menjadi placeholder di inbox; `PUT /conversations/{id}` juga membawa `starred` (belum diuji). Tes terkait ada di `GhlParserServiceTest` dan `InboxPageTest`.
