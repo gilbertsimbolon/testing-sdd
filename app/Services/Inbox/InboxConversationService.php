@@ -45,7 +45,14 @@ class InboxConversationService
         $raw = is_array($response['conversation'] ?? null) ? $response['conversation'] : $response;
         $raw['id'] = $raw['id'] ?? $value;
 
-        return $this->anchors->findOrCreate($this->parser->conversationFromSearchApi($raw));
+        $anchor = $this->anchors->findOrCreate($this->parser->conversationFromSearchApi($raw));
+
+        // The single-conversation response has no contact name: a new anchor takes it from the contact.
+        if ($anchor->wasRecentlyCreated && blank($anchor->contact_name) && blank($anchor->contact_email)) {
+            $this->contactDetails($anchor);
+        }
+
+        return $anchor;
     }
 
     /**

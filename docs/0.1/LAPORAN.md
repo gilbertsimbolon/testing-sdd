@@ -542,3 +542,16 @@ Baris daftar: avatar dua inisial berwarna lembut, ikon amplop di sudut avatar un
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. Uji manual di peramban: klik bintang, pilih beberapa baris lalu Actions, dan **Delete hanya pada percakapan uji**. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: membuat bintang pada baris percakapan berfungsi dan menambahkan menu Actions pada select all`
+
+### T6 — Revisi pemilik (V34): animasi loading bintang dan nama di Starred
+
+1. **Animasi loading:** ikon bintang menjadi spinner selama permintaan, baik memberi maupun menghapus bintang; gagal → kembali ke keadaan semula. Aksi massal Add/Remove star belum beranimasi.
+2. **"Tanpa nama" di Starred:** respons `GET /conversations/{id}` GHL tidak memuat nama kontak, sedangkan daftar lokal memakainya dan mengabaikan nama anchor. Kini nilai kosong diambil dari anchor; anchor tanpa nama diisi sekali dari kontak GHL; anchor baru dari bintang/aksi massal langsung diisi dari kontak.
+
+**Berkas diubah:** `app/Services/Inbox/GhlInboxListService.php` (inject `InboxConversationService`, `withStoredIdentity`), `app/Services/Inbox/InboxConversationService.php` (`resolveAnchor`), `public/js/inbox-row-star.js`, `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php` (6 tes baru), SDD `T6/08` dan `T6/SDD.md`.
+
+**Catatan:** analisis sebab dari kode, belum diverifikasi ke GHL sungguhan; bila nama masih kosong setelah ini, kemungkinan kontaknya memang tanpa nama/email/telepon di GHL.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. Uji manual: buka tab Starred (nama harus muncul, termasuk untuk yang tadinya "Tanpa nama"), klik bintang dan perhatikan spinner. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menambahkan animasi loading pada bintang dan memperbaiki nama kosong pada daftar starred`

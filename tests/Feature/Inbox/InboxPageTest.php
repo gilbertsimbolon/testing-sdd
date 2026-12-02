@@ -1359,3 +1359,71 @@ test('the row star script toggles through the star route and the click never ope
         ->and($navigation)->toContain("closest('[data-row-star]')")
         ->and($selection)->toContain('confirmDelete')->toContain("searchParams.delete('conversation')")->toContain('selectedText');
 });
+
+test('the starred list keeps the stored name when GHL leaves the contact out of the single conversation', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response(['id' => 'c1', 'contactId' => 'ct_1', 'unreadCount' => 0, 'lastMessageBody' => 'Pesan dari GHL', 'lastMessageType' => 'TYPE_EMAIL', 'dateUpdated' => '2026-08-16T10:00:00Z'])]);
+    Conversation::create(['ghl_conversation_id' => 'c1', 'contact_id' => 'ct_1', 'contact_name' => 'Budi Santoso', 'contact_email' => 'budi@example.com', 'is_starred' => true, 'channel' => 'email']);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred']))
+        ->assertOk()
+        ->assertSee('Budi Santoso')
+        ->assertSee('Pesan dari GHL')
+        ->assertDontSee('Tanpa nama');
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/contacts/'));
+});
+
+test('the live name still wins over the stored one', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response(ghlRow('c1', ['contactName' => 'Nama Baru']))]);
+    Conversation::create(['ghl_conversation_id' => 'c1', 'contact_name' => 'Nama Lama', 'is_starred' => true]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred']))->assertSee('Nama Baru')->assertDontSee('Nama Lama');
+});
+
+test('a starred conversation stored without a name is filled once from its contact', function () {
+    Http::fake([
+        'ghl.test/conversations/c1' => Http::response(['id' => 'c1', 'contactId' => 'ct_1', 'unreadCount' => 0]),
+        'ghl.test/contacts/ct_1' => Http::response(['contact' => ['id' => 'ct_1', 'firstName' => 'Budi', 'lastName' => 'Santoso', 'email' => 'budi@example.com']]),
+    ]);
+    $anchor = Conversation::create(['ghl_conversation_id' => 'c1', 'contact_id' => 'ct_1', 'is_starred' => true]);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred']))->assertSee('Budi Santoso')->assertDontSee('Tanpa nama');
+
+    expect($anchor->fresh()->contact_name)->toBe('Budi Santoso')->and($anchor->fresh()->contact_email)->toBe('budi@example.com');
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred']))->assertSee('Budi Santoso');
+
+    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/contacts/ct_1'))->count())->toBe(1);
+});
+
+test('a conversation starred from the list gets its name from the contact', function () {
+    Http::fake([
+        'ghl.test/conversations/c5' => Http::response(['id' => 'c5', 'contactId' => 'ct_5', 'unreadCount' => 1, 'lastMessageType' => 'TYPE_EMAIL']),
+        'ghl.test/contacts/ct_5' => Http::response(['contact' => ['id' => 'ct_5', 'firstName' => 'Kayla', 'lastName' => 'Switzer', 'email' => 'kayla@example.com']]),
+    ]);
+
+    $this->actingAs(inboxAgent())->putJson(route('inbox.star', 'c5'))->assertOk()->assertExactJson(['is_starred' => true]);
+
+    $anchor = Conversation::where('ghl_conversation_id', 'c5')->sole();
+
+    expect($anchor->contact_name)->toBe('Kayla Switzer')->and($anchor->contact_email)->toBe('kayla@example.com');
+});
+
+test('a conversation that GHL already names does not ask for the contact', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c2' => Http::response(ghlRow('c2'))]);
+
+    $this->actingAs(inboxAgent())->putJson(route('inbox.star', 'c2'))->assertOk();
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/contacts/'));
+    expect(Conversation::where('ghl_conversation_id', 'c2')->sole()->contact_name)->toBe('Customer c2');
+});
+
+test('the row star shows a spinner while it saves and goes back to its state when saving fails', function () {
+    $script = file_get_contents(public_path('js/inbox-row-star.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($script)->toContain('showLoading(star)')->toContain('bx-loader-alt')->toContain('bx-spin')->toContain('aria-busy')
+        ->toContain('render(star, wasStarred)')->toContain('render(star, Boolean(data.is_starred))')
+        ->and($css)->toMatch('/\.conversation-item-star\.is-loading,\s*\.conversation-item-star\.is-loading:hover \{[^}]*color: var\(--bs-primary\);/s')
+        ->and($css)->not->toMatch('/\.conversation-item-star\.is-loading[^{]*\{[^}]*pointer-events: none/s');
+});

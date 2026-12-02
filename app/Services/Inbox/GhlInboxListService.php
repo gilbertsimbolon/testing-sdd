@@ -55,6 +55,7 @@ class GhlInboxListService
     public function __construct(
         private GoHighLevelApiService $api,
         private GhlParserService $parser,
+        private InboxConversationService $conversations,
     ) {}
 
     /**
@@ -196,6 +197,9 @@ class GhlInboxListService
 
     /**
      * Refresh one anchor from GHL; when GHL fails the item uses the stored data.
+     * The single-conversation response of GHL carries no contact name, email or
+     * phone, so a value it lacks comes from the anchor, and an anchor that has
+     * none yet is filled from the contact once.
      */
     private function liveOrAnchorData(Conversation $anchor): ParsedGhlConversationData
     {
@@ -204,7 +208,13 @@ class GhlInboxListService
             $raw = is_array($response['conversation'] ?? null) ? $response['conversation'] : $response;
             $raw['id'] = $raw['id'] ?? $anchor->ghl_conversation_id;
 
-            return $this->parser->conversationFromSearchApi($raw);
+            $live = $this->parser->conversationFromSearchApi($raw);
+
+            if (blank($live->contactName) && blank($anchor->contact_name) && blank($live->contactEmail) && blank($anchor->contact_email) && filled($anchor->contact_id)) {
+                $this->conversations->contactDetails($anchor);
+            }
+
+            return $this->withStoredIdentity($live, $anchor);
         } catch (Throwable $e) {
             Log::warning('GHL conversation refresh failed; using the stored data', [
                 'conversation_id' => $anchor->ghl_conversation_id,
@@ -224,6 +234,26 @@ class GhlInboxListService
                 lastActivityAt: $anchor->updated_at,
             );
         }
+    }
+
+    /**
+     * The live data of a conversation, with every value GHL left empty taken
+     * from the anchor.
+     */
+    private function withStoredIdentity(ParsedGhlConversationData $live, Conversation $anchor): ParsedGhlConversationData
+    {
+        return new ParsedGhlConversationData(
+            ghlConversationId: $live->ghlConversationId,
+            ghlLocationId: $live->ghlLocationId ?: $anchor->ghl_location_id,
+            contactId: $live->contactId ?: $anchor->contact_id,
+            contactName: $live->contactName ?: $anchor->contact_name,
+            contactEmail: $live->contactEmail ?: $anchor->contact_email,
+            contactPhone: $live->contactPhone ?: $anchor->contact_phone,
+            subject: $live->subject ?: $anchor->subject,
+            channel: $live->channel ?: $anchor->channel,
+            unreadCount: $live->unreadCount,
+            lastActivityAt: $live->lastActivityAt ?? $anchor->updated_at,
+        );
     }
 
     /**

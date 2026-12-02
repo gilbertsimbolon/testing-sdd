@@ -19,12 +19,22 @@
     function render(star, starred) {
         var label = starred ? 'Hapus bintang' : 'Beri bintang';
 
+        star.classList.remove('bx-loader-alt', 'bx-spin', 'is-loading');
         star.classList.toggle('bxs-star', starred);
         star.classList.toggle('text-warning', starred);
         star.classList.toggle('bx-star', !starred);
         star.setAttribute('aria-pressed', String(starred));
         star.setAttribute('aria-label', label);
         star.setAttribute('title', label);
+        star.removeAttribute('aria-busy');
+    }
+
+    // While the request runs the star is a spinner; render() brings the star back.
+    function showLoading(star) {
+        star.classList.remove('bx-star', 'bxs-star', 'text-warning');
+        star.classList.add('bx-loader-alt', 'bx-spin', 'is-loading');
+        star.setAttribute('aria-busy', 'true');
+        star.setAttribute('title', 'Memproses...');
     }
 
     function toggle(star) {
@@ -36,6 +46,10 @@
         }
 
         pending[id] = true;
+
+        var wasStarred = star.getAttribute('aria-pressed') === 'true';
+
+        showLoading(star);
 
         fetch(template.replace('__ID__', encodeURIComponent(id)), {
             method: 'PUT',
@@ -50,7 +64,7 @@
         }).then(function (data) {
             render(star, Boolean(data.is_starred));
         }).catch(function () {
-            /* the star keeps its state */
+            render(star, wasStarred);
         }).then(function () {
             pending[id] = false;
         });

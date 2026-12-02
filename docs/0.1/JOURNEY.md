@@ -422,3 +422,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** revisi. 1. pastikan icon bintang yang ada pada list conversation halaman inbox itu berfungsi; 2. bagian select all itu sesuai dengan gambar yang ketika di select all akan tampil 20 selected kemudian di kanan itu button dropdown yang isinya a) Mark as read b) Mark as unread c) Add star d) Remove star e) Delete conversations. buatkan icon disebelah kiri baru teks nya disebelah kanan dan itu akan tampil ketika button actions diklik.
 - **Keluaran:** bintang baris interaktif; toolbar "N selected" + dropdown Actions dengan aksi hapus (GHL + lokal, dengan konfirmasi). Keputusan: V33, V33-a. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9w — T6 revisi pemilik (V34)
+- **Prompt (verbatim):** revisi. 1. buatkan animasi loading ketika icon bintang di klik maupun dihapus; 2. ketika saya buka starred namanya malah menjadi Tanpa Nama
+- **Keluaran:** spinner pada bintang; nama di filter lokal diambil dari anchor/kontak GHL. Keputusan: V34. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

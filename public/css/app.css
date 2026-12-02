@@ -943,6 +943,14 @@ body {
     color: var(--bs-warning);
 }
 
+/* The star while its request runs: a spinning loader (clicks are ignored by the script, not passed to the row link). */
+
+.conversation-item-star.is-loading,
+.conversation-item-star.is-loading:hover {
+    color: var(--bs-primary);
+    cursor: progress;
+}
+
 /* Avatar: two initials in a soft colour and, for an email conversation, a small envelope on its corner. */
 
 .conversation-item-avatar {
