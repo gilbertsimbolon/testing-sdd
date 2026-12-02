@@ -42,8 +42,78 @@
         show('error');
     }
 
+    function resetCreate() {
+        var box = root.querySelector('[data-escalation-create-result]');
+        var button = root.querySelector('[data-escalation-create]');
+
+        box.className = 'alert d-none py-2';
+        box.textContent = '';
+        button.disabled = false;
+    }
+
+    function showCreate(kind, message, url) {
+        var box = root.querySelector('[data-escalation-create-result]');
+
+        box.className = 'alert alert-' + kind + ' py-2';
+        box.textContent = message + ' ';
+
+        if (url) {
+            var link = document.createElement('a');
+
+            link.href = url;
+            link.textContent = 'Buka kasus';
+            box.appendChild(link);
+        }
+    }
+
+    function createCase() {
+        var id = conversationId();
+        var button = root.querySelector('[data-escalation-create]');
+
+        if (!id || !current || !result) {
+            return;
+        }
+
+        button.disabled = true;
+
+        fetch(root.getAttribute('data-confirm-url-template').replace('__ID__', encodeURIComponent(id)), {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrf,
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({
+                escalation: current.key,
+                reason: result.reason,
+                reason_id: result.reason_id,
+                problem_details: result.problem_details,
+                problem_details_id: result.problem_details_id
+            }),
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().catch(function () { return {}; }).then(function (data) {
+                return { ok: response.ok, data: data };
+            });
+        }).then(function (outcome) {
+            if (outcome.ok && outcome.data.success) {
+                showCreate('success', 'Kasus eskalasi dibuat.', outcome.data.escalation_url);
+
+                return;
+            }
+
+            button.disabled = false;
+            showCreate('danger', outcome.data.message || 'Kasus tidak dapat dibuat. Coba lagi.', outcome.data.escalation_url);
+        }).catch(function () {
+            button.disabled = false;
+            showCreate('danger', 'Kasus tidak dapat dibuat. Periksa koneksi lalu coba lagi.');
+        });
+    }
+
     function render(data) {
         result = data;
+        resetCreate();
 
         root.querySelector('[data-escalation-title]').textContent = current.name;
 
@@ -139,6 +209,12 @@
 
         if (event.target.closest('[data-escalation-retry]') && current) {
             summarize(current);
+
+            return;
+        }
+
+        if (event.target.closest('[data-escalation-create]')) {
+            createCase();
 
             return;
         }

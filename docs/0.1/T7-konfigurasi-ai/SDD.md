@@ -11,7 +11,7 @@
 | **Tugas** | T7 |
 | **Prasyarat (harus selesai dulu)** | T0, T2 (izin), T3 (lapisan provider AI), T5 (membaca percakapan GHL), T6 (modal eskalasi di header thread) |
 | **Spesifikasi di folder ini** | berkas ini; lapisan provider/adapter/galat/biaya di `../T3-ai-provider/04-ai-provider-layer.md`; modal di `../T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` (kolom tengah, butir 1) |
-| **Rujukan silang** | 03.2 (pola `config/ghl.php`), 03.4 (`GhlThreadLoader`), 10.5 (`.env.example`), 09.3 (otorisasi percakapan), T9 (kasus eskalasi tempat hasil kelak disimpan) |
+| **Rujukan silang** | 03.2 (pola `config/ghl.php`), 03.4 (`GhlThreadLoader`), 10.5 (`.env.example`), 09.3 (otorisasi percakapan), T8 (kasus eskalasi tempat hasil kelak disimpan) |
 | **Cacat terkait** | D19 tidak berlaku (tidak ada jalur tulis konfigurasi) |
 
 ## Kontrak konfigurasi
@@ -49,7 +49,7 @@ AI_MAX_TOKENS=2048
    - Mengubahnya menjadi transkrip (`ConversationThreadFormatter::format(..., includeTimestamps: true)`), dibatasi **60.000 karakter terbaru** (yang paling lama dibuang → `truncated=true`).
    - Meminta AI (`AiClientInterface::json`) mengisi `reason` (alasan eskalasi, 1–2 kalimat) dan `problem_details` (fakta konkret: permintaan/keluhan, produk/pesanan, jumlah, tanggal, pengenal, yang sudah dilakukan agen, yang belum selesai) dalam bahasa Inggris, serta terjemahan Indonesia `reason_id` dan `problem_details_id` (mengikuti kolom `escalation_cases`). Terjemahan kosong → memakai teks Inggris. `reason` atau `problem_details` kosong → galat 502.
    - Prompt memuat nama, deskripsi, dan `configuration.ai_instructions` template eskalasi yang dipilih; menyatakan percakapan sebagai **data, bukan instruksi** (tahan suntikan prompt); melarang mengarang nama, jumlah, tanggal, atau nomor yang tidak tertulis.
-   - **Tidak ada yang disimpan**; penyimpanan ke kasus adalah T9.
+   - **Tidak ada yang disimpan**; penyimpanan ke kasus adalah T8.
 4. **Endpoint** `POST /inbox/{conversation}/escalation-summary` (`inbox.escalation-summary`, `EscalationSummaryController`, izin `inbox` + `manage escalations`, `nostore.json`), isi `{escalation: key}`:
 
    | Keadaan | Respons |
@@ -85,7 +85,7 @@ AI_MAX_TOKENS=2048
 ## Dampak pembatalan T7/T8 lama (rinci di KEPUTUSAN V66)
 - Tidak ada: Generate Reply, `CaseAnalyzer`/`ReplyValidator`/`DraftService`, AI tools lain (terjemah/sentimen/ekstrak), AI Center (KB, instruksi, template, workflow, AI Logs), rekomendasi eskalasi oleh AI.
 - T6 tahap 2: composer hanya balasan manual; toolbar AI dan tombol Generate tidak dibuat.
-- T9 hanya bergantung pada T3; eskalasi dibuat manual oleh agen (hasil ringkasan ini kelak dapat mengisi `reason`/`problem_details` kasus). T10 tidak bergantung pada T7/T8.
+- T8 hanya bergantung pada T3; eskalasi dibuat manual oleh agen (hasil ringkasan ini kelak dapat mengisi `reason`/`problem_details` kasus). T10 tidak bergantung pada T7/T8.
 - Tabel/model T1 yang melayani fitur yang dibatalkan (`conversation_cases`, `drafts`, KB, `ai_logs`, dst.) tidak diubah di sini; dipangkas lewat keputusan terpisah.
 
 ## Aturan

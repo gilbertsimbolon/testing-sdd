@@ -39,7 +39,7 @@ Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun u
 | `T5-ghl/` | `SDD.md` + `03-ghl-integration.md` — API GHL, thread, kontak, pembayaran & receipt | `app/Services/Ghl`, `config/ghl.php` |
 | `T6-inbox-antarmuka/` | `SDD.md` + `08-antarmuka-dan-operasional.md` — inbox, composer, polling, render email, image proxy, tabel | `resources/views`, `public/js`, `EmailBodyRenderer` |
 | `T7-konfigurasi-ai/` | `SDD.md` — hubungkan AI lewat `.env` (`AI_*`, satu `AI_API_KEY`), `ai:check`; menggantikan T7 Pipeline dan T8 AI Center lama (V66; T8 dilewati) | `config/ai.php`, `AiCheckCommand` |
-| `T9-eskalasi/` | `SDD.md` + `07-escalation.md` — tipe, konfirmasi, kasus, linimasa, email ke customer | `app/Services/Escalation` |
+| `T8-eskalasi/` | `SDD.md` + `07-escalation.md` — tipe, konfirmasi, kasus, linimasa, email ke customer | `app/Services/Escalation` |
 | `T10-dashboard-reports/` | `SDD.md` + `08-dashboard-reports.md` (bagian 8.8 yang dipisah dari 08) | `DashboardStatsService`, `ReportsController` |
 | `cara-menjalankan-sdd-0.1.md` | panduan + prompt eksekusi (acuan alur, bukan spesifikasi) | — |
 
@@ -93,4 +93,4 @@ Agar "sama" tidak diklaim berlebihan:
 
 ## 0.7 Cara memakai SDD ini untuk membangun ulang
 
-Ikuti `11-rencana-implementasi.md` (urutan) dan kerjakan satu folder fitur `T0…T10 (tanpa T8, V66)` per tahap, mulai dari `SDD.md` di folder itu. Untuk setiap tugas: baca bagian rujukannya, bangun, lalu cocokkan **Kriteria penerimaan** di akhir bagian itu. Di mana SDD dan kode berbeda, **kode pada commit yang diaudit yang menang** (lampiran 05a secara khusus).
+Ikuti `11-rencana-implementasi.md` (urutan) dan kerjakan satu folder fitur `T0…T8 dan T10 (tanpa T9, V69)` per tahap, mulai dari `SDD.md` di folder itu. Untuk setiap tugas: baca bagian rujukannya, bangun, lalu cocokkan **Kriteria penerimaan** di akhir bagian itu. Di mana SDD dan kode berbeda, **kode pada commit yang diaudit yang menang** (lampiran 05a secara khusus).

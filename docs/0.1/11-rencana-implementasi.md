@@ -56,10 +56,8 @@
 - Hubungkan AI lewat `.env` seperti GHL dan pakai untuk meringkas seluruh percakapan menjadi alasan + detail masalah eskalasi (V67): `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS`  → `config/ai.php`; satu key untuk provider aktif; `php artisan ai:check` untuk memeriksa koneksi tanpa menampilkan key. Tidak ada pipeline balasan, AI Center, atau halaman pengaturan.
 - **Selesai bila:** kriteria di `T7-konfigurasi-ai/SDD.md` lolos (uji dengan `Http::fake`).
 
-### T8 — (dihapus, V66; nomor dilewati agar T9–T12 tidak berubah)
-
-### T9 — Eskalasi
-- Menu sidebar **Eskalasi** (Kasus Eskalasi, Template Eskalasi) sudah ada sebagai kerangka dari T4; T9 menggantikan `EscalationCaseController` dan `EscalationTypeController` dengan isi sebenarnya (V11).
+### T8 — Eskalasi
+- Menu sidebar **Eskalasi** (Kasus Eskalasi, Template Eskalasi) sudah ada sebagai kerangka dari T4; T8 (tahap 1 dibangun, V69; sisanya ditunda, lihat `T8-eskalasi/SDD.md`) menggantikan `EscalationCaseController` dan `EscalationTypeController` dengan isi sebenarnya (V11).
 - `Escalation` (tipe, dua jalur UI — D3), `EscalationSetting`, `EscalationAiService`, `EscalationConfirmationService`, `EscalationCaseService`, `EscalationCaseController`, enum eskalasi, `UnfinishedEscalationExists`, view `escalations/*` (07).
 - **Keputusan sebelum membangun:** D3, D4, D8.
 - **Selesai bila:** kriteria 07.6 lolos, termasuk uji konkurensi dua konfirmasi bersamaan pada MySQL.
@@ -85,6 +83,6 @@
 T0 ─ T1 ─┬─ T2 ─────────────────────────────┐
          ├─ T3 ─┐                            │
          ├─ T4 ─┤                            │
-         └─ T5 ─┴─ T6 ─ T7 ─ T9 ─ T10 ─ T11 ─ T12
+         └─ T5 ─┴─ T6 ─ T7 ─ T8 ─ T10 ─ T11 ─ T12
 ```
-T3, T4, T5 dapat dikerjakan paralel (T4 hanya membutuhkan T0 dan T2; T3 dan T5 membutuhkan T1). T6 membutuhkan T2, T3, T4, T5. T7 hanya membutuhkan T0 dan T3 (dapat dikerjakan kapan saja setelahnya). T9 membutuhkan T3 (eskalasi dibuat manual oleh agen; tanpa pipeline AI, V66).
+T3, T4, T5 dapat dikerjakan paralel (T4 hanya membutuhkan T0 dan T2; T3 dan T5 membutuhkan T1). T6 membutuhkan T2, T3, T4, T5. T7 hanya membutuhkan T0 dan T3 (dapat dikerjakan kapan saja setelahnya). T8 membutuhkan T3 (eskalasi dibuat manual oleh agen; tanpa pipeline AI, V66).

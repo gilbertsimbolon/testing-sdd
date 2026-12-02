@@ -278,7 +278,8 @@
                         <h2 class="modal-title h6" id="threadEscalationModalTitle">Eskalasi</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="modal-body" data-escalation-summary data-summary-url-template="{{ route('inbox.escalation-summary', ['conversation' => '__ID__']) }}">
+                    <div class="modal-body" data-escalation-summary data-summary-url-template="{{ route('inbox.escalation-summary', ['conversation' => '__ID__']) }}"
+                         data-confirm-url-template="{{ route('inbox.escalation-confirm', ['conversation' => '__ID__']) }}">
                         <div class="d-flex flex-column gap-2" data-escalation-choices>
                             @forelse ($escalationTypes as $escalationType)
                                 <button type="button" class="btn btn-outline-primary" data-escalation-key="{{ $escalationType->key }}"
@@ -314,8 +315,10 @@
                                     <p class="text-muted small mb-0" style="white-space: pre-wrap" data-escalation-field="{{ $field }}_id"></p>
                                 </div>
                             @endforeach
-                            <div class="d-flex gap-2">
-                                <a class="btn btn-sm btn-primary" href="#" data-escalation-open>Buka daftar eskalasi</a>
+                            <div class="alert d-none py-2" data-escalation-create-result role="alert"></div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <button type="button" class="btn btn-sm btn-success" data-escalation-create>Buat kasus eskalasi</button>
+                                <a class="btn btn-sm btn-outline-primary" href="#" data-escalation-open>Buka daftar eskalasi</a>
                                 <button type="button" class="btn btn-sm btn-outline-secondary" data-escalation-back>Pilih eskalasi lain</button>
                             </div>
                         </div>

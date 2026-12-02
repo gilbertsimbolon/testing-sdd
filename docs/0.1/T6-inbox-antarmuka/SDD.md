@@ -13,7 +13,7 @@
 | **Tugas** | T6 |
 | **Prasyarat (harus selesai dulu)** | T2, T3, T4 (kerangka antarmuka), T5 |
 | **Spesifikasi di folder ini** | `08-antarmuka-dan-operasional.md` (Dashboard/Reports dipisah ke T10) |
-| **Rujukan silang (bagian di folder lain)** | 02 (kerangka antarmuka, T4), 09.3 (otorisasi percakapan), 07.5/08.10 (halaman Escalations dibangun di T9) |
+| **Rujukan silang (bagian di folder lain)** | 02 (kerangka antarmuka, T4), 09.3 (otorisasi percakapan), 07.5/08.10 (halaman Escalations dibangun di T8) |
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D17 (handler JS mati di `inbox-toolbar.js`: toolbar AI dibatalkan, V66) |
 
 ## Yang dibangun

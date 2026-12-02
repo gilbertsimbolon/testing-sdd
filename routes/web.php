@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EscalationCaseController;
+use App\Http\Controllers\EscalationConfirmController;
 use App\Http\Controllers\EscalationSummaryController;
 use App\Http\Controllers\EscalationTypeController;
 use App\Http\Controllers\InboxController;
@@ -48,19 +49,31 @@ Route::middleware('auth')->group(function () {
             Route::post('/{conversation}/escalation-summary', EscalationSummaryController::class)
                 ->middleware('permission:manage escalations')
                 ->name('escalation-summary');
-            Route::post('/{conversation}/escalation-summary', EscalationSummaryController::class)
+            Route::post('/{conversation}/escalation-confirm', EscalationConfirmController::class)
                 ->middleware('permission:manage escalations')
-                ->name('escalation-summary');
+                ->name('escalation-confirm');
         });
     });
 
-    Route::get('/escalations', [EscalationCaseController::class, 'index'])
-        ->middleware('permission:manage escalations')
-        ->name('escalations.index');
+    Route::middleware('permission:manage escalations')->prefix('escalations')->name('escalations.')->group(function () {
+        Route::get('/', [EscalationCaseController::class, 'index'])->name('index');
 
-    Route::get('/escalations/types', [EscalationTypeController::class, 'index'])
-        ->middleware(['permission:manage escalations', 'permission:manage ai center'])
-        ->name('escalations.types.index');
+        // Registered before /{escalationCase} so "types" is not read as a case id.
+        Route::middleware('permission:manage ai center')->prefix('types')->name('types.')->group(function () {
+            Route::get('/', [EscalationTypeController::class, 'index'])->name('index');
+            Route::post('/', [EscalationTypeController::class, 'store'])->name('store');
+            Route::put('/{type}', [EscalationTypeController::class, 'update'])->name('update');
+            Route::delete('/{type}', [EscalationTypeController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::get('/{escalationCase}', [EscalationCaseController::class, 'show'])->whereNumber('escalationCase')->name('show');
+        Route::put('/{escalationCase}/status', [EscalationCaseController::class, 'updateStatus'])->whereNumber('escalationCase')->name('status');
+        Route::put('/{escalationCase}/priority', [EscalationCaseController::class, 'updatePriority'])->whereNumber('escalationCase')->name('priority');
+        Route::post('/{escalationCase}/notes', [EscalationCaseController::class, 'addNote'])->whereNumber('escalationCase')->name('notes');
+        Route::post('/{escalationCase}/customer-update', [EscalationCaseController::class, 'customerUpdate'])->whereNumber('escalationCase')->name('customer-update');
+        Route::post('/{escalationCase}/resolve', [EscalationCaseController::class, 'resolve'])->whereNumber('escalationCase')->name('resolve');
+        Route::post('/{escalationCase}/close', [EscalationCaseController::class, 'close'])->whereNumber('escalationCase')->name('close');
+    });
 
     Route::get('/profil', [ProfilController::class, 'index'])->name('profil.index');
     Route::post('/profil/update', [ProfilController::class, 'update'])->name('profil.update');

@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Tugas** | T10 |
-| **Prasyarat (harus selesai dulu)** | T9 (V66: T7/T8 lama dibatalkan; biaya AI 04.9 hanya terisi bila ada pemanggil AI) |
+| **Prasyarat (harus selesai dulu)** | T8 (V66: T7/T8 lama dibatalkan; biaya AI 04.9 hanya terisi bila ada pemanggil AI) |
 | **Spesifikasi di folder ini** | `08-dashboard-reports.md` |
 | **Rujukan silang (bagian di folder lain)** | 02 (layout, di folder T4), 01.3–01.4 (tabel sumber agregat), 04.9 (biaya) |
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D16 (incoming/outgoing: sumber Gmail dihapus, V9/G28), D17 (paket dompdf/excel tanpa pemakai) |

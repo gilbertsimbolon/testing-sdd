@@ -611,3 +611,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** revisi sdd T7 sampai di tahap ini
 - **Keluaran:** `T7-konfigurasi-ai/SDD.md` ditulis ulang (kontrak enam variabel, ringkasan eskalasi, tabel respons endpoint, UI, kriteria dan tes); prasyarat T2/T5/T6 ditambahkan. Tidak ada kode, tidak ada commit.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bi — T9 menjadi T8 dan dieksekusi (V69)
+- **Prompt (verbatim):** untuk T9 langsung eksekusi rubah dulu namanya menjadi T8
+- **Keluaran:** V69 (tahap 1; sisanya ditunda). Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

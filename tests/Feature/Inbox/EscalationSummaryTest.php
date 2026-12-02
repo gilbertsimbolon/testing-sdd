@@ -130,3 +130,44 @@ test('only users with the escalation permission may ask for a summary', function
 
     $this->actingAs($user)->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])->assertForbidden();
 });
+
+test('confirming opens a case with the team of the type and answers 409 while one is unfinished', function () {
+    fakeSummaryGhl();
+    Escalation::where('key', 'refund')->update(['configuration' => ['team' => 'billing', 'priority' => 'high']]);
+
+    $agent = summaryAgent();
+    $payload = ['escalation' => 'refund', 'reason' => 'Refund A-100', 'problem_details' => 'Belum diproses', 'reason_id' => 'Refund A-100 (id)', 'team' => 'other'];
+
+    $first = $this->actingAs($agent)->postJson(route('inbox.escalation-confirm', 'c1'), $payload)->assertOk();
+    $case = App\Models\EscalationCase::sole();
+
+    expect($first->json('escalation_url'))->toBe(route('escalations.show', $case))
+        ->and($case->team->value)->toBe('billing')
+        ->and($case->priority->value)->toBe('high')
+        ->and($case->created_by)->toBe($agent->id);
+
+    $this->actingAs($agent)->postJson(route('inbox.escalation-confirm', 'c1'), $payload)
+        ->assertStatus(409)
+        ->assertJson(['success' => false, 'case_id' => $case->id]);
+
+    expect(App\Models\EscalationCase::count())->toBe(1);
+});
+
+test('confirming with a template that has no team is refused', function () {
+    fakeSummaryGhl();
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-confirm', 'c1'), ['escalation' => 'refund', 'reason' => 'x', 'problem_details' => 'y'])
+        ->assertStatus(422);
+
+    expect(App\Models\EscalationCase::count())->toBe(0);
+});
+
+test('confirming needs a reason, problem details and the escalation permission', function () {
+    fakeSummaryGhl();
+
+    $this->actingAs(summaryAgent())->postJson(route('inbox.escalation-confirm', 'c1'), ['escalation' => 'refund'])->assertUnprocessable();
+
+    $user = User::factory()->create()->givePermissionTo('inbox');
+    $this->actingAs($user)->postJson(route('inbox.escalation-confirm', 'c1'), ['escalation' => 'refund', 'reason' => 'x', 'problem_details' => 'y'])->assertForbidden();
+});

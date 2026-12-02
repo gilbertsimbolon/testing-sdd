@@ -146,7 +146,7 @@ Dipakai bila Anda ingin agen menjalankan seluruh alur sendiri, fitur demi fitur.
 Baca docs/0.1/ATURAN-EKSEKUSI.md (menang atas semua yang lain), lalu docs/0.1/cara-menjalankan-sdd-0.1.md sebagai acuan alur. Spesifikasi sistem dipecah per fitur: tiap folder docs/0.1/T0-… sampai T10-… berisi SDD.md (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Aturan global ada di docs/0.1/11-rencana-implementasi.md dan keputusan cacat di docs/0.1/KEPUTUSAN.md.
 Jalankan seluruh alur secara otomatis, satu fitur demi satu, tanpa menunggu saya:
 1. Lakukan Prompt 1 (13.1), lalu Prompt 2 (13.2) — anggap persetujuan desain sudah saya berikan.
-2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T9, T10 (T8 dibatalkan, V66): lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
+2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T8, T10 (T8 lama dibatalkan di V66; nomor T8 kini dipakai eskalasi, V69): lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
 3. Setelah T10, kerjakan tahap T11 (deployment & CI; ada di docs/0.1/T0-fondasi-deployment/SDD.md), lalu verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
 Semua aturan di bagian I (12.4, 12.5) dan 13.3 tetap berlaku: TDD, verifikasi dengan bukti keluaran, tinjauan kode, satu fitur satu komit (atau lebih kecil).
 Berhenti dan lapor kepada saya HANYA bila: PHP/Composer/Node tidak memenuhi syarat; KEPUTUSAN.md kosong; SDD ambigu/bertentangan dan tidak bisa diputuskan dari KEPUTUSAN.md (catat di "Celah SDD" lalu lanjutkan fitur lain yang tidak bergantung padanya, bila ada); tes gagal setelah systematic-debugging; atau perlu menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml.
@@ -215,7 +215,7 @@ Berhenti setelah rencana jadi dan tunjukkan ringkasannya.
 
 ## 13.3 Prompt 3 — Eksekusi bertahap (tempel setelah rencana Anda setujui)
 
-Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T9 → T10, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
+Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T10, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
 
 ```
 Aturan: docs/0.1/ATURAN-EKSEKUSI.md menang (hanya tulis kode+tes; jangan menjalankan tes/composer/artisan/pint; akhiri dengan laporan di LAPORAN.md lalu berhenti).
