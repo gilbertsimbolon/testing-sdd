@@ -137,6 +137,11 @@ Kontrak AJAX: `ai_panel_html` pada respons buka-thread kini placeholder, bukan i
 - **Proxy gambar (`InboxImageProxyController`):** mengikuti **maksimum 3 pengalihan (redirect)** dengan memeriksa tiap lompatan (host harus publik, dipetakan sekali) sehingga pengalihan tidak pernah menuju alamat internal; tipe gambar yang dilaporkan `application/octet-stream` dikenali dari byte awal (PNG/JPEG/GIF/WebP); SVG tetap ditolak. Gambar yang gagal tetap menjadi placeholder 1×1.
 - **Belum dapat ditampilkan:** gambar inline `cid:` (tertanam dalam email) tidak punya URL yang dapat diambil sehingga tidak tampil (perilaku lama, ada tesnya).
 
+**Sinkron dengan GHL dan "Muat lebih banyak" tanpa reload (V50):**
+- **Status baca dan bintang mengikuti GHL:** baca di GHL = baca di sini; belum dibaca di GHL tetap belum dibaca, kecuali agen sudah membukanya setelah aktivitas terakhir (GHL mungkin belum menerima pembaruan). Bintang dari GHL (`starred`) dipakai bila ada; bintang yang diberikan agen dikirim ke GHL (`PUT /conversations/{id}` `{starred}`), best-effort seperti status baca.
+- **Waktu daftar** memakai `lastMessageDate` (waktu pesan terakhir, seperti GHL), bukan `dateUpdated`.
+- **"Muat lebih banyak"** (`data-load-more`) mengambil halaman berikutnya lewat fetch dan menambahkan baris di tempat: tanpa reload, percakapan yang terbuka dan posisi gulir daftar tidak berubah, baris yang sudah ada tidak diduplikasi; gagal → tombol menampilkan "Gagal memuat, coba lagi".
+
 ### Kontrak AJAX `GET /inbox`
 - **Navigasi thread** (`Accept: application/json` + `?conversation=ID`): respons JSON `{thread_html, ai_panel_html, conversation_id, is_read}`; gagal memuat → HTTP 502 `{message:'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.'}`. Jalur ini sengaja **tidak** memanggil `getConversations()`.
 - **Poll daftar** (JSON tanpa `conversation`): `{items:[{id, is_read, html}], nextCursor:{startAfterDate,startAfter}|null}`. Memakai parameter `filter`, `q`, dan `sort` yang sama dengan halaman (dari `data-list-poll-url`).

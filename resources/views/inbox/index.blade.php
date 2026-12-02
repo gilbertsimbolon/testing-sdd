@@ -219,7 +219,7 @@
                     @endforeach
 
                     @if ($nextLink)
-                        <a href="{{ $nextLink }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Muat lebih banyak</a>
+                        <a href="{{ $nextLink }}" class="btn btn-outline-secondary btn-sm w-100 mt-2" data-load-more>Muat lebih banyak</a>
                     @endif
 
                     @if ($localPaginator)

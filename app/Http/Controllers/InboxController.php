@@ -177,6 +177,10 @@ class InboxController extends Controller
             if (array_key_exists('is_read', $changes)) {
                 $this->syncReadToGhl($anchor, $changes['is_read']);
             }
+
+            if (array_key_exists('is_starred', $changes)) {
+                $this->syncToGhl($anchor, ['starred' => $changes['is_starred']]);
+            }
         }
 
         return response()->json(['updated' => $anchors->count(), 'failed' => $failed]);
@@ -229,15 +233,28 @@ class InboxController extends Controller
      */
     private function syncReadToGhl(Conversation $anchor, bool $isRead): void
     {
+        $this->syncToGhl($anchor, ['unreadCount' => $isRead ? 0 : 1]);
+    }
+
+    /**
+     * Sends a state the agent set (read or star) to GHL so both show the same; failures never block the agent.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    private function syncToGhl(Conversation $anchor, array $payload): void
+    {
         if (! $this->ghlConfigured() || blank($anchor->ghl_conversation_id)) {
             return;
         }
 
         try {
-            $this->api->updateConversation((string) $anchor->ghl_conversation_id, ['unreadCount' => $isRead ? 0 : 1]);
-            Cache::forget('ghl_unread_conversations_total');
+            $this->api->updateConversation((string) $anchor->ghl_conversation_id, $payload);
+
+            if (array_key_exists('unreadCount', $payload)) {
+                Cache::forget('ghl_unread_conversations_total');
+            }
         } catch (Throwable $e) {
-            Log::warning('GHL read state could not be updated', ['conversation_id' => $anchor->ghl_conversation_id, 'message' => $e->getMessage()]);
+            Log::warning('GHL conversation could not be updated', ['conversation_id' => $anchor->ghl_conversation_id, 'message' => $e->getMessage()]);
         }
     }
 
@@ -246,6 +263,7 @@ class InboxController extends Controller
         $anchor = $this->anchorOrFail($conversation);
 
         $anchor->update(['is_starred' => ! $anchor->is_starred]);
+        $this->syncToGhl($anchor, ['starred' => $anchor->is_starred]);
 
         return response()->json(['is_starred' => $anchor->is_starred]);
     }

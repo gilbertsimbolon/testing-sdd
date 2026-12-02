@@ -1888,3 +1888,31 @@ test('the picture viewer, the quote close control and the frame refit are wired 
     expect($page)->toContain('id="imageViewerModal"')
         ->and($script)->toContain("closest('[data-image-viewer]')")->toContain("closest('[data-quote-close]')")->toContain("addEventListener('toggle'");
 });
+
+test('read and star follow GHL in the list: read in GHL is read here, starred in GHL is starred here', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 0, 'starred' => true]), ghlRow('c2', ['unreadCount' => 2])]);
+    $agent = inboxAgent();
+
+    \App\Models\Conversation::factory()->create(['ghl_conversation_id' => 'c1', 'is_read' => false, 'is_starred' => false]);
+
+    $html = $this->actingAs($agent)->get(route('inbox.index'))->getContent();
+
+    expect($html)->toMatch('/data-conversation-id="c1"/')->not->toMatch('/is-unread[^>]*\n?[^>]*data-conversation-id="c1"/')
+        ->and($html)->toMatch('/is-unread[^>]*\s+data-conversation-id="c2"/');
+});
+
+test('starring a conversation is sent to GHL as well', function () {
+    fakeInboxGhl();
+    Http::fake(['ghl.test/conversations/c1' => Http::response(['success' => true])]);
+
+    $this->actingAs(inboxAgent())->putJson(route('inbox.star', 'c1'))->assertOk();
+
+    Http::assertSent(fn (\Illuminate\Http\Client\Request $request) => $request->method() === 'PUT'
+        && str_ends_with($request->url(), '/conversations/c1') && $request['starred'] === true);
+});
+
+test('load more is appended in place by the script instead of following the link', function () {
+    $script = file_get_contents(public_path('js/inbox-tabs.js'));
+
+    expect($script)->toContain("closest('[data-load-more]')")->toContain('insertBefore(document.importNode(row, true), more)');
+});

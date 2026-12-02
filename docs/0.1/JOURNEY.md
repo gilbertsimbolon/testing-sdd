@@ -516,3 +516,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** 1. buat agar quote text nya itu bisa ditutup juga; 2. normalisasi isi pesan agar tidak ada white space berlebih atau mengubah tampilan dari isi pesan tersebut; 3. pastikan gambar yang ditampilkan atau dilampirkan itu memang muncul, dan tidak berbentuk Lampiran1 2 3 buatkan yang versi large nya saja ketika diklik langsung terbuka tanpa didownload.
 - **Keluaran:** tiga butir dikerjakan; keputusan V49. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ap — T6 kolom kiri sinkron GHL (V50)
+- **Prompt (verbatim):** kita balik ke kolom kiri terlebih dahulu. saya ingin pesan yang tampil di sistem ini sama dengan yang tampil di ghl saya lihat, belum tersinkronisasi. 2. ketika muat lebih banyak saya tidak ingin reload dan malah mengganggu pesan yang sedang dibuka.
+- **Keluaran:** V50. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

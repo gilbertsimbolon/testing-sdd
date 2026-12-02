@@ -41,6 +41,7 @@ final readonly class ParsedGhlConversationData
         public ?string $channel,
         public int $unreadCount,
         public ?CarbonInterface $lastActivityAt,
+        public ?bool $starred = null,
     ) {}
 
     /**

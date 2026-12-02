@@ -659,3 +659,8 @@ Tinggi iframe isi pesan kini mengikuti isi (diukur dari elemen akar, diikuti `Re
 Riwayat kutipan dapat ditutup; isi pesan dinormalisasi; lampiran gambar tampil besar dan dibuka di penampil tanpa unduhan; proxy gambar mengikuti redirect yang aman dan mengenali tipe dari byte awal; lampiran berupa objek terbaca. Berkas: `EmailBodyRenderer`, `GhlParserService`, `InboxImageProxyController`, `ParsedGhlMessageData` (docblock), `message-bubble.blade.php`, `index.blade.php`, `inbox-navigation.js`, `app.css`, tes (`EmailBodyRendererTest` 3, `ImageProxyTest` 2, `GhlParserServiceTest` 1, `InboxPageTest` 4), `T6/08`, `KEPUTUSAN.md` V49. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menutup riwayat kutipan, menormalisasi isi pesan, dan menampilkan lampiran gambar besar dengan penampil`
+
+### T6 — Sinkron kolom kiri dan muat lebih banyak (V50)
+Baca/bintang/waktu daftar mengikuti GHL; bintang dikirim ke GHL; "Muat lebih banyak" append tanpa reload. Berkas: `GhlParserService`, `ParsedGhlConversationData`, `GhlConversationListItem`, `GhlInboxListService`, `InboxController`, `index.blade.php`, `inbox-tabs.js`, tes, T6/08, KEPUTUSAN V50. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menyinkronkan baca, bintang, dan waktu daftar dengan GHL serta memuat lebih banyak tanpa reload`

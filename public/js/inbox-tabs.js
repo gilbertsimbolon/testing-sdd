@@ -117,6 +117,76 @@
         });
     }
 
+    // "Muat lebih banyak" appends the next rows in place: the page is not reloaded, the open thread and the scroll
+    // position of the list stay as they are, and rows already shown are not duplicated.
+    document.addEventListener('click', function (event) {
+        var more = event.target.closest('[data-load-more]');
+
+        if (!more || more.tagName !== 'A' || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+            return;
+        }
+
+        event.preventDefault();
+
+        if (more.getAttribute('aria-busy') === 'true') {
+            return;
+        }
+
+        var label = more.textContent;
+
+        more.setAttribute('aria-busy', 'true');
+        more.classList.add('disabled');
+        more.textContent = 'Memuat…';
+
+        fetch(more.getAttribute('href'), {
+            headers: { 'Accept': 'text/html' },
+            credentials: 'same-origin',
+            cache: 'no-store',
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('unexpected response');
+            }
+
+            return response.text();
+        }).then(function (html) {
+            var doc = new DOMParser().parseFromString(html, 'text/html');
+            var freshList = doc.getElementById('conversationList');
+
+            if (!freshList) {
+                throw new Error('not a list page');
+            }
+
+            var known = {};
+
+            list.querySelectorAll('.conversation-row').forEach(function (row) {
+                known[row.getAttribute('data-conversation-id')] = true;
+            });
+
+            freshList.querySelectorAll('.conversation-row').forEach(function (row) {
+                if (!known[row.getAttribute('data-conversation-id')]) {
+                    more.parentNode.insertBefore(document.importNode(row, true), more);
+                }
+            });
+
+            var nextMore = freshList.querySelector('[data-load-more]');
+
+            if (nextMore) {
+                more.setAttribute('href', nextMore.getAttribute('href'));
+                more.removeAttribute('aria-busy');
+                more.classList.remove('disabled');
+                more.textContent = label;
+            } else {
+                more.remove();
+            }
+
+            markActiveRow();
+        }).catch(function () {
+            more.removeAttribute('aria-busy');
+            more.classList.remove('disabled');
+            more.textContent = 'Gagal memuat, coba lagi';
+        });
+    });
+
     document.addEventListener('click', function (event) {
         var link = event.target.closest('.conversation-tab, .conversation-list-actions .dropdown-item');
 

@@ -343,3 +343,14 @@ test('attachments may be plain urls or objects with a url, a name and a type', f
         ['url' => 'https://s.test/b.pdf', 'name' => 'Tagihan.pdf', 'type' => 'application/pdf'],
     ]);
 });
+
+test('the list time follows the last message, and the star flag of GHL is read when present', function () {
+    $parser = ghlParser();
+
+    $parsed = $parser->conversationFromSearchApi(['id' => 'c1', 'lastMessageDate' => 1786874400000, 'dateUpdated' => 1786960800000, 'starred' => true]);
+    $plain = $parser->conversationFromSearchApi(['id' => 'c2', 'dateUpdated' => 1786960800000]);
+
+    expect($parsed->lastActivityAt->getTimestamp())->toBe(1786874400)
+        ->and($parsed->starred)->toBeTrue()
+        ->and($plain->starred)->toBeNull();
+});

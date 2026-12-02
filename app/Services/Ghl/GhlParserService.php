@@ -52,12 +52,14 @@ class GhlParserService
                 $this->firstFilled($raw['lastMessageType'] ?? null, $raw['type'] ?? null, $raw['channel'] ?? null),
             ),
             unreadCount: (int) ($raw['unreadCount'] ?? 0),
+            // GHL shows the time of the last message, not of the last change of the conversation.
             lastActivityAt: $this->parseDate($this->firstFilled(
-                $raw['dateUpdated'] ?? null,
                 $raw['lastMessageDate'] ?? null,
+                $raw['dateUpdated'] ?? null,
                 $raw['dateAdded'] ?? null,
                 data_get($raw, 'lastMessage.dateAdded'),
             )),
+            starred: isset($raw['starred']) ? filter_var($raw['starred'], FILTER_VALIDATE_BOOLEAN) : null,
         );
     }
 

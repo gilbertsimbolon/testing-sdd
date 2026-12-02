@@ -253,6 +253,7 @@ class GhlInboxListService
             channel: $live->channel ?: $anchor->channel,
             unreadCount: $live->unreadCount,
             lastActivityAt: $live->lastActivityAt ?? $anchor->updated_at,
+            starred: $live->starred,
         );
     }
 

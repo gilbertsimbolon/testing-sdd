@@ -26,6 +26,23 @@ final readonly class GhlConversationListItem
     ) {}
 
     /**
+     * What GHL says wins: read in GHL is read here. Unread in GHL stays unread, except when the agent read it
+     * after its last activity (GHL may not have taken the update yet); a later message makes it unread again.
+     */
+    private static function isReadNow(ParsedGhlConversationData $data, ?Conversation $anchor): bool
+    {
+        if (! $data->isUnread()) {
+            return true;
+        }
+
+        if ($anchor === null || ! $anchor->is_read) {
+            return false;
+        }
+
+        return $data->lastActivityAt === null || $anchor->updated_at === null || $data->lastActivityAt->lte($anchor->updated_at);
+    }
+
+    /**
      * Local work status of the agent (the anchor) wins over what GHL reports.
      * `has_draft` is an attribute the caller adds to the anchor query.
      */
@@ -39,11 +56,11 @@ final readonly class GhlConversationListItem
             channelLabel: $data->channelLabel(),
             preview: $data->subject,
             lastActivityAt: $data->lastActivityAt,
-            isRead: $anchor?->is_read ?? ! $data->isUnread(),
-            isStarred: $anchor?->is_starred ?? false,
+            isRead: self::isReadNow($data, $anchor),
+            isStarred: $data->starred ?? $anchor?->is_starred ?? false,
             status: $anchor?->status ?? ConversationStatus::PendingReview,
             hasDraft: (bool) $anchor?->getAttribute('has_draft'),
-            unreadCount: $data->unreadCount,
+            unreadCount: self::isReadNow($data, $anchor) ? 0 : max(1, $data->unreadCount),
             isEmail: $data->channelSlug() === 'email',
         );
     }
