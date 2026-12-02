@@ -31,6 +31,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:inbox')->prefix('inbox')->name('inbox.')->group(function () {
         // Registered before /{conversation} so "image-proxy" is not read as a conversation id.
         Route::get('/image-proxy', [InboxImageProxyController::class, 'show'])->name('image-proxy');
+        Route::get('/attachment', [InboxImageProxyController::class, 'file'])->name('attachment');
 
         Route::middleware('nostore.json')->group(function () {
             Route::get('/', [InboxController::class, 'index'])->name('index');

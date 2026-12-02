@@ -709,3 +709,8 @@ Buka 8 entri terbaru; pesan lama via `/inbox/{id}/older` + skeleton; polling 1 h
 CSS `.thread-older` tidak menyusut; tes ditambah. **Belum dijalankan/dilihat di browser.**
 
 **Usulan pesan komit:** `fix: skeleton pesan lama tidak lagi menimpa pesan di bawahnya`
+
+### T6 — Lampiran non-gambar lewat server dengan token (V60)
+`InboxImageProxyController::file`, `EmailImageProxy::proxiedFile`, rute `inbox.attachment`, tautan di `message-bubble`; tes ditambah. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: membuka lampiran non-gambar lewat server dengan token GHL agar tidak ditolak autentikasi`

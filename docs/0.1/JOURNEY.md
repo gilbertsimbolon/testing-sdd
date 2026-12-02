@@ -566,3 +566,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** animasinya skeleton sama yang sudah ada saling menimpa
 - **Keluaran:** V59. Belum dijalankan/dilihat di browser.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9az — T6 lampiran minta token (V60)
+- **Prompt (verbatim):** waktu saya membuka lampiran.
+- **Keluaran:** V60. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

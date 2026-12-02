@@ -206,3 +206,30 @@ test('a picture a storage serves as application/octet-stream is recognised by it
 
     proxied('https://cdn.example.com/foto')->assertOk()->assertHeader('Content-Type', 'image/png');
 });
+
+test('a file attachment is fetched with the GHL token through the server, a pdf opens inline and anything else downloads', function (string $type, string $disposition) {
+    resolvesTo('ghl.test', ['93.184.216.34']);
+    Http::fake(['ghl.test/*' => Http::response('%PDF-1.4 isi', 200, ['Content-Type' => $type])]);
+    $url = 'https://ghl.test/attachments/dokumen.pdf';
+
+    $response = test()->actingAs(test()->agent)->get(route('inbox.attachment', ['url' => $url, 'sig' => EmailImageProxy::sign($url), 'name' => 'Tagihan "Des".pdf']));
+
+    $response->assertOk()->assertHeader('Content-Type', $type);
+    expect($response->headers->get('Content-Disposition'))->toStartWith($disposition.'; filename="Tagihan _Des_.pdf"');
+
+    Http::assertSent(fn (Request $request) => $request->hasHeader('Authorization'));
+})->with([
+    'pdf' => ['application/pdf', 'inline'],
+    'html is never rendered from our address' => ['text/html', 'attachment'],
+    'other file' => ['application/zip', 'attachment'],
+]);
+
+test('the attachment route refuses a wrong signature and a file that cannot be fetched', function () {
+    $url = 'https://ghl.test/attachments/a.pdf';
+
+    test()->actingAs(test()->agent)->get(route('inbox.attachment', ['url' => $url, 'sig' => 'salah']))->assertNotFound();
+
+    resolvesTo('ghl.test', ['93.184.216.34']);
+    Http::fake(['ghl.test/*' => Http::response('', 401)]);
+    test()->actingAs(test()->agent)->get(route('inbox.attachment', ['url' => $url, 'sig' => EmailImageProxy::sign($url)]))->assertNotFound();
+});

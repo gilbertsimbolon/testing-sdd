@@ -27,6 +27,20 @@ class EmailImageProxy
         return route('inbox.image-proxy', ['url' => $url, 'sig' => self::sign($url)]);
     }
 
+    /**
+     * The link of an attachment that is not a picture: opened through our own server, which adds the GHL token.
+     */
+    public static function proxiedFile(string $url, string $name): string
+    {
+        $url = trim($url);
+
+        if (! preg_match('#^https?://#i', $url)) {
+            return $url;
+        }
+
+        return route('inbox.attachment', ['url' => $url, 'sig' => self::sign($url), 'name' => $name]);
+    }
+
     public static function sign(string $url): string
     {
         return hash_hmac('sha256', $url, (string) config('app.key'));

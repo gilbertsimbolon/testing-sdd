@@ -117,7 +117,7 @@
         @if ($files->isNotEmpty())
             <div class="message-bubble-attachments">
                 @foreach ($files as $file)
-                    <a href="{{ $file['url'] }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-label-secondary">
+                    <a href="{{ \App\Support\EmailImageProxy::proxiedFile($file['url'], $file['name']) }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-label-secondary">
                         <i class="bx bx-paperclip"></i> {{ $file['name'] }}
                     </a>
                 @endforeach

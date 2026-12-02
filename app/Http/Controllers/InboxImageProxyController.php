@@ -23,6 +23,8 @@ class InboxImageProxyController extends Controller
 
     private const MAX_REDIRECTS = 3;
 
+    private const MAX_FILE_BYTES = 25 * 1024 * 1024;
+
     public function __construct(private PublicHostResolver $resolver) {}
 
     public function show(Request $request): Response
@@ -57,12 +59,44 @@ class InboxImageProxyController extends Controller
     }
 
     /**
+     * An attachment that is not a picture (a PDF, a document). The link GHL gives often needs the GHL token, so
+     * the browser cannot open it directly ("Authentication required"): it is fetched here with the token, only for
+     * the GHL host, and handed over. A PDF opens in the browser; everything else is a download, never rendered by
+     * us (no HTML or SVG served from our own address).
+     */
+    public function file(Request $request): Response
+    {
+        $url = (string) $request->query('url', '');
+
+        if (! EmailImageProxy::verify($url, $request->query('sig'))) {
+            abort(404);
+        }
+
+        $file = $this->fetch($url, imagesOnly: false);
+
+        if ($file === null) {
+            abort(404, 'Lampiran tidak dapat diambil dari GoHighLevel.');
+        }
+
+        $name = preg_replace('/[^\w.\- ]+/u', '_', (string) $request->query('name', 'lampiran')) ?: 'lampiran';
+        $inline = $file['type'] === 'application/pdf';
+
+        return response($file['body'], 200, [
+            'Content-Type' => $file['type'],
+            'Content-Disposition' => ($inline ? 'inline' : 'attachment').'; filename="'.str_replace('"', '', $name).'"',
+            'Cache-Control' => 'private, max-age=300',
+            'X-Content-Type-Options' => 'nosniff',
+            'Content-Security-Policy' => "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+        ]);
+    }
+
+    /**
      * Fetches the image, following at most three redirects by hand: every hop is checked (public host, resolved
      * once and pinned) so a redirect can never lead to an internal address. Storage links of GHL often redirect.
      *
      * @return ?array{body: string, type: string}
      */
-    private function fetch(string $url): ?array
+    private function fetch(string $url, bool $imagesOnly = true): ?array
     {
         for ($hop = 0; $hop <= self::MAX_REDIRECTS; $hop++) {
             $parts = parse_url($url);
@@ -116,11 +150,12 @@ class InboxImageProxyController extends Controller
 
             $body = $response->body();
 
-            if (! $response->successful() || strlen($body) > self::MAX_BYTES) {
+            if (! $response->successful() || strlen($body) > ($imagesOnly ? self::MAX_BYTES : self::MAX_FILE_BYTES)) {
                 return null;
             }
 
-            $type = $this->imageType(strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0])), $body);
+            $declared = strtolower(trim(explode(';', (string) $response->header('Content-Type'))[0]));
+            $type = $imagesOnly ? $this->imageType($declared, $body) : ($declared !== '' ? $declared : 'application/octet-stream');
 
             return $type === null ? null : ['body' => $body, 'type' => $type];
         }
