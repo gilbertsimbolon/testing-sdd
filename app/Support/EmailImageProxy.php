@@ -30,7 +30,7 @@ class EmailImageProxy
     /**
      * The link of an attachment that is not a picture: opened through our own server, which adds the GHL token.
      */
-    public static function proxiedFile(string $url, string $name): string
+    public static function proxiedFile(string $url, string $name, bool $download = false): string
     {
         $url = trim($url);
 
@@ -38,7 +38,7 @@ class EmailImageProxy
             return $url;
         }
 
-        return route('inbox.attachment', ['url' => $url, 'sig' => self::sign($url), 'name' => $name]);
+        return route('inbox.attachment', array_filter(['url' => $url, 'sig' => self::sign($url), 'name' => $name, 'download' => $download ? 1 : null]));
     }
 
     public static function sign(string $url): string

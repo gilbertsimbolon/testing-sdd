@@ -571,3 +571,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** waktu saya membuka lampiran.
 - **Keluaran:** V60. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ba — T6 klik gambar mengunduh (V61)
+- **Prompt (verbatim):** sudah tampilkan gambar yang kaya tadi aja yang didownload. diklik langsung download
+- **Keluaran:** V61. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

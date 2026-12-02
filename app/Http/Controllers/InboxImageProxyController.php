@@ -79,7 +79,7 @@ class InboxImageProxyController extends Controller
         }
 
         $name = preg_replace('/[^\w.\- ]+/u', '_', (string) $request->query('name', 'lampiran')) ?: 'lampiran';
-        $inline = $file['type'] === 'application/pdf';
+        $inline = $file['type'] === 'application/pdf' && ! $request->boolean('download');
 
         return response($file['body'], 200, [
             'Content-Type' => $file['type'],

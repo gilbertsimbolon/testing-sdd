@@ -1852,7 +1852,7 @@ test('attached pictures are shown large and open in a viewer, other files show t
 
     $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
 
-    expect($thread)->toContain('message-attachment-image')->toContain('data-image-viewer')->toContain('/inbox/image-proxy?url=')
+    expect($thread)->toContain('message-attachment-image')->not->toContain('data-image-viewer')->toContain('/inbox/image-proxy?url=')->toContain('/inbox/attachment?')->toContain('download=1')->toContain('download="Foto 1.jpg"')
         ->toContain('alt="Foto 1.jpg"')->toContain('dokumen.pdf')->not->toContain('Lampiran 1')->not->toContain('href="https://storage.example.com/a/');
 });
 
@@ -1876,14 +1876,14 @@ test('a plain text message is normalized: no run of blank lines', function () {
     expect($thread)->toMatch('/Halo tim<br>\s*<br>\s*Terima kasih/')->not->toMatch('/<br>\s*<br>\s*<br>/');
 });
 
-test('the picture viewer, the quote close control and the frame refit are wired in the script and the page', function () {
+test('the quote close control and the frame refit are wired in the script, and no picture viewer is left', function () {
     fakeInboxGhl();
 
     $page = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
     $script = file_get_contents(public_path('js/inbox-navigation.js'));
 
-    expect($page)->toContain('id="imageViewerModal"')
-        ->and($script)->toContain("closest('[data-image-viewer]')")->toContain("closest('[data-quote-close]')")->toContain("addEventListener('toggle'");
+    expect($page)->not->toContain('id="imageViewerModal"')
+        ->and($script)->not->toContain('data-image-viewer')->toContain("closest('[data-quote-close]')")->toContain("addEventListener('toggle'");
 });
 
 test('read and star follow GHL in the list: read in GHL is read here, starred in GHL is starred here', function () {

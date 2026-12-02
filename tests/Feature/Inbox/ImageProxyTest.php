@@ -233,3 +233,13 @@ test('the attachment route refuses a wrong signature and a file that cannot be f
     Http::fake(['ghl.test/*' => Http::response('', 401)]);
     test()->actingAs(test()->agent)->get(route('inbox.attachment', ['url' => $url, 'sig' => EmailImageProxy::sign($url)]))->assertNotFound();
 });
+
+test('a pdf asked with download=1 is a download, not shown inline', function () {
+    resolvesTo('ghl.test', ['93.184.216.34']);
+    Http::fake(['ghl.test/*' => Http::response('%PDF', 200, ['Content-Type' => 'application/pdf'])]);
+    $url = 'https://ghl.test/attachments/a.pdf';
+
+    $response = test()->actingAs(test()->agent)->get(route('inbox.attachment', ['url' => $url, 'sig' => EmailImageProxy::sign($url), 'name' => 'a.pdf', 'download' => 1]));
+
+    expect($response->headers->get('Content-Disposition'))->toStartWith('attachment;');
+});

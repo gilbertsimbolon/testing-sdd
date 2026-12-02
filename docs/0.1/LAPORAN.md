@@ -714,3 +714,8 @@ CSS `.thread-older` tidak menyusut; tes ditambah. **Belum dijalankan/dilihat di 
 `InboxImageProxyController::file`, `EmailImageProxy::proxiedFile`, rute `inbox.attachment`, tautan di `message-bubble`; tes ditambah. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: membuka lampiran non-gambar lewat server dengan token GHL agar tidak ditolak autentikasi`
+
+### T6 — Klik gambar lampiran mengunduh (V61)
+Gambar tetap besar; klik mengunduh lewat `inbox.attachment?download=1`; penampil dihapus; tes diperbarui/ditambah. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: gambar lampiran tetap tampil besar dan mengunduh saat diklik`

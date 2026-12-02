@@ -1660,7 +1660,7 @@ body {
     text-decoration: none;
 }
 
-/* Attached pictures: shown large inside the card, opened in a viewer on click. */
+/* Attached pictures: shown large inside the card; a click downloads the picture (V61). */
 
 .message-bubble-images {
     display: flex;
@@ -1675,7 +1675,7 @@ body {
     border: 1px solid var(--app-border-color);
     border-radius: .5rem;
     background-color: rgba(var(--bs-secondary-rgb), .06);
-    cursor: zoom-in;
+    cursor: pointer;
 }
 
 .message-attachment-image img {
@@ -1683,30 +1683,6 @@ body {
     width: 100%;
     max-height: 28rem;
     object-fit: contain;
-}
-
-.image-viewer-content {
-    background: transparent;
-    border: 0;
-    align-items: center;
-}
-
-.image-viewer-image {
-    max-width: 100%;
-    max-height: 90vh;
-    border-radius: .5rem;
-    background-color: #fff;
-}
-
-.image-viewer-close {
-    position: absolute;
-    top: .5rem;
-    right: .5rem;
-    z-index: 2;
-    padding: .6rem;
-    border-radius: 50%;
-    background-color: #fff;
-    opacity: 1;
 }
 
 /* Older messages of a thread: a skeleton shows only while they load, a small retry when they could not. */

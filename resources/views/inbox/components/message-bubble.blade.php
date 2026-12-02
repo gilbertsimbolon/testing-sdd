@@ -107,7 +107,7 @@
         @if ($images->isNotEmpty())
             <div class="message-bubble-images">
                 @foreach ($images as $image)
-                    <a class="message-attachment-image" href="{{ $image['src'] }}" target="_blank" rel="noopener noreferrer" data-image-viewer data-image-src="{{ $image['src'] }}" title="{{ $image['name'] }}">
+                    <a class="message-attachment-image" href="{{ \App\Support\EmailImageProxy::proxiedFile($image['url'], $image['name'], true) }}" download="{{ $image['name'] }}" title="Unduh {{ $image['name'] }}">
                         <img src="{{ $image['src'] }}" alt="{{ $image['name'] }}" loading="lazy">
                     </a>
                 @endforeach
