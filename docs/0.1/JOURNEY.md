@@ -606,3 +606,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** [blok `.env` AI dengan enam variabel; nilai key tidak disalin] cukup yang ini saja ga perlu gerakan tambahan
 - **Keluaran:** V68. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bh — SDD T7 disempurnakan sampai V68
+- **Prompt (verbatim):** revisi sdd T7 sampai di tahap ini
+- **Keluaran:** `T7-konfigurasi-ai/SDD.md` ditulis ulang (kontrak enam variabel, ringkasan eskalasi, tabel respons endpoint, UI, kriteria dan tes); prasyarat T2/T5/T6 ditambahkan. Tidak ada kode, tidak ada commit.
+- **Pengujian lokal / review manual:** (diisi pemilik)
