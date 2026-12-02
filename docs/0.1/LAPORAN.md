@@ -634,3 +634,8 @@ Ikon perbesar membuka modal besar; seluruh header kartu kini membuka/menutup isi
 Nama kontak diisi lagi saat membuka (regresi V42), pengirim customer memakai nama kontak, email satu halaman diambil bersamaan, batas dibuka 5 halaman. Kesamaan penuh dengan GHL **belum terjamin**; kandidat penyebab sisa ada di `KEPUTUSAN.md` V44. Berkas: `InboxController`, `GhlParserService`, `GhlThreadLoader`, `message-bubble.blade.php`, `InboxPageTest.php` (3 tes), `T6/08`, `KEPUTUSAN.md`. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: mengisi nama kontak saat membuka thread, memakai nama kontak untuk pengirim customer, dan memuat email secara paralel`
+
+### T6 — Pesan yang hilang dari thread (V45)
+Diperiksa dari kode (GHL tak terjangkau dari lingkungan agen). Cacat nyata ditemukan dan diperbaiki: pool email tanpa batas + tanpa percobaan ulang membuang pesan saat GHL membatasi permintaan (429). Kini pool per 10 dan email yang gagal diambil ulang sendiri. Penyebab pasti di data Anda **belum terbukti**; langkah memastikan lewat log ada di `KEPUTUSAN.md` V45. Berkas: `GhlParserService`, `GhlParserServiceTest.php` (1 tes), `KEPUTUSAN.md`. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: memecah pengambilan email GHL per batch dan mengambil ulang yang gagal agar pesan tidak hilang`

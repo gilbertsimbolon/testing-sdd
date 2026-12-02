@@ -17,6 +17,9 @@ use Throwable;
  */
 class GhlParserService
 {
+    /** Emails requested at the same time; more at once is answered with 429 by GHL. */
+    private const EMAIL_POOL_SIZE = 10;
+
     /**
      * Normalized hydrated emails by email id, memoized for the request.
      *
@@ -132,10 +135,18 @@ class GhlParserService
             return;
         }
 
-        $responses = $this->api->getEmailsById($missing);
+        // GHL limits bursts of requests: a pool of a whole page (up to 100 emails) is answered with 429s that
+        // would drop messages, so the pool is sent in small batches.
+        foreach (array_chunk($missing, self::EMAIL_POOL_SIZE) as $batch) {
+            $responses = $this->api->getEmailsById($batch);
 
-        foreach ($missing as $emailId) {
-            $this->emailCache[$emailId] = isset($responses[$emailId]) ? $this->normalizeHydratedEmail($responses[$emailId]) : null;
+            // An email that got no answer is left out of the cache: messageFromHydratedEmail() fetches it again
+            // on its own, with the retry and the 429 wait of a single request, instead of dropping the message.
+            foreach ($batch as $emailId) {
+                if (isset($responses[$emailId])) {
+                    $this->emailCache[$emailId] = $this->normalizeHydratedEmail($responses[$emailId]);
+                }
+            }
         }
     }
 

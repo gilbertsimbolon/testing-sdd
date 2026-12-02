@@ -486,3 +486,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** 1. kolom tengah ketika berhasil memuat dari list conversation, namanya kadang menjadi Tanpa Nama; 2. pada bagian thread juga nama customer menjadi email; 3. pastikan threadnya itu muncul. karena ketika saya cek di ghl berbeda dengan yang ada di sistem yang kita bangun
 - **Keluaran:** nama diisi dari kontak, pengirim customer, pemuatan email paralel; butir 3 sebagian (lihat V44). Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9aj — T6 pesan tidak muncul (V45)
+- **Prompt (verbatim):** coba lakukan pengecekan kenapa pesan2 yang lain tidak muncul
+- **Keluaran:** pemeriksaan kode; cacat pool email (429) diperbaiki; penyebab pasti menunggu log pemilik. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

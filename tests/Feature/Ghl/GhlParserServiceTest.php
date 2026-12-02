@@ -286,3 +286,24 @@ test('the channel normalizer is shared with the sender', function () {
         ->and(ParsedGhlConversationData::normalizeChannel(''))->toBeNull()
         ->and(ParsedGhlConversationData::normalizeChannel('TYPE_ACTIVITY'))->toBe('TYPE_ACTIVITY');
 });
+
+test('emails are requested in small batches and an email that got no pooled answer is fetched again alone instead of dropping its message', function () {
+    $ids = array_map(fn (int $number): string => 'e'.$number, range(1, 12));
+    $first = true;
+
+    Http::fake(function (\Illuminate\Http\Client\Request $request) use (&$first) {
+        // e3 is rate limited the first time and answered the second time (the single retry request).
+        if (str_ends_with($request->url(), '/e3') && $first) {
+            $first = false;
+
+            return Http::response([], 429);
+        }
+
+        return Http::response(['body' => '<p>Isi '.basename($request->url()).'</p>', 'direction' => 'inbound']);
+    });
+
+    $messages = ghlParser()->messagesFromSearchApi(['id' => 'entry-1', 'meta' => ['email' => ['messageIds' => $ids]]]);
+
+    expect($messages)->toHaveCount(12)
+        ->and(collect($messages)->pluck('ghlMessageId')->all())->toBe($ids);
+});
