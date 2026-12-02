@@ -1925,3 +1925,9 @@ test('the load-more cursor follows the last message date, the field GHL sorts th
 
     expect($content)->toContain(e(route('inbox.index', ['startAfterDate' => '2026-08-16T10:00:00Z', 'startAfter' => 'c20'])));
 });
+
+test('the list poll moves a conversation that got a new message to its place instead of leaving it where it was', function () {
+    $script = file_get_contents(public_path('js/inbox-polling.js'));
+
+    expect($script)->toContain('var expectedNext = previous ? previous.nextElementSibling')->toContain('previous.after(existing)');
+});

@@ -112,6 +112,17 @@
                         existing = fresh;
                     }
 
+                    // A conversation that got a new message moves to its place in the order GHL answered.
+                    var expectedNext = previous ? previous.nextElementSibling : list.querySelector('.conversation-row');
+
+                    if (expectedNext !== existing) {
+                        if (previous) {
+                            previous.after(existing);
+                        } else {
+                            list.prepend(existing);
+                        }
+                    }
+
                     previous = existing;
                 });
             })

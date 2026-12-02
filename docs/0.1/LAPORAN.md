@@ -669,3 +669,8 @@ Baca/bintang/waktu daftar mengikuti GHL; bintang dikirim ke GHL; "Muat lebih ban
 Urutan terbaru dikirim eksplisit ke GHL; cron sinkronisasi dibatalkan pemilik. Tes `InboxPageTest` diperbarui. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: mengirim urutan pesan terbaru ke GHL secara eksplisit`
+
+### T6 — Polling daftar memindahkan baris (V52)
+Baris yang mendapat pesan baru dipindahkan ke atas mengikuti urutan GHL. Tes ditambah di `InboxPageTest`. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: memindahkan percakapan yang mendapat pesan baru ke urutan GHL saat polling daftar`

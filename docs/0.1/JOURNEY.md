@@ -526,3 +526,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** di sistem yang tampil mentok di 30 Nov, sedangkan yang di GHL sudah sampai di hari ini dan detik ini juga. buatkan cron jobs dibelakang layar saja agar real time
 - **Keluaran:** V51. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ar — T6 daftar tidak real-time (V52)
+- **Prompt (verbatim):** masih belum real-time juga. maksud saya itu list conversation atau list percakapan itu tidak sesuai dengan yang ada di GHL melainkan yang ada di sistem ini dia delay dan tidak menampikan pesan yang terbaru secara otomatis.
+- **Keluaran:** V52. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)
