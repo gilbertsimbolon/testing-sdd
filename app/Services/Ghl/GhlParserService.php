@@ -27,6 +27,12 @@ class GhlParserService
      */
     private array $emailCache = [];
 
+    /** The thread of the inbox keeps an email it could not read, as a placeholder, instead of dropping it. */
+    public bool $keepUnloadedEmails = false;
+
+    /** Emails whose content could not be read since the counter was last reset. */
+    public int $unloadedEmails = 0;
+
     public function __construct(private GoHighLevelApiService $api) {}
 
     /**
@@ -342,9 +348,10 @@ class GhlParserService
         $email = $this->emailCache[$emailId];
 
         if ($email === null) {
-            Log::warning('GHL email has no body; message skipped', ['email_id' => $emailId]);
+            $this->unloadedEmails++;
+            Log::warning('GHL email has no body; message '.($this->keepUnloadedEmails ? 'kept as a placeholder' : 'skipped'), ['email_id' => $emailId]);
 
-            return null;
+            return $this->keepUnloadedEmails ? $this->unloadedEmailPlaceholder($raw, $emailId) : null;
         }
 
         $sender = $this->parseEmailIdentity($email['from']);
@@ -366,6 +373,33 @@ class GhlParserService
                 $raw['dateAdded'] ?? null,
                 $raw['dateUpdated'] ?? null,
             )) ?? CarbonImmutable::now(),
+            emailMessageId: $emailId,
+            messageType: 'email',
+        );
+    }
+
+    /**
+     * A message for an email GHL lists but whose content could not be read, so the thread still shows that it exists.
+     *
+     * @param  array<string, mixed>  $raw
+     */
+    private function unloadedEmailPlaceholder(array $raw, string $emailId): ParsedGhlMessageData
+    {
+        $sender = $this->extractSenderIdentity($raw);
+
+        return new ParsedGhlMessageData(
+            ghlMessageId: $emailId,
+            direction: $this->normalizeDirection($raw['direction'] ?? null),
+            senderName: $sender['name'],
+            senderEmail: $sender['email'],
+            subject: $this->stringOrNull(data_get($raw, 'meta.email.subject')),
+            body: "<span class='text-muted'>(Isi email ini tidak dapat dimuat dari GoHighLevel)</span>",
+            to: $this->stringList(data_get($raw, 'meta.email.to', $raw['to'] ?? [])),
+            cc: [],
+            bcc: [],
+            threadId: $this->stringOrNull($this->firstFilled(data_get($raw, 'meta.email.threadId'), $raw['threadId'] ?? null)),
+            attachments: [],
+            sentAt: $this->parseDate($this->firstFilled($raw['dateAdded'] ?? null, $raw['dateUpdated'] ?? null)) ?? CarbonImmutable::now(),
             emailMessageId: $emailId,
             messageType: 'email',
         );

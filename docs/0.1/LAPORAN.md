@@ -639,3 +639,13 @@ Nama kontak diisi lagi saat membuka (regresi V42), pengirim customer memakai nam
 Diperiksa dari kode (GHL tak terjangkau dari lingkungan agen). Cacat nyata ditemukan dan diperbaiki: pool email tanpa batas + tanpa percobaan ulang membuang pesan saat GHL membatasi permintaan (429). Kini pool per 10 dan email yang gagal diambil ulang sendiri. Penyebab pasti di data Anda **belum terbukti**; langkah memastikan lewat log ada di `KEPUTUSAN.md` V45. Berkas: `GhlParserService`, `GhlParserServiceTest.php` (1 tes), `KEPUTUSAN.md`. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: memecah pengambilan email GHL per batch dan mengambil ulang yang gagal agar pesan tidak hilang`
+
+### T6 — Thread tidak lagi membuang pesan diam-diam (V46)
+Email yang tidak terbaca tetap tampil sebagai placeholder, dan thread memberi tahu bila tidak lengkap dengan tombol Coba lagi. Berkas: `GhlParserService`, `GhlThreadLoader`, `InboxConversationService`, `InboxController`, `thread.blade.php`, `inbox-navigation.js`, `app.css`, `InboxPageTest.php` (3 tes), `GhlParserServiceTest.php` (1 tes), `T6/08`, `KEPUTUSAN.md` V46. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: menampilkan email yang gagal dimuat sebagai placeholder dan memberi tahu bila thread tidak lengkap`
+
+### T6 — Alat pemeriksa thread (V47)
+Tangkapan layar GHL tidak cukup untuk menentukan pesan mana yang tidak terambil, jadi ditambahkan `php artisan ghl:thread-report {id}` (berkas: `GhlThreadReportCommand`, `GhlThreadLoader` dua metode menjadi publik, `InboxPageTest.php` 1 tes, `T6/08`, `KEPUTUSAN.md` V47). **Belum dijalankan/diuji.** Keluarannya diperlukan dari pemilik untuk langkah perbaikan berikutnya.
+
+**Usulan pesan komit:** `feat: menambahkan perintah ghl:thread-report untuk membandingkan thread GHL dan inbox`

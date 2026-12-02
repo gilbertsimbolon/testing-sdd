@@ -103,9 +103,20 @@ class InboxConversationService
      */
     public function messages(Conversation $anchor, ?int $sinceTimestamp = null, ?int $maxPages = null): Collection
     {
-        return $this->threads->messages((string) $anchor->ghl_conversation_id, $sinceTimestamp, $maxPages);
+        return $this->threads->messages((string) $anchor->ghl_conversation_id, $sinceTimestamp, $maxPages, keepUnloadedEmails: true);
     }
 
+
+    /**
+     * What the last messages() call could not deliver (a page GHL did not answer, the page limit, emails whose
+     * content could not be read), so the thread can say it is incomplete.
+     *
+     * @return array{failed_page: bool, reached_page_limit: bool, unloaded_emails: int}
+     */
+    public function threadStatus(): array
+    {
+        return $this->threads->lastStatus();
+    }
     /**
      * Always fetched fresh (a cached DTO once broke unserialization). A contact
      * name or email missing on the anchor is filled from it.

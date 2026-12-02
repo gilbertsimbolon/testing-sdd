@@ -377,6 +377,18 @@
         }
     });
 
+    // "Coba lagi" in the notice of an incomplete thread loads the open conversation again.
+    document.addEventListener('click', function (event) {
+        if (!event.target.closest('[data-thread-retry]') || !activeId()) {
+            return;
+        }
+
+        var url = new URL(window.location.href);
+
+        url.searchParams.set('conversation', activeId());
+        openConversation(url.toString(), activeId(), false);
+    });
+
     // The trash icon of the thread header deletes the open conversation through the bulk endpoint (same dialog as Actions).
     document.addEventListener('click', function (event) {
         var button = event.target.closest('[data-action="delete-conversation"]');

@@ -311,6 +311,7 @@ class InboxController extends Controller
         return [
             'conversation' => $anchor,
             'messages' => $this->conversations->messages($anchor, null, self::OPEN_MAX_PAGES),
+            'threadStatus' => $this->conversations->threadStatus(),
             'statuses' => ConversationStatus::cases(),
         ];
     }

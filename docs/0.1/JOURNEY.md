@@ -491,3 +491,13 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** coba lakukan pengecekan kenapa pesan2 yang lain tidak muncul
 - **Keluaran:** pemeriksaan kode; cacat pool email (429) diperbaiki; penyebab pasti menunggu log pemilik. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ak — T6 thread tidak semua pesan terambil (V46)
+- **Prompt (verbatim):** perbaiki thread pesan itu. tidak semua pesannya berhasil diambil
+- **Keluaran:** placeholder untuk email tak terbaca, pemberitahuan + Coba lagi; keputusan V46. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9al — T6 thread tidak mirip GHL (V47)
+- **Prompt (verbatim):** saya sudah menambahkan ss referensi yang seperti di ghl. ada beberapa pesan yang tidak terambil sehingga conversationnya tidak lengkap melainkan tidak mirip dengan yang di ghl
+- **Keluaran:** penyebab belum dapat ditentukan tanpa data mentah; ditambahkan alat pemeriksa `ghl:thread-report`; keputusan V47. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

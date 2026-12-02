@@ -1631,3 +1631,9 @@ body {
 .message-modal-body .message-bubble-frame {
     min-height: 60vh;
 }
+
+.thread-notice {
+    flex-shrink: 0;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+}

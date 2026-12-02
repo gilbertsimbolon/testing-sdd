@@ -307,3 +307,25 @@ test('emails are requested in small batches and an email that got no pooled answ
     expect($messages)->toHaveCount(12)
         ->and(collect($messages)->pluck('ghlMessageId')->all())->toBe($ids);
 });
+
+test('an email without readable content is kept as a placeholder when the inbox asks for it, and counted', function () {
+    Http::fake([
+        'ghl.test/conversations/messages/email/e1' => Http::response(['emailMessage' => ['body' => '']]),
+        'ghl.test/conversations/messages/email/e2' => Http::response(['body' => '<p>Ada isi</p>', 'direction' => 'inbound']),
+    ]);
+
+    $parser = ghlParser();
+    $parser->keepUnloadedEmails = true;
+
+    $messages = $parser->messagesFromSearchApi([
+        'id' => 'entry-1', 'direction' => 'inbound', 'meta' => ['email' => ['messageIds' => ['e1', 'e2'], 'subject' => 'Tagihan']],
+        'dateAdded' => '2026-08-16T10:00:00Z',
+    ]);
+
+    expect($messages)->toHaveCount(2)
+        ->and($messages[0]->ghlMessageId)->toBe('e1')
+        ->and($messages[0]->body)->toContain('tidak dapat dimuat')
+        ->and($messages[0]->subject)->toBe('Tagihan')
+        ->and($messages[1]->body)->toBe('<p>Ada isi</p>')
+        ->and($parser->unloadedEmails)->toBe(1);
+});

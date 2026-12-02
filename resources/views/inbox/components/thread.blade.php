@@ -33,6 +33,26 @@
 </div>
 
 <div class="conversations-panel-body thread-messages" id="threadMessages">
+    @php
+        $status = $threadStatus ?? [];
+        $incomplete = ($status['failed_page'] ?? false) || ($status['unloaded_emails'] ?? 0) > 0;
+        $olderMissing = $status['reached_page_limit'] ?? false;
+    @endphp
+    @if ($incomplete || $olderMissing)
+        <div class="alert alert-warning thread-notice d-flex align-items-center gap-2 mb-0" role="alert" data-thread-notice>
+            <i class="bx bx-error-circle"></i>
+            <span class="flex-grow-1">
+                @if ($incomplete)
+                    Sebagian pesan tidak berhasil diambil dari GoHighLevel@if (($status['unloaded_emails'] ?? 0) > 0) ({{ $status['unloaded_emails'] }} email tanpa isi)@endif.
+                @else
+                    Hanya pesan terbaru yang ditampilkan; pesan yang lebih lama tidak dimuat.
+                @endif
+            </span>
+            @if ($incomplete)
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-thread-retry>Coba lagi</button>
+            @endif
+        </div>
+    @endif
     @forelse ($messages as $message)
         @php
             $day = $message->sent_at?->copy()->startOfDay();

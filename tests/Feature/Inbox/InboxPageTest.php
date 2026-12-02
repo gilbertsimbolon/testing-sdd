@@ -1773,3 +1773,59 @@ test('opening a thread fetches the emails of the page together and shows every o
     expect($thread)->toContain('Isi email satu')->toContain('Isi email dua');
     expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/conversations/messages/email/'))->count())->toBe(2);
 });
+
+test('an email whose content cannot be read stays in the thread as a placeholder and the thread says it is incomplete', function () {
+    fakeInboxGhl(extra: [
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+            ['id' => 'x1', 'direction' => 'inbound', 'body' => '', 'meta' => ['email' => ['messageIds' => ['e1'], 'subject' => 'Tagihan Agustus']], 'dateAdded' => '2026-08-16T09:00:00Z'],
+            ['id' => 'm2', 'direction' => 'outbound', 'body' => 'Baik, kami cek', 'dateAdded' => '2026-08-16T09:30:00Z'],
+        ]]]),
+        'ghl.test/conversations/messages/email/e1' => Http::response(['message' => 'error'], 500),
+    ]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('Tagihan Agustus')->toContain('Isi email ini tidak dapat dimuat dari GoHighLevel')->toContain('Baik, kami cek')
+        ->toContain('data-thread-notice')->toContain('data-thread-retry')->toContain('1 email tanpa isi');
+});
+
+test('a page of messages GHL does not answer is announced instead of silently shortening the thread', function () {
+    $first = ['messages' => ['lastMessageId' => 'x', 'nextPage' => true, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Pesan terbaru', 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]];
+
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => fn (Request $request) => str_contains($request->url(), 'lastMessageId')
+        ? Http::response(['message' => 'down'], 500)
+        : Http::response($first)]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('Pesan terbaru')->toContain('Sebagian pesan tidak berhasil diambil')->toContain('data-thread-retry');
+});
+
+test('a complete thread shows no notice, and the retry button loads the conversation again', function () {
+    fakeInboxGhl();
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($thread)->not->toContain('data-thread-notice')
+        ->and($script)->toContain('[data-thread-retry]')->toContain('openConversation(url.toString(), activeId(), false)');
+});
+
+test('the thread report lists every entry GHL returns and what the inbox shows for it, without printing content', function () {
+    fakeInboxGhl(extra: [
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+            ['id' => 'm1', 'type' => 'TYPE_SMS', 'direction' => 'inbound', 'body' => 'Rahasia isi pesan', 'dateAdded' => '2026-08-16T09:00:00Z'],
+            ['id' => 'x2', 'type' => 'TYPE_EMAIL', 'direction' => 'outbound', 'body' => '', 'meta' => ['email' => ['messageIds' => ['e2']]], 'dateAdded' => '2026-08-16T09:10:00Z'],
+        ]]]),
+        'ghl.test/conversations/messages/email/e2' => Http::response(['message' => 'gone'], 404),
+    ]);
+
+    $this->artisan('ghl:thread-report', ['conversation' => 'c1'])
+        ->expectsOutputToContain('Entries: 2')
+        ->expectsOutputToContain('last page reached')
+        ->expectsOutputToContain('placeholder (1 email unreadable)')
+        ->doesntExpectOutputToContain('Rahasia isi pesan')
+        ->assertSuccessful();
+});
