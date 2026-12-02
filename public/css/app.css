@@ -764,11 +764,6 @@ body {
     font-weight: 500;
 }
 
-.thread-status {
-    width: auto;
-    max-width: 9rem;
-}
-
 .thread-messages {
     display: flex;
     flex-direction: column;

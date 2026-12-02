@@ -2,11 +2,6 @@
     $name = $conversation->contact_name ?: ($conversation->contact_email ?: ($conversation->contact_phone ?: 'Tanpa nama'));
     $nameWords = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
     $initials = mb_strtoupper(mb_substr($nameWords[0], 0, 1).(count($nameWords) > 1 ? mb_substr(end($nameWords), 0, 1) : ''));
-    $statusLabels = [
-        'pending_review' => 'Menunggu review',
-        'replied' => 'Dibalas',
-        'closed' => 'Selesai',
-    ];
     $today = now()->startOfDay();
     $previousDay = null;
 @endphp
@@ -18,22 +13,18 @@
         <span class="avatar avatar-sm"><span class="avatar-initial conversation-avatar-tone-{{ crc32($name) % 4 }}">{{ $initials }}</span></span>
         <div class="min-w-0 flex-grow-1">
             <h2 class="thread-header-name text-truncate">{{ $name }}</h2>
-            @if ($conversation->contact_email || $conversation->contact_phone)
-                <small class="text-muted text-truncate d-block">{{ $conversation->contact_email ?: $conversation->contact_phone }}</small>
-            @endif
         </div>
-        <select class="form-select form-select-sm thread-status" data-status-select aria-label="Status percakapan"
-                data-url="{{ route('inbox.status', $conversation->ghl_conversation_id) }}">
-            @foreach ($statuses as $status)
-                <option value="{{ $status->value }}" @selected($conversation->status === $status)>{{ $statusLabels[$status->value] ?? $status->value }}</option>
-            @endforeach
-        </select>
         <button type="button" class="btn btn-icon" data-action="toggle-star" aria-label="Beri bintang"
                 aria-pressed="{{ $conversation->is_starred ? 'true' : 'false' }}">
             <i class="bx {{ $conversation->is_starred ? 'bxs-star text-warning' : 'bx-star' }}"></i>
         </button>
-        <button type="button" class="btn btn-icon" data-action="toggle-read" aria-label="Tandai belum dibaca">
-            <i class="bx bx-envelope"></i>
+        <button type="button" class="btn btn-icon" data-action="delete-conversation" aria-label="Hapus percakapan" title="Hapus percakapan">
+            <i class="bx bx-trash"></i>
+        </button>
+        <button type="button" class="btn btn-icon" data-action="toggle-read" aria-pressed="{{ $conversation->is_read ? 'true' : 'false' }}"
+                aria-label="{{ $conversation->is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca' }}"
+                title="{{ $conversation->is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca' }}">
+            <i class="bx {{ $conversation->is_read ? 'bx-envelope-open' : 'bx-envelope' }}"></i>
         </button>
         <button type="button" class="btn btn-icon d-xl-none" data-inbox-show="info" aria-label="Lihat detail profil">
             <i class="bx bx-id-card"></i>

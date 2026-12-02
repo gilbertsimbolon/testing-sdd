@@ -246,6 +246,11 @@
                         document.dispatchEvent(new CustomEvent('inbox:star-changed', { detail: { id: id, starred: Boolean(data.is_starred) } }));
                     } else {
                         setRowRead(id, data.is_read);
+                        read.setAttribute('aria-pressed', String(data.is_read));
+                        read.setAttribute('title', data.is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca');
+                        read.setAttribute('aria-label', data.is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca');
+                        read.querySelector('.bx').classList.toggle('bx-envelope-open', Boolean(data.is_read));
+                        read.querySelector('.bx').classList.toggle('bx-envelope', !data.is_read);
                     }
                 })
                 .catch(function () { /* the button keeps its state */ });
@@ -287,6 +292,63 @@
         } else {
             window.location.reload();
         }
+    });
+
+    // The trash icon of the thread header deletes the open conversation through the bulk endpoint (same dialog as Actions).
+    document.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-action="delete-conversation"]');
+        var bulk = document.getElementById('conversationBulk');
+        var id = activeId();
+
+        if (!button || !bulk || !id || button.disabled) {
+            return;
+        }
+
+        var title = bulk.getAttribute('data-delete-title');
+        var text = '1 percakapan dipilih. ' + bulk.getAttribute('data-delete-text');
+        var confirmation = window.Swal
+            ? window.Swal.fire({
+                title: title,
+                text: text,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Ya, hapus',
+                cancelButtonText: 'Batal',
+                confirmButtonColor: '#dc3545',
+            }).then(function (result) { return result.isConfirmed; })
+            : Promise.resolve(window.confirm(title + '\n\n' + text));
+
+        confirmation.then(function (confirmed) {
+            if (!confirmed) {
+                return null;
+            }
+
+            button.disabled = true;
+
+            return fetch(bulk.getAttribute('data-bulk-url'), {
+                method: 'POST',
+                headers: headers({ 'Content-Type': 'application/json' }),
+                credentials: 'same-origin',
+                body: JSON.stringify({ ids: [id], action: 'delete' }),
+            }).then(function (response) {
+                return response.ok ? response.json() : Promise.reject(new Error());
+            }).then(function (data) {
+                if (data.failed > 0) {
+                    throw new Error();
+                }
+
+                var url = new URL(window.location.href);
+
+                url.searchParams.delete('conversation');
+                window.location.href = url.toString();
+            }).catch(function () {
+                button.disabled = false;
+
+                if (window.Swal) {
+                    window.Swal.fire({ toast: true, position: 'top-end', icon: 'error', title: 'Percakapan gagal dihapus. Coba lagi.', showConfirmButton: false, timer: 3000 });
+                }
+            });
+        });
     });
 
     // A message card opens and closes its full content; the sandboxed frame is fitted once it is visible.

@@ -456,3 +456,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** Error resources\views\inbox\components\thread.blade.php:1 Call to a member function map() on array (GET /inbox?conversation=pQiSMovmi5DDZKBEnZ0w&filter=unread)
 - **Penyebab:** `Collection::pipe()` mengembalikan hasil closure (array), bukan koleksi, sehingga `->map()` gagal. Galat ini lolos karena tes belum dijalankan.
 - **Perbaikan:** inisial header dihitung dengan `preg_split` + `mb_substr` biasa (sama dengan `message-bubble.blade.php`). Belum dijalankan/diuji.
+
+### Langkah 9ad — T6 header thread (V39)
+- **Prompt (verbatim):** pada bagian header thread conversation hanya nama saja tidak perlu email. kemudian icon ada 3, star, delete, read/unread. dan hapus dropdown yang menunggu review dll itu
+- **Keluaran:** header disederhanakan; keputusan V39. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

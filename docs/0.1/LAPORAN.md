@@ -604,3 +604,8 @@ Thread dibangun ulang mengikuti `kolom-tengah-inbox.png` (header kontak, pemisah
 **Berkas diubah:** `thread|message-bubble|composer.blade.php`, `public/js/inbox-navigation.js`, `public/css/app.css`, `InboxPageTest.php` (3 tes baru), `T6/08` 8.3, `T6/SDD.md`, `KEPUTUSAN.md`. **Belum dijalankan/diuji** (PHP tidak ada di lingkungan agen; Blade belum dikompilasi). Perintah pemilik: `php artisan test --filter=Inbox`, `vendor/bin/pint --test`.
 
 **Usulan pesan komit:** `feat: menata ulang thread kolom tengah seperti GHL dan skeleton thread berurutan`
+
+### T6 — Header thread (V39)
+Header thread kini hanya nama + tiga ikon (bintang, hapus, baca/belum dibaca); email dan dropdown status dihapus. Hapus memakai dialog + `inbox.bulk`. Berkas: `thread.blade.php`, `inbox-navigation.js`, `app.css`, `InboxPageTest.php` (2 tes baru, 2 tes lama disesuaikan karena dropdown status hilang), `T6/08` 8.3, `KEPUTUSAN.md` V39. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menyederhanakan header thread menjadi nama dengan ikon bintang, hapus, dan baca/belum dibaca`

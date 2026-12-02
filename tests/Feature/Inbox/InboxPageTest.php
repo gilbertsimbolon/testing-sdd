@@ -301,7 +301,7 @@ test('the full page opens the conversation from the query string', function () {
         ->assertOk()
         ->assertSee('data-active-conversation-id="c1"', false)
         ->assertSee('Mohon bantuannya soal refund')
-        ->assertSee('data-status-select', false)
+        ->assertDontSee('data-status-select', false)
         ->assertSee('data-action="toggle-star"', false)
         ->assertSee('Detail Profil');
 });
@@ -1544,7 +1544,7 @@ test('an opened conversation follows the GoHighLevel layout: contact header, day
 
     $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))->assertOk()->getContent();
 
-    expect($content)->toContain('thread-header-name')->toContain('data-status-select')->toContain('data-action="toggle-star"')
+    expect($content)->toContain('thread-header-name')->not->toContain('data-status-select')->toContain('data-action="toggle-star"')
         ->and($content)->toContain('data-thread-day=')->toContain('message-bubble-bar')->toContain('message-bubble-preview')
         ->toContain('message-bubble-time')->toContain('data-message-toggle')
         ->and($content)->toContain('thread-composer-send')
@@ -1575,4 +1575,23 @@ test('the thread skeleton has the order of an opened conversation and its styles
     }
 
     expect($script)->toContain('data-message-toggle')->toContain('fitFrames(content)');
+});
+
+test('the thread header shows only the name and three icons: star, delete and read/unread, without the status dropdown', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))->assertOk()->getContent();
+    $header = substr($content, strpos($content, 'thread-header-row'), strpos($content, 'id="threadMessages"') - strpos($content, 'thread-header-row'));
+
+    expect($header)->toContain('data-action="toggle-star"')->toContain('data-action="delete-conversation"')->toContain('data-action="toggle-read"')
+        ->not->toContain('data-status-select')->not->toContain('<select')->not->toContain('<small')
+        ->and(strpos($header, 'toggle-star'))->toBeLessThan(strpos($header, 'delete-conversation'))
+        ->and(strpos($header, 'delete-conversation'))->toBeLessThan(strpos($header, 'toggle-read'));
+});
+
+test('the header trash icon deletes the open conversation through the bulk endpoint after a confirmation', function () {
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($script)->toContain('[data-action="delete-conversation"]')->toContain("action: 'delete'")->toContain('data-bulk-url')
+        ->toContain("searchParams.delete('conversation')")->toContain('Percakapan gagal dihapus');
 });
