@@ -631,3 +631,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** nah dibagian ini Placeholder ini buatkan menu khusus yang akan digunakan di eskalasi ini jadi dinamis. isinya itu AI Instruction, Deksripsi, baru Format, (saya ga tahu namanya 1 lagi, cth saya ingin membuat signature untuk nama agent yang melakukan eskalasi tapi bukan AI)
 - **Keluaran:** V72. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bm — halaman Placeholder berbentuk tabel dengan modal (V73)
+- **Prompt (verbatim):** pada halaman placeholder itu buatkan bentuk tabel dan tambah data menggunakan modal. jadi tidak ada halaman lain lagi. tabelnya yang ditampilkan itu kunci, nama, aksi (edit, view, delete) semuanya modal.
+- **Keluaran:** V73. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

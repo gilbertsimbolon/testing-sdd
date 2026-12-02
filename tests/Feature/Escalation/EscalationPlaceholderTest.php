@@ -99,3 +99,18 @@ test('a custom placeholder can be deleted', function () {
 
     expect(EscalationPlaceholder::where('key', 'sementara')->exists())->toBeFalse();
 });
+
+test('the placeholder page is a table of key and name with view, edit and delete in modals', function () {
+    $owner = placeholderOwner();
+    $this->actingAs($owner)->post(route('escalations.placeholders.store'), ['key' => 'signature', 'label' => 'Tanda tangan', 'source' => 'text', 'format' => 'Salam']);
+
+    $this->actingAs($owner)->get(route('escalations.placeholders.index'))
+        ->assertOk()
+        ->assertSee('Tanda tangan')
+        ->assertSee('id="placeholderAddModal"', false)
+        ->assertSee('id="placeholderView-signature"', false)
+        ->assertSee('id="placeholderEdit-signature"', false)
+        ->assertSee('id="placeholderDelete-signature"', false)
+        ->assertSee('id="placeholderView-reason"', false)
+        ->assertDontSee('id="placeholderDelete-reason"', false);
+});
