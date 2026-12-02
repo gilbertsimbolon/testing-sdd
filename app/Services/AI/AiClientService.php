@@ -45,6 +45,11 @@ class AiClientService implements AiClientInterface
 
         $decoded = json_decode($content, true);
 
+        if (! is_array($decoded) && preg_match('/\{.*\}/s', $content, $match) === 1) {
+            $decoded = json_decode($match[0], true);
+            $content = $match[0];
+        }
+
         if (json_last_error() !== JSON_ERROR_NONE || ! is_array($decoded)) {
             $error = json_last_error() !== JSON_ERROR_NONE ? json_last_error_msg() : 'response is not a JSON object or array';
 

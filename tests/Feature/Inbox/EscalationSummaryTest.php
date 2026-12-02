@@ -184,3 +184,16 @@ test('the summary comes with the text templates of the chosen escalation, filled
         ->assertJsonPath('texts.0.name', 'WhatsApp')
         ->assertJsonPath('texts.0.text', 'Refund Budi Santoso: Customer asks for a refund of order A-100. -> Billing');
 });
+
+test('a model the provider does not know is reported with what to check, not as a generic failure', function () {
+    fakeSummaryGhl();
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldReceive('json')->once()->andThrow(
+        new Illuminate\Http\Client\RequestException(new Illuminate\Http\Client\Response(new GuzzleHttp\Psr7\Response(404, [], '{"error":{"message":"Model not exist."}}')))
+    ));
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])
+        ->assertStatus(502)
+        ->assertJsonPath('message', 'Model AI tidak dikenal oleh penyedia (404). Periksa AI_MODEL dan AI_BASE_URL di .env.');
+});

@@ -11,6 +11,7 @@ use App\Models\EscalationPlaceholder;
 use App\Services\AI\AiClientInterface;
 use App\Services\AiCenter\Support\ConversationThreadFormatter;
 use App\Services\Inbox\InboxConversationService;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Log;
 use Throwable;
 
@@ -64,16 +65,27 @@ class EscalationSummaryService
      */
     private function ask(Escalation $escalation, string $transcript, bool $truncated): array
     {
+        $messages = $this->prompt($escalation, $transcript, $truncated);
+
         try {
-            $decoded = $this->ai->json($this->prompt($escalation, $transcript, $truncated));
+            $decoded = $this->ai->json($messages);
         } catch (AiNotConfiguredException $e) {
             throw new EscalationSummaryException('AI belum dapat dipakai. '.$e->getMessage(), 503);
         } catch (GenerateReplyException $e) {
             throw new EscalationSummaryException($e->getMessage(), 502);
-        } catch (Throwable $e) {
-            Log::warning('Escalation summary failed', ['message' => $e->getMessage()]);
+        } catch (RequestException $e) {
+            Log::warning('Escalation summary: AI provider refused the request', ['status' => $e->response->status(), 'message' => $e->getMessage()]);
 
-            throw new EscalationSummaryException('AI gagal membuat ringkasan. Coba lagi.', 502);
+            throw new EscalationSummaryException(match ($e->response->status()) {
+                404 => 'Model AI tidak dikenal oleh penyedia (404). Periksa AI_MODEL dan AI_BASE_URL di .env.',
+                401, 403 => 'API key AI ditolak penyedia ('.$e->response->status().'). Periksa AI_API_KEY di .env.',
+                429 => 'Penyedia AI membatasi permintaan (429). Coba lagi sebentar lagi.',
+                default => 'Penyedia AI menolak permintaan ('.$e->response->status().'). Periksa AI_MODEL, AI_BASE_URL, dan AI_API_KEY.',
+            }, 502);
+        } catch (Throwable $e) {
+            Log::warning('Escalation summary failed', ['exception' => $e::class, 'message' => $e->getMessage()]);
+
+            throw new EscalationSummaryException('AI gagal membuat ringkasan ('.class_basename($e).': '.mb_substr($e->getMessage(), 0, 160).'). Coba lagi.', 502);
         }
 
         $reason = $this->text($decoded['reason'] ?? null);

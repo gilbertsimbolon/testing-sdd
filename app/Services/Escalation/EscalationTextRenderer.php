@@ -16,7 +16,10 @@ use App\Models\User;
  */
 class EscalationTextRenderer
 {
-    public function __construct(private EscalationPlaceholderRegistry $registry) {}
+    public function __construct(
+        private EscalationPlaceholderRegistry $registry,
+        private EscalationPaymentMatcher $matcher,
+    ) {}
 
     /**
      * @param  array<string, ?string>  $values
@@ -109,6 +112,7 @@ class EscalationTextRenderer
             'customer_name' => $case->customerName(),
             'customer_email' => $case->customer_email ?: $case->conversation?->contact_email,
             'product_name' => $case->product,
+            'receipt_number' => $case->receipt_number,
             'reason' => $case->reason,
             'reason_id' => $case->reason_id,
             'problem_details' => $case->problem_details,
@@ -131,6 +135,7 @@ class EscalationTextRenderer
     {
         $team = $type->configuredTeam();
         $customer = $conversation->contact_name ?: $conversation->contact_email;
+        $payment = $this->matcher->match($conversation->contact_id, $summary['product_name'] ?? null);
 
         return array_merge((array) ($summary['extra'] ?? []), [
             'type' => $type->name,
@@ -138,6 +143,9 @@ class EscalationTextRenderer
             'customer_name' => $customer,
             'customer_email' => $conversation->contact_email,
             'product_name' => $summary['product_name'] ?? null,
+            'receipt_number' => $payment['receipt_display'] ?? null,
+            'purchase_date' => $payment['purchase_date'] ?? null,
+            'payment_amount' => $payment['formatted_amount'] ?? null,
             'reason' => $summary['reason'] ?? null,
             'reason_id' => $summary['reason_id'] ?? null,
             'problem_details' => $summary['problem_details'] ?? null,

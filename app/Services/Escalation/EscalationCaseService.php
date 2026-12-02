@@ -27,6 +27,7 @@ class EscalationCaseService
     public function __construct(
         private GhlSendService $sender,
         private EscalationTextRenderer $renderer,
+        private EscalationPaymentMatcher $matcher,
     ) {}
 
     /**
@@ -66,14 +67,21 @@ class EscalationCaseService
             }
 
             $reason = trim((string) ($data['reason'] ?? '')) ?: $type->name;
+            $product = $this->nullable($data['product'] ?? null);
+            $payment = $this->matcher->match($conversation->contact_id, $product);
+            $extra = array_filter([
+                'purchase_date' => $payment['purchase_date'] ?? null,
+                'payment_amount' => $payment['formatted_amount'] ?? null,
+            ] + (array) ($data['placeholder_values'] ?? []), fn (mixed $value): bool => filled($value));
 
             $case = EscalationCase::create([
                 'conversation_id' => $conversation->id,
                 'escalation_id' => $type->id,
                 'customer_name' => $this->nullable($data['customer_name'] ?? null) ?? $conversation->contact_name,
                 'customer_email' => $this->nullable($data['customer_email'] ?? null) ?? $conversation->contact_email,
-                'product' => $this->nullable($data['product'] ?? null),
-                'placeholder_values' => (array) ($data['placeholder_values'] ?? []) ?: null,
+                'product' => $product,
+                'receipt_number' => $payment['receipt_display'] ?? null,
+                'placeholder_values' => $extra ?: null,
                 'team' => $team,
                 'reason' => $reason,
                 'reason_id' => $this->nullable($data['reason_id'] ?? null),

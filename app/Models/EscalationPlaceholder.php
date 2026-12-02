@@ -29,6 +29,9 @@ class EscalationPlaceholder extends Model
         'agent_name' => 'Nama agent yang mengeskalasi',
         'date' => 'Tanggal dan jam eskalasi (WIB)',
         'case_url' => 'Tautan kasus (atau percakapan sebelum kasus dibuat)',
+        'receipt_number' => 'Nomor receipt dari pembayaran produk yang dimaksud customer',
+        'purchase_date' => 'Tanggal pembelian produk yang dimaksud customer',
+        'payment_amount' => 'Nominal pembayaran produk yang dimaksud customer',
     ];
 
     /** The AI placeholders that fill columns of the case; they cannot be removed. */
@@ -66,7 +69,7 @@ class EscalationPlaceholder extends Model
             'reason_id' => $ai('Alasan eskalasi (Indonesia)', 'Terjemahan Indonesia dari alasan eskalasi.', 'The Indonesian translation of "reason".'),
             'problem_details' => $ai('Detail masalah', 'Fakta konkret dari percakapan.', 'English, the concrete facts: what the customer asks or reports, the product or order, amounts, dates, identifiers, what the agent already did or promised, and what is still unresolved.'),
             'problem_details_id' => $ai('Detail masalah (Indonesia)', 'Terjemahan Indonesia dari detail masalah.', 'The Indonesian translation of "problem_details".'),
-            'product_name' => $ai('Produk', 'Produk, paket, atau pesanan yang dibicarakan customer.', 'The specific product, plan or order the customer is talking about; an empty string when the conversation does not say.'),
+            'product_name' => $ai('Produk', 'Produk, paket, atau pesanan yang dibicarakan customer. Dipakai sistem untuk mencocokkan receipt.', 'The specific product, plan or order the customer is talking about, named as in the conversation (the shortest clear name, no sentence); an empty string when the conversation does not say.'),
         ];
 
         foreach (array_keys(self::SYSTEM_FIELDS) as $field) {
