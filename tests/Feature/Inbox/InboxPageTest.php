@@ -1842,7 +1842,7 @@ test('message frames are fitted to their content and keep following it, so a bod
         ->and($css)->toMatch('/\.message-bubble-frame \{\s*overflow: hidden;/');
 });
 
-test('attached pictures are shown large and open in a viewer, other files show their name, and nothing is called "Lampiran 1"', function () {
+test('attachments are replaced by a disabled "Lihat di GHL" button and never link to or preview the files', function () {
     fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
         ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Lihat lampiran', 'dateAdded' => '2026-08-16T09:00:00Z', 'attachments' => [
             ['url' => 'https://storage.example.com/a/foto%201.jpg', 'name' => 'Foto 1.jpg'],
@@ -1852,8 +1852,9 @@ test('attached pictures are shown large and open in a viewer, other files show t
 
     $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
 
-    expect($thread)->toContain('message-attachment-image')->not->toContain('data-image-viewer')->toContain('/inbox/image-proxy?url=')->toContain('/inbox/attachment?')->toContain('download=1')->toContain('download="Foto 1.jpg"')
-        ->toContain('alt="Foto 1.jpg"')->toContain('dokumen.pdf')->not->toContain('Lampiran 1')->not->toContain('href="https://storage.example.com/a/');
+    expect($thread)->toContain('Lihat di GHL')->toMatch('/<button[^>]*disabled[^>]*>\s*<i class="bx bx-paperclip"><\/i> Lihat di GHL/')
+        ->not->toContain('message-attachment-image')->not->toContain('/inbox/image-proxy')->not->toContain('/inbox/attachment?')
+        ->not->toContain('dokumen.pdf')->not->toContain('Foto 1.jpg');
 });
 
 test('the quoted history has a label that follows its state and a close control at its end', function () {

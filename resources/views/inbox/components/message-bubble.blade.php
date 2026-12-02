@@ -27,15 +27,6 @@
         ->filter(fn ($file) => is_array($file) && preg_match('#^https?://#i', (string) ($file['url'] ?? '')) === 1)
         ->values();
 
-    $prepared = $attachments->map(function (array $file) use ($renderer): array {
-        $path = rawurldecode(basename((string) parse_url($file['url'], PHP_URL_PATH)));
-        $name = trim((string) ($file['name'] ?? '')) !== '' ? (string) $file['name'] : ($path !== '' ? $path : 'Lampiran');
-        $isImage = $renderer->isImageUrl($file['url']) || $renderer->isImageUrl($name) || str_starts_with(strtolower((string) ($file['type'] ?? '')), 'image/');
-
-        return array_merge($file, ['name' => $name, 'is_image' => $isImage, 'src' => $isImage ? \App\Support\EmailImageProxy::proxiedSrc($file['url']) : null]);
-    });
-    $images = $prepared->where('is_image', true)->values();
-    $files = $prepared->where('is_image', false)->values();
 
     $senderWords = preg_split('/\s+/u', trim($sender), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
     $senderInitials = mb_strtoupper(mb_substr($senderWords[0], 0, 1).(count($senderWords) > 1 ? mb_substr(end($senderWords), 0, 1) : ''));
@@ -104,23 +95,11 @@
             @endif
         @endif
 
-        @if ($images->isNotEmpty())
-            <div class="message-bubble-images">
-                @foreach ($images as $image)
-                    <a class="message-attachment-image" href="{{ \App\Support\EmailImageProxy::proxiedFile($image['url'], $image['name'], true) }}" download="{{ $image['name'] }}" title="Unduh {{ $image['name'] }}">
-                        <img src="{{ $image['src'] }}" alt="{{ $image['name'] }}" loading="lazy">
-                    </a>
-                @endforeach
-            </div>
-        @endif
-
-        @if ($files->isNotEmpty())
+        @if ($attachments->isNotEmpty())
             <div class="message-bubble-attachments">
-                @foreach ($files as $file)
-                    <a href="{{ \App\Support\EmailImageProxy::proxiedFile($file['url'], $file['name']) }}" target="_blank" rel="noopener noreferrer nofollow" class="badge bg-label-secondary">
-                        <i class="bx bx-paperclip"></i> {{ $file['name'] }}
-                    </a>
-                @endforeach
+                <button type="button" class="btn btn-sm btn-outline-secondary" disabled>
+                    <i class="bx bx-paperclip"></i> Lihat di GHL
+                </button>
             </div>
         @endif
     </div>
