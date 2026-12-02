@@ -6,7 +6,7 @@
 @section('content')
     <div class="card shadow-sm">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span>Kasus Eskalasi@if ($activeType): {{ $activeType->name }}@endif</span>
+            <span>Kasus Eskalasi{{ $activeType ? ': '.$activeType->name : '' }}</span>
             <span class="d-flex gap-2">
                 <a href="{{ route('inbox.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bx bx-chevron-left me-1"></i>Conversations</a>
             @can('manage ai center')
