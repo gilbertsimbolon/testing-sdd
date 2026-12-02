@@ -427,3 +427,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** revisi. 1. buatkan animasi loading ketika icon bintang di klik maupun dihapus; 2. ketika saya buka starred namanya malah menjadi Tanpa Nama
 - **Keluaran:** spinner pada bintang; nama di filter lokal diambil dari anchor/kontak GHL. Keputusan: V34. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9x — T6 revisi pemilik (V35)
+- **Prompt (verbatim):** revisi. 1. untuk setiap perpindahan tab buatkan animasi skeleteon screen agar tidak terlihat seperti reload;
+- **Keluaran:** perpindahan tab lewat fetch dengan skeleton, tanpa reload halaman. Keputusan: V35. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

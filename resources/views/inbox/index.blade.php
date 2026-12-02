@@ -275,5 +275,6 @@
     <script src="{{ asset('js/inbox-polling.js') }}"></script>
     <script src="{{ asset('js/inbox-selection.js') }}"></script>
     <script src="{{ asset('js/inbox-row-star.js') }}"></script>
+    <script src="{{ asset('js/inbox-tabs.js') }}"></script>
     <script src="{{ asset('js/inbox-time.js') }}"></script>
 @endpush

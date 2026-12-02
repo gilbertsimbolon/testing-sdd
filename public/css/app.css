@@ -816,6 +816,31 @@ body {
 .skeleton-line.w-50 { width: 50%; }
 .skeleton-line.w-75 { width: 75%; }
 
+/* Conversation list while a tab is loading: rows with an avatar and two lines, like a real row. */
+
+.conversation-skeleton-row {
+    display: flex;
+    gap: .75rem;
+    padding: .75rem .85rem;
+    border-bottom: 1px solid var(--app-border-color);
+}
+
+.conversation-skeleton-avatar {
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+}
+
+.conversation-skeleton-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: .55rem;
+    min-width: 0;
+}
+
 @keyframes inbox-skeleton {
     from { background-position: 200% 0; }
     to { background-position: -200% 0; }

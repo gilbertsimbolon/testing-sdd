@@ -57,15 +57,19 @@
     }
 
     function pollList() {
-        if (listBusy || !isVisible()) {
+        // Not while a tab switch is replacing the list (inbox-tabs.js).
+        if (listBusy || !isVisible() || app.hasAttribute('data-list-loading')) {
             return;
         }
 
         listBusy = true;
 
-        getJson(app.getAttribute('data-list-poll-url'))
+        var url = app.getAttribute('data-list-poll-url');
+
+        getJson(url)
             .then(function (data) {
-                if (!data || !Array.isArray(data.items)) {
+                // The answer belongs to a tab that is no longer shown: drop it.
+                if (!data || !Array.isArray(data.items) || url !== app.getAttribute('data-list-poll-url') || app.hasAttribute('data-list-loading')) {
                     return;
                 }
 

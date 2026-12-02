@@ -555,3 +555,15 @@ Baris daftar: avatar dua inisial berwarna lembut, ikon amplop di sudut avatar un
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. Uji manual: buka tab Starred (nama harus muncul, termasuk untuk yang tadinya "Tanpa nama"), klik bintang dan perhatikan spinner. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menambahkan animasi loading pada bintang dan memperbaiki nama kosong pada daftar starred`
+
+### T6 — Revisi pemilik (V35): skeleton saat berpindah tab
+
+Klik tab (juga butir menu filter dan urutkan) kini tidak memuat ulang halaman: daftar langsung berganti skeleton (7 baris dengan avatar dan dua garis berkilau, min. 250 ms), halaman tujuan diambil lewat `fetch`, lalu hanya daftar, tab, tombol filter/urutkan, form pencarian, dan URL polling yang diganti. URL ikut berubah (`pushState`). Gagal → halaman dimuat biasa.
+
+**Berkas dibuat:** `public/js/inbox-tabs.js`. **Diubah:** `resources/views/inbox/index.blade.php` (skrip), `public/js/inbox-polling.js` (berhenti selama peralihan, buang jawaban basi), `public/css/app.css` (skeleton baris), `tests/Feature/Inbox/InboxPageTest.php` (6 kasus tes baru termasuk dataset), SDD `T6/08` ("Perpindahan tab tanpa reload") dan `T6/SDD.md`.
+
+**Catatan:** tidak ada tes peramban di proyek ini; yang diuji adalah kontrak halaman yang diandalkan skrip dan isi skrip. Perilaku visual (kilau, 250 ms, penanda tab) harus Anda lihat di peramban. Rincian tafsiran di `KEPUTUSAN.md` V35.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menambahkan skeleton screen saat berpindah tab pada daftar percakapan`

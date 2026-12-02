@@ -1427,3 +1427,52 @@ test('the row star shows a spinner while it saves and goes back to its state whe
         ->and($css)->toMatch('/\.conversation-item-star\.is-loading,\s*\.conversation-item-star\.is-loading:hover \{[^}]*color: var\(--bs-primary\);/s')
         ->and($css)->not->toMatch('/\.conversation-item-star\.is-loading[^{]*\{[^}]*pointer-events: none/s');
 });
+
+test('a tab page fetched as html has every part the tab script swaps in', function (string $filter) {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 2])]);
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => $filter, 'q' => 'budi']), ['Accept' => 'text/html']);
+    $content = $response->getContent();
+
+    $response->assertOk()->assertHeader('Content-Type', 'text/html; charset=utf-8')
+        ->assertSee('id="inboxApp"', false)
+        ->assertSee('id="conversationList"', false)
+        ->assertSee('class="conversation-tabs"', false)
+        ->assertSee('class="conversation-list-actions"', false)
+        ->assertSee('id="inboxSearchForm"', false)
+        ->assertSee('data-list-poll-url="'.e(route('inbox.index', ['filter' => $filter, 'q' => 'budi'])).'"', false);
+
+    expect($content)->toMatch('/conversation-tab active"\s+href="[^"]*filter='.$filter.'[^"]*"/');
+})->with(['unread', 'recent', 'starred']);
+
+test('the tab script shows skeleton rows, swaps only the list parts and falls back to a normal page load', function () {
+    $script = file_get_contents(public_path('js/inbox-tabs.js'));
+
+    expect($script)
+        ->toContain('.conversation-tab, .conversation-list-actions .dropdown-item')
+        ->toContain('skeletonRows()')->toContain('conversation-skeleton-row')
+        ->toContain("replaceFrom(doc, '.conversation-tabs')")->toContain("replaceFrom(doc, '.conversation-list-actions')")->toContain("replaceFrom(doc, '#inboxSearchForm')")
+        ->toContain("'data-list-poll-url'")->toContain('new DOMParser()')->toContain('AbortController')
+        ->toContain('window.history.pushState')->toContain('window.location.href = url')
+        ->toContain('event.metaKey')->toContain('event.ctrlKey')
+        ->toContain("'data-list-loading'");
+});
+
+test('the page loads the tab script and the skeleton rows are styled with the shimmer of the other skeletons', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('js/inbox-tabs.js', false);
+
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.conversation-skeleton-row \{[^}]*display: flex;/s')
+        ->and($css)->toMatch('/\.conversation-skeleton-avatar \{[^}]*border-radius: 50%;/s')
+        ->and($css)->toMatch('/@media \(prefers-reduced-motion: reduce\) \{\s*\.skeleton-line \{\s*animation: none;/');
+});
+
+test('polling stands still while a tab is loading and drops an answer for a tab that is gone', function () {
+    $polling = file_get_contents(public_path('js/inbox-polling.js'));
+
+    expect($polling)->toContain("app.hasAttribute('data-list-loading')")
+        ->toContain("url !== app.getAttribute('data-list-poll-url')");
+});
