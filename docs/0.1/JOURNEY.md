@@ -621,3 +621,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** buatkan 1 seed untuk masalah Billing yang menangani refund, cancel, dll
 - **Keluaran:** V70. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bk — menu Eskalasi, daftar kasus dinamis, template teks (V71)
+- **Prompt (verbatim):** 1. menu eskalasi yang ada pada sidebar itu hanya untuk mengofigurasi template dan penanganannya; 2. daftar kasus itu ada di sidebar conversation di daftar eskalasi. dan itu dinamis, sesuai dengan template configurasi yang sudah di tambahkan jadi dinamis; 3. pada kelola kasus dan template saya mengatur template teksnya, bukan hanya AI Instruction.
+- **Keluaran:** V71. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

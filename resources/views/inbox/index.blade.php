@@ -84,7 +84,12 @@
                         <ul class="inbox-rail-sub">
                             @forelse ($escalationTypes as $escalationType)
                                 <li>
-                                    <a href="{{ route('escalations.index', ['type' => $escalationType->key]) }}" class="inbox-rail-link">{{ $escalationType->name }}</a>
+                                    <a href="{{ route('escalations.index', ['type' => $escalationType->key]) }}" class="inbox-rail-link">
+                                        {{ $escalationType->name }}
+                                        @if ($escalationType->active_cases_count > 0)
+                                            <span class="badge bg-label-danger ms-1">{{ $escalationType->active_cases_count }}</span>
+                                        @endif
+                                    </a>
                                 </li>
                             @empty
                                 <li class="inbox-rail-empty">Belum ada template eskalasi.</li>
@@ -315,6 +320,10 @@
                                     <p class="text-muted small mb-0" style="white-space: pre-wrap" data-escalation-field="{{ $field }}_id"></p>
                                 </div>
                             @endforeach
+                            <div class="mb-3 d-none" data-escalation-texts>
+                                <span class="text-muted small d-block mb-1">Teks siap salin</span>
+                                <div class="d-flex flex-column gap-2" data-escalation-texts-list></div>
+                            </div>
                             <div class="alert d-none py-2" data-escalation-create-result role="alert"></div>
                             <div class="d-flex flex-wrap gap-2">
                                 <button type="button" class="btn btn-sm btn-success" data-escalation-create>Buat kasus eskalasi</button>

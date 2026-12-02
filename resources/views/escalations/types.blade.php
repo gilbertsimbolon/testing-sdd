@@ -9,13 +9,11 @@
 @endphp
 
 @section('content')
-    <a href="{{ route('escalations.index') }}" class="btn btn-link px-0 mb-2"><i class="bx bx-chevron-left"></i>Kembali ke Eskalasi</a>
-
     <div class="card shadow-sm mb-3">
         <div class="card-header">Tambah template eskalasi</div>
         <div class="card-body">
             <p class="text-muted">
-                Template menentukan tim tujuan dan prioritas kasus, serta petunjuk tambahan untuk ringkasan AI.
+                Template menentukan tim tujuan dan prioritas kasus, petunjuk tambahan untuk ringkasan AI, template teks siap salin, dan template email ke customer. Daftar kasus tiap template ada di Conversations → Daftar Eskalasi.
                 Template tanpa tim yang dikenal tidak dapat membuka kasus.
             </p>
             <form method="POST" action="{{ route('escalations.types.store') }}" class="row g-2">
@@ -71,3 +69,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/escalation-types.js') }}?v={{ filemtime(public_path('js/escalation-types.js')) }}"></script>
+@endpush

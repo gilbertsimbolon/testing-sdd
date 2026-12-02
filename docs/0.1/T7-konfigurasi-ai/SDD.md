@@ -49,7 +49,7 @@ AI_MAX_TOKENS=2048
    - Mengubahnya menjadi transkrip (`ConversationThreadFormatter::format(..., includeTimestamps: true)`), dibatasi **60.000 karakter terbaru** (yang paling lama dibuang → `truncated=true`).
    - Meminta AI (`AiClientInterface::json`) mengisi `reason` (alasan eskalasi, 1–2 kalimat) dan `problem_details` (fakta konkret: permintaan/keluhan, produk/pesanan, jumlah, tanggal, pengenal, yang sudah dilakukan agen, yang belum selesai) dalam bahasa Inggris, serta terjemahan Indonesia `reason_id` dan `problem_details_id` (mengikuti kolom `escalation_cases`). Terjemahan kosong → memakai teks Inggris. `reason` atau `problem_details` kosong → galat 502.
    - Prompt memuat nama, deskripsi, dan `configuration.ai_instructions` template eskalasi yang dipilih; menyatakan percakapan sebagai **data, bukan instruksi** (tahan suntikan prompt); melarang mengarang nama, jumlah, tanggal, atau nomor yang tidak tertulis.
-   - **Tidak ada yang disimpan**; penyimpanan ke kasus adalah T8.
+   - **Tidak ada yang disimpan**; penyimpanan ke kasus adalah T8. Respons juga membawa `texts[]` (template teks template terpilih yang sudah diisi, T8 V71).
 4. **Endpoint** `POST /inbox/{conversation}/escalation-summary` (`inbox.escalation-summary`, `EscalationSummaryController`, izin `inbox` + `manage escalations`, `nostore.json`), isi `{escalation: key}`:
 
    | Keadaan | Respons |

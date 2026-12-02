@@ -442,7 +442,7 @@ class InboxController extends Controller
     private function escalationTypesFor(Request $request): Collection
     {
         return $request->user()?->can('manage escalations')
-            ? Escalation::query()->where('enabled', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'key'])
+            ? Escalation::query()->enabled()->ordered()->withCount(['escalationCases as active_cases_count' => fn ($query) => $query->active()])->get()
             : collect();
     }
 

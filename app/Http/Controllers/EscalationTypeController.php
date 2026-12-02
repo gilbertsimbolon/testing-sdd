@@ -61,7 +61,7 @@ class EscalationTypeController extends Controller
     }
 
     /**
-     * @return array{name: string, description?: ?string, team: string, priority: string, ai_instructions?: ?string}
+     * @return array<string, mixed>
      */
     private function validated(Request $request): array
     {
@@ -71,6 +71,16 @@ class EscalationTypeController extends Controller
             'team' => ['required', Rule::enum(EscalationTeam::class)],
             'priority' => ['required', Rule::enum(EscalationPriority::class)],
             'ai_instructions' => ['nullable', 'string', 'max:5000'],
+            'template_names' => ['nullable', 'array', 'max:20'],
+            'template_names.*' => ['nullable', 'string', 'max:255'],
+            'template_bodies' => ['nullable', 'array', 'max:20'],
+            'template_bodies.*' => ['nullable', 'string', 'max:5000'],
+            'in_progress_email_subject' => ['nullable', 'string', 'max:998'],
+            'in_progress_email_body' => ['nullable', 'string', 'max:10000'],
+            'approved_email_subject' => ['nullable', 'string', 'max:998'],
+            'approved_email_body' => ['nullable', 'string', 'max:10000'],
+            'rejected_email_subject' => ['nullable', 'string', 'max:998'],
+            'rejected_email_body' => ['nullable', 'string', 'max:10000'],
         ]);
     }
 
@@ -83,11 +93,30 @@ class EscalationTypeController extends Controller
      */
     private function configuration(array $data, array $existing): array
     {
-        return array_merge($existing, [
+        $templates = [];
+
+        foreach ((array) ($data['template_bodies'] ?? []) as $index => $body) {
+            if (trim((string) $body) === '') {
+                continue;
+            }
+
+            $templates[] = ['name' => trim((string) ($data['template_names'][$index] ?? '')) ?: 'Template Teks', 'template' => (string) $body];
+        }
+
+        $configuration = array_merge($existing, [
             'team' => $data['team'],
             'priority' => $data['priority'],
             'ai_instructions' => trim((string) ($data['ai_instructions'] ?? '')),
+            'templates' => $templates,
         ]);
+
+        foreach (Escalation::EMAIL_KINDS as $kind) {
+            foreach (['subject', 'body'] as $part) {
+                $configuration["{$kind}_email_{$part}"] = trim((string) ($data["{$kind}_email_{$part}"] ?? ''));
+            }
+        }
+
+        return $configuration;
     }
 
     private function uniqueKey(string $name): string

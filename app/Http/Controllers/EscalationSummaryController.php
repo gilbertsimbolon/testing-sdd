@@ -6,6 +6,7 @@ use App\Exceptions\EscalationSummaryException;
 use App\Http\Controllers\Concerns\AuthorizesConversationAccess;
 use App\Models\Escalation;
 use App\Services\Escalation\EscalationSummaryService;
+use App\Services\Escalation\EscalationTextRenderer;
 use App\Services\Inbox\InboxConversationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,7 @@ class EscalationSummaryController extends Controller
     public function __construct(
         private InboxConversationService $conversations,
         private EscalationSummaryService $summaries,
+        private EscalationTextRenderer $renderer,
     ) {}
 
     public function __invoke(Request $request, string $conversation): JsonResponse
@@ -46,7 +48,10 @@ class EscalationSummaryController extends Controller
         set_time_limit(180);
 
         try {
-            return response()->json(['success' => true] + $this->summaries->summarize($anchor, $escalation));
+            $summary = $this->summaries->summarize($anchor, $escalation);
+            $texts = $this->renderer->texts($escalation, $this->renderer->dataForSummary($anchor, $escalation, $summary, $request->user()));
+
+            return response()->json(['success' => true] + $summary + ['texts' => $texts]);
         } catch (EscalationSummaryException $e) {
             return response()->json(['success' => false, 'message' => $e->getMessage()], $e->status);
         }

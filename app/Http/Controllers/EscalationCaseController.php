@@ -7,6 +7,8 @@ use App\Enums\Escalation\EscalationStatus;
 use App\Enums\Escalation\EscalationTeam;
 use App\Models\EscalationCase;
 use App\Services\Escalation\EscalationCaseService;
+use App\Services\Escalation\EscalationTextRenderer;
+use App\Models\Escalation;
 use DomainException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -16,7 +18,10 @@ use Throwable;
 
 class EscalationCaseController extends Controller
 {
-    public function __construct(private EscalationCaseService $cases) {}
+    public function __construct(
+        private EscalationCaseService $cases,
+        private EscalationTextRenderer $renderer,
+    ) {}
 
     public function index(Request $request): View
     {
@@ -49,14 +54,42 @@ class EscalationCaseController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        return view('escalations.index', ['cases' => $cases, 'filters' => $filters]);
+        return view('escalations.index', [
+            'cases' => $cases,
+            'filters' => $filters,
+            'activeType' => filled($filters['type'] ?? null) ? Escalation::query()->where('key', $filters['type'])->first() : null,
+        ]);
     }
 
-    public function show(EscalationCase $escalationCase): View
+    public function show(Request $request, EscalationCase $escalationCase): View
     {
+        $case = $escalationCase->load(['escalation', 'conversation', 'creator', 'events.user']);
+        $data = $this->renderer->dataForCase($case, $request->user());
+        $type = $case->escalation ?? new Escalation;
+
         return view('escalations.show', [
-            'case' => $escalationCase->load(['escalation', 'conversation', 'creator', 'events.user']),
+            'case' => $case,
+            'texts' => $this->renderer->texts($type, $data),
+            'emails' => collect(Escalation::EMAIL_KINDS)->mapWithKeys(fn (string $kind): array => [$kind => $this->renderer->email($type, $kind, $data)])->all(),
         ]);
+    }
+
+    public function notify(Request $request, EscalationCase $escalationCase, string $kind): RedirectResponse
+    {
+        abort_unless(in_array($kind, Escalation::EMAIL_KINDS, true), 404);
+
+        $data = $request->validate([
+            'subject' => ['nullable', 'string', 'max:998'],
+            'body' => ['nullable', 'string', 'max:10000'],
+        ]);
+
+        try {
+            $this->cases->notify($escalationCase->loadMissing(['escalation', 'conversation']), $kind, $data['subject'] ?? null, $data['body'] ?? null, $request->user());
+        } catch (Throwable $e) {
+            return back()->with('error', 'Gagal mengirim email ke customer: '.$e->getMessage());
+        }
+
+        return back()->with('success', 'Email terkirim ke customer dan tercatat di timeline.');
     }
 
     public function updateStatus(Request $request, EscalationCase $escalationCase): RedirectResponse

@@ -10,6 +10,7 @@ use App\Http\Controllers\EscalationTypeController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InboxImageProxyController;
 use App\Http\Controllers\ProfilController;
+use App\Models\Escalation;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/{escalationCase}/priority', [EscalationCaseController::class, 'updatePriority'])->whereNumber('escalationCase')->name('priority');
         Route::post('/{escalationCase}/notes', [EscalationCaseController::class, 'addNote'])->whereNumber('escalationCase')->name('notes');
         Route::post('/{escalationCase}/customer-update', [EscalationCaseController::class, 'customerUpdate'])->whereNumber('escalationCase')->name('customer-update');
+        Route::post('/{escalationCase}/notify/{kind}', [EscalationCaseController::class, 'notify'])->whereNumber('escalationCase')->whereIn('kind', Escalation::EMAIL_KINDS)->name('notify');
         Route::post('/{escalationCase}/resolve', [EscalationCaseController::class, 'resolve'])->whereNumber('escalationCase')->name('resolve');
         Route::post('/{escalationCase}/close', [EscalationCaseController::class, 'close'])->whereNumber('escalationCase')->name('close');
     });

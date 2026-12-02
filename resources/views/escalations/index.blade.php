@@ -6,12 +6,15 @@
 @section('content')
     <div class="card shadow-sm">
         <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
-            <span>Kasus Eskalasi</span>
+            <span>Kasus Eskalasi@if ($activeType): {{ $activeType->name }}@endif</span>
+            <span class="d-flex gap-2">
+                <a href="{{ route('inbox.index') }}" class="btn btn-outline-secondary btn-sm"><i class="bx bx-chevron-left me-1"></i>Conversations</a>
             @can('manage ai center')
                 <a href="{{ route('escalations.types.index') }}" class="btn btn-outline-primary btn-sm">
                     <i class="bx bx-cog me-1"></i>Template Eskalasi
                 </a>
             @endcan
+            </span>
         </div>
         <div class="card-body">
             <form method="GET" action="{{ route('escalations.index') }}" class="row g-2 mb-3" id="escalationFilter">

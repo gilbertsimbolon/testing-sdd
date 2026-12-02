@@ -171,3 +171,16 @@ test('confirming needs a reason, problem details and the escalation permission',
     $user = User::factory()->create()->givePermissionTo('inbox');
     $this->actingAs($user)->postJson(route('inbox.escalation-confirm', 'c1'), ['escalation' => 'refund', 'reason' => 'x', 'problem_details' => 'y'])->assertForbidden();
 });
+
+test('the summary comes with the text templates of the chosen escalation, filled in', function () {
+    fakeSummaryGhl();
+    Escalation::where('key', 'refund')->update(['configuration' => ['team' => 'billing', 'ai_instructions' => 'x', 'templates' => [['name' => 'WhatsApp', 'template' => 'Refund {customer_name}: {reason} -> {team}']]]]);
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldReceive('json')->once()->andReturn(summaryAnswer()));
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])
+        ->assertOk()
+        ->assertJsonPath('texts.0.name', 'WhatsApp')
+        ->assertJsonPath('texts.0.text', 'Refund Budi Santoso: Customer asks for a refund of order A-100. -> Billing');
+});

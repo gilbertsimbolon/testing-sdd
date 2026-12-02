@@ -111,9 +111,43 @@
         });
     }
 
+    function renderTexts(texts) {
+        var box = root.querySelector('[data-escalation-texts]');
+        var list = root.querySelector('[data-escalation-texts-list]');
+
+        list.textContent = '';
+
+        (texts || []).forEach(function (item) {
+            var wrap = document.createElement('div');
+            var head = document.createElement('div');
+            var name = document.createElement('span');
+            var copy = document.createElement('button');
+            var pre = document.createElement('pre');
+
+            head.className = 'd-flex align-items-center justify-content-between mb-1';
+            name.className = 'text-muted small';
+            name.textContent = item.name;
+            copy.type = 'button';
+            copy.className = 'btn btn-sm btn-outline-secondary';
+            copy.textContent = 'Salin';
+            copy.setAttribute('data-copy', item.text);
+            pre.className = 'mb-0 small border rounded p-2';
+            pre.style.whiteSpace = 'pre-wrap';
+            pre.textContent = item.text;
+            head.appendChild(name);
+            head.appendChild(copy);
+            wrap.appendChild(head);
+            wrap.appendChild(pre);
+            list.appendChild(wrap);
+        });
+
+        box.classList.toggle('d-none', !texts || texts.length === 0);
+    }
+
     function render(data) {
         result = data;
         resetCreate();
+        renderTexts(data.texts);
 
         root.querySelector('[data-escalation-title]').textContent = current.name;
 

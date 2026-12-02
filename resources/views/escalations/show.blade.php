@@ -4,7 +4,7 @@
 @section('page-title', 'Eskalasi')
 
 @section('content')
-    <a href="{{ route('escalations.index') }}" class="btn btn-link px-0 mb-2"><i class="bx bx-chevron-left"></i>Kembali ke Eskalasi</a>
+    <a href="{{ route('escalations.index', array_filter(['type' => $case->escalation?->key])) }}" class="btn btn-link px-0 mb-2"><i class="bx bx-chevron-left"></i>Kembali ke daftar kasus</a>
 
     <div class="row g-3">
         <div class="col-12 col-xl-7">
@@ -60,6 +60,21 @@
                         <div class="text-muted small">Catatan internal</div>
                         <p class="mb-0" style="white-space: pre-wrap">{{ $case->internal_notes }}</p>
                     @endif
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Teks eskalasi</div>
+                <div class="card-body d-flex flex-column gap-3">
+                    @foreach ($texts as $text)
+                        <div>
+                            <div class="d-flex align-items-center justify-content-between mb-1">
+                                <span class="text-muted small">{{ $text['name'] }}</span>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-copy="{{ $text['text'] }}">Salin</button>
+                            </div>
+                            <pre class="mb-0 small border rounded p-2" style="white-space: pre-wrap">{{ $text['text'] }}</pre>
+                        </div>
+                    @endforeach
                 </div>
             </div>
 
@@ -137,6 +152,23 @@
                 </div>
             </div>
 
+            <div class="card shadow-sm mb-3">
+                <div class="card-header">Kirim email template</div>
+                <div class="card-body d-flex flex-column gap-2">
+                    @foreach (['in_progress' => 'Sedang diproses', 'approved' => 'Disetujui (tandai Resolved)', 'rejected' => 'Ditolak (tutup kasus)'] as $kind => $label)
+                        <details class="border rounded p-2">
+                            <summary>{{ $label }}</summary>
+                            <form method="POST" action="{{ route('escalations.notify', [$case, $kind]) }}" class="d-flex flex-column gap-2 mt-2">
+                                @csrf
+                                <input type="text" name="subject" class="form-control form-control-sm" maxlength="998" value="{{ $emails[$kind]['subject'] }}">
+                                <textarea name="body" class="form-control form-control-sm" rows="8" maxlength="10000">{{ $emails[$kind]['body'] }}</textarea>
+                                <button type="submit" class="btn btn-primary btn-sm align-self-start">Kirim lewat GHL</button>
+                            </form>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
+
             @if ($case->status->isActive())
                 <div class="card shadow-sm">
                     <div class="card-header">Selesaikan kasus</div>
@@ -156,3 +188,7 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/inbox-copy.js') }}?v={{ filemtime(public_path('js/inbox-copy.js')) }}"></script>
+@endpush

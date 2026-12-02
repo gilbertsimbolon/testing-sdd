@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Escalation;
 use App\Models\User;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Support\Facades\Route;
@@ -154,11 +155,11 @@ test('conversations is a menu link and not a group header', function (string $ro
         ->not->toContain('menu-header-text">Conversations');
 })->with(['developer', 'agent']);
 
-test('eskalasi is a single menu link without a dropdown', function () {
+test('eskalasi is a single menu link to the template configuration, without a dropdown', function () {
     $content = openHome('developer')->getContent();
 
     expect($content)
-        ->toMatch('/<a href="'.preg_quote(route('escalations.index'), '/').'" class="menu-link"/')
+        ->toMatch('/<a href="'.preg_quote(route('escalations.types.index'), '/').'" class="menu-link"/')
         ->toContain('menu-text">Eskalasi')
         ->not->toContain('menu-link menu-toggle')
         ->not->toContain('class="menu-sub"')
@@ -166,22 +167,38 @@ test('eskalasi is a single menu link without a dropdown', function () {
         ->not->toContain('menu-text">Kasus Eskalasi');
 });
 
-test('the template configuration is reached from the eskalasi page, for those allowed', function () {
-    $developer = $this->actingAs(layoutUser('developer'))->get(route('escalations.index'));
+test('the eskalasi menu is for those who configure templates, not for agents', function () {
+    expect(openHome('agent')->getContent())->not->toContain('menu-text">Eskalasi');
+});
 
-    $developer->assertOk()->assertSee(route('escalations.types.index'), false)->assertSee('Template Eskalasi');
+test('the case list is reached from the Daftar Eskalasi of the conversations sidebar, one entry per enabled template', function () {
+    Escalation::create(['name' => 'Billing', 'key' => 'billing', 'enabled' => true, 'sort_order' => 1, 'configuration' => ['team' => 'billing']]);
+    Escalation::create(['name' => 'Nonaktif', 'key' => 'nonaktif', 'enabled' => false, 'sort_order' => 2]);
 
-    $agent = $this->actingAs(layoutUser('agent'))->get(route('escalations.index'));
+    $content = $this->actingAs(layoutUser('agent'))->get(route('inbox.index'))->getContent();
 
-    $agent->assertOk()->assertDontSee('Template Eskalasi')->assertDontSee(route('escalations.types.index'), false);
+    expect($content)
+        ->toContain('Daftar Eskalasi')
+        ->toContain(route('escalations.index', ['type' => 'billing']))
+        ->not->toContain('Nonaktif');
+});
+
+test('the case list shows the name of the template it is filtered on and the way back', function () {
+    $type = Escalation::create(['name' => 'Billing', 'key' => 'billing', 'enabled' => true, 'configuration' => ['team' => 'billing']]);
+
+    $this->actingAs(layoutUser('agent'))->get(route('escalations.index', ['type' => $type->key]))
+        ->assertOk()
+        ->assertSee('Kasus Eskalasi: Billing')
+        ->assertSee(route('inbox.index'), false)
+        ->assertDontSee('Template Eskalasi');
+
+    $this->actingAs(layoutUser('developer'))->get(route('escalations.index'))->assertOk()->assertSee(route('escalations.types.index'), false);
 });
 
 test('the eskalasi menu stays active on the template configuration page', function () {
     $content = $this->actingAs(layoutUser('developer'))->get(route('escalations.types.index'))->getContent();
 
-    expect($content)
-        ->toMatch('/menu-item active[^>]*>\s*<a href="'.preg_quote(route('escalations.index'), '/').'"/')
-        ->toContain('Kembali ke Eskalasi');
+    expect($content)->toMatch('/menu-item active[^>]*>\s*<a href="'.preg_quote(route('escalations.types.index'), '/').'"/');
 });
 
 test('the escalation pages are permission protected', function () {

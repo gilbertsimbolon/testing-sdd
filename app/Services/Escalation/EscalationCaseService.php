@@ -24,7 +24,10 @@ use InvalidArgumentException;
  */
 class EscalationCaseService
 {
-    public function __construct(private GhlSendService $sender) {}
+    public function __construct(
+        private GhlSendService $sender,
+        private EscalationTextRenderer $renderer,
+    ) {}
 
     /**
      * The newest unfinished case of the conversation for the team.
@@ -185,6 +188,34 @@ class EscalationCaseService
         $case->save();
 
         $this->recordEvent($case, EscalationEventType::CustomerUpdate, $actor, $body, ['subject' => $subject]);
+    }
+
+    /**
+     * Sends the email of a handling step, rendered from the template of the type (the agent may have edited
+     * `$subject`/`$body`), then applies its effect: in_progress moves an open case on, approved resolves it,
+     * rejected closes it. A failed send changes nothing.
+     *
+     * @param  string  $kind  one of Escalation::EMAIL_KINDS
+     *
+     * @throws \RuntimeException when GHL refuses
+     */
+    public function notify(EscalationCase $case, string $kind, ?string $subject, ?string $body, ?User $actor): void
+    {
+        $type = $case->escalation ?? new Escalation;
+        $rendered = $this->renderer->email($type, $kind, $this->renderer->dataForCase($case, $actor));
+        $subject = filled($subject) ? $subject : $rendered['subject'];
+        $body = filled($body) ? $body : $rendered['body'];
+
+        $this->sendCustomerUpdate($case, $subject, $body, $actor);
+
+        match ($kind) {
+            'in_progress' => $case->status === EscalationStatus::Open
+                ? $this->changeStatus($case, EscalationStatus::InProgress, $actor, 'Pemberitahuan dikirim ke customer: Sedang Diproses.')
+                : null,
+            'approved' => $this->resolve($case, $body, $actor),
+            'rejected' => $this->close($case, $actor),
+            default => null,
+        };
     }
 
     /**
