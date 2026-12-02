@@ -354,3 +354,15 @@ test('the list time follows the last message, and the star flag of GHL is read w
         ->and($parsed->starred)->toBeTrue()
         ->and($plain->starred)->toBeNull();
 });
+
+test('a conversation whose last message is outbound counts as answered, and only an unanswered unread one needs attention', function () {
+    $parser = ghlParser();
+
+    $answered = $parser->conversationFromSearchApi(['id' => 'c1', 'unreadCount' => 2, 'lastMessageDirection' => 'outbound']);
+    $waiting = $parser->conversationFromSearchApi(['id' => 'c2', 'unreadCount' => 2, 'lastMessageDirection' => 'inbound']);
+    $read = $parser->conversationFromSearchApi(['id' => 'c3', 'unreadCount' => 0, 'lastMessageDirection' => 'inbound']);
+
+    expect($answered->isReplied())->toBeTrue()->and($answered->needsAttention())->toBeFalse()
+        ->and($waiting->needsAttention())->toBeTrue()
+        ->and($read->needsAttention())->toBeFalse();
+});

@@ -131,13 +131,14 @@ test('the search text and the unread filter are sent to GHL', function () {
         && ghlQuery($request)['status'] === 'unread');
 });
 
-test('the unread filter uses the read flag of the agent over the unread count of GHL', function () {
-    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 2]), ghlRow('c2', ['unreadCount' => 5])]);
-    Conversation::create(['ghl_conversation_id' => 'c2', 'is_read' => true]);
+test('the unread filter follows GHL: a conversation that was answered leaves it, and a stale read flag of the agent does not hide one GHL shows as unread', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 2]), ghlRow('c2', ['unreadCount' => 5, 'lastMessageDirection' => 'outbound']), ghlRow('c3', ['unreadCount' => 1])]);
+    Conversation::create(['ghl_conversation_id' => 'c3', 'is_read' => true]);
 
     $this->actingAs(inboxAgent())
         ->get(route('inbox.index', ['filter' => 'unread']))
         ->assertSee('data-conversation-id="c1"', false)
+        ->assertSee('data-conversation-id="c3"', false)
         ->assertDontSee('data-conversation-id="c2"', false);
 });
 
@@ -254,7 +255,7 @@ test('opening a conversation returns the thread and the profile as json without 
 
     $response->assertJsonStructure(['thread_html', 'ai_panel_html', 'conversation_id', 'is_read'])
         ->assertJsonPath('conversation_id', 'c1')
-        ->assertJsonPath('is_read', true);
+        ->assertJsonPath('is_read', false);
 
     expect($response->json('thread_html'))->toContain('Mohon bantuannya soal refund')->toContain('Baik, kami cek dulu')->toContain('data-message-id="m1"')
         ->and($response->json('ai_panel_html'))->toContain('data-info-url="'.route('inbox.profile', 'c1').'"')->not->toContain('budi@example.com');
@@ -266,7 +267,7 @@ test('opening a conversation returns the thread and the profile as json without 
     Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/conversations/search'));
 });
 
-test('opening a conversation creates its anchor once and marks it read', function () {
+test('opening a conversation creates its anchor once and leaves it unread', function () {
     fakeInboxGhl();
     $agent = inboxAgent();
 
@@ -275,7 +276,7 @@ test('opening a conversation creates its anchor once and marks it read', functio
 
     $anchor = Conversation::where('ghl_conversation_id', 'c1')->sole();
 
-    expect($anchor->is_read)->toBeTrue()->and($anchor->contact_name)->toBe('Budi Santoso');
+    expect($anchor->is_read)->toBeFalse()->and($anchor->contact_name)->toBe('Budi Santoso');
 });
 
 test('opening a conversation keeps the work status the agent already set', function () {
@@ -1601,15 +1602,14 @@ test('the header trash icon deletes the open conversation through the bulk endpo
         ->toContain("searchParams.delete('conversation')")->toContain('Percakapan gagal dihapus');
 });
 
-test('opening an unread conversation marks it read here and in GHL', function () {
+test('opening an unread conversation does not mark it read, here or in GHL', function () {
     fakeInboxGhl();
 
-    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertJsonPath('is_read', true);
+    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertJsonPath('is_read', false);
 
-    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_read)->toBeTrue();
+    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_read)->toBeFalse();
 
-    Http::assertSent(fn (Request $request) => $request->method() === 'PUT' && $request->url() === 'https://ghl.test/conversations/c1'
-        && $request['unreadCount'] === 0 && $request['locationId'] === 'loc_1');
+    Http::assertNotSent(fn (Request $request) => $request->method() === 'PUT');
 });
 
 test('opening a conversation that is already read does not call GHL to update it', function () {
@@ -1621,12 +1621,13 @@ test('opening a conversation that is already read does not call GHL to update it
     Http::assertNotSent(fn (Request $request) => $request->method() === 'PUT');
 });
 
-test('a conversation stays read here when GHL refuses the read update', function () {
-    fakeInboxGhl(extra: ['ghl.test/conversations/c1' => fn (Request $request) => $request->method() === 'PUT' ? Http::response(['message' => 'boom'], 500) : Http::response(ghlRow('c1', ['contactId' => 'ct_1']))]);
+test('a read flag left by an older version is corrected from GHL when the conversation is opened', function () {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => true]);
 
-    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertJsonPath('is_read', true);
+    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertJsonPath('is_read', false);
 
-    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_read)->toBeTrue();
+    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_read)->toBeFalse();
 });
 
 test('marking read or unread by hand and in bulk is sent to GHL too', function () {

@@ -60,6 +60,7 @@ class GhlParserService
                 data_get($raw, 'lastMessage.dateAdded'),
             )),
             starred: isset($raw['starred']) ? filter_var($raw['starred'], FILTER_VALIDATE_BOOLEAN) : null,
+            lastMessageDirection: $this->stringOrNull($raw['lastMessageDirection'] ?? data_get($raw, 'lastMessage.direction')),
         );
     }
 

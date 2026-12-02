@@ -295,8 +295,8 @@ class InboxController extends Controller
     }
 
     /**
-     * Opening a conversation creates its anchor, marks it read (GHL is told
-     * after the response) and loads the newest messages live from GHL. The
+     * Opening a conversation creates its anchor (it does NOT mark it read: only a
+     * reply or the read mark of the agent does) and loads the newest messages live from GHL. The
      * contact and the payments are slow and not needed to read the thread, so
      * the profile panel loads them afterwards through `profile()`.
      *
@@ -319,11 +319,6 @@ class InboxController extends Controller
         // GHL's single-conversation answer has no contact name: take it once from the contact (it is stored on the anchor).
         if (blank($anchor->contact_name) && filled($anchor->contact_id)) {
             $this->conversations->contactDetails($anchor);
-        }
-
-        if (! $anchor->is_read) {
-            $anchor->update(['is_read' => true]);
-            app()->terminating(fn () => $this->syncReadToGhl($anchor, true));
         }
 
         return [

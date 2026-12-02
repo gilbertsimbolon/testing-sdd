@@ -26,20 +26,12 @@ final readonly class GhlConversationListItem
     ) {}
 
     /**
-     * What GHL says wins: read in GHL is read here. Unread in GHL stays unread, except when the agent read it
-     * after its last activity (GHL may not have taken the update yet); a later message makes it unread again.
+     * What GHL says decides: a conversation is unread while GHL has it unread and nobody answered since. Opening
+     * it does not change that; only a reply or the read mark of the agent (which is sent to GHL) does.
      */
     private static function isReadNow(ParsedGhlConversationData $data, ?Conversation $anchor): bool
     {
-        if (! $data->isUnread()) {
-            return true;
-        }
-
-        if ($anchor === null || ! $anchor->is_read) {
-            return false;
-        }
-
-        return $data->lastActivityAt === null || $anchor->updated_at === null || $data->lastActivityAt->lte($anchor->updated_at);
+        return ! $data->needsAttention();
     }
 
     /**

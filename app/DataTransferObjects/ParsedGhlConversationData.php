@@ -42,6 +42,7 @@ final readonly class ParsedGhlConversationData
         public int $unreadCount,
         public ?CarbonInterface $lastActivityAt,
         public ?bool $starred = null,
+        public ?string $lastMessageDirection = null,
     ) {}
 
     /**
@@ -63,6 +64,22 @@ final readonly class ParsedGhlConversationData
     public function isUnread(): bool
     {
         return $this->unreadCount > 0;
+    }
+
+    /**
+     * The last message was written by the agent side: the conversation has been answered.
+     */
+    public function isReplied(): bool
+    {
+        return strtolower((string) $this->lastMessageDirection) === 'outbound';
+    }
+
+    /**
+     * Unread for the agent: GHL says unread and nobody has answered since.
+     */
+    public function needsAttention(): bool
+    {
+        return $this->isUnread() && ! $this->isReplied();
     }
 
     public function channelLabel(): string

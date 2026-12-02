@@ -40,6 +40,21 @@ class GhlConversationAnchorService
     }
 
     /**
+     * The read flag of the anchor follows GHL (unread and not answered), so a flag left by an older version, or by
+     * a failed update, never hides a conversation that GHL shows as unread.
+     */
+    public function syncReadFromLiveData(Conversation $anchor, ParsedGhlConversationData $data): Conversation
+    {
+        $anchor->is_read = ! $data->needsAttention();
+
+        if ($anchor->isDirty()) {
+            $anchor->save();
+        }
+
+        return $anchor;
+    }
+
+    /**
      * Identity fields follow GHL on every load, but an empty live value never
      * erases a stored one. Status, read and star flags are never touched.
      */

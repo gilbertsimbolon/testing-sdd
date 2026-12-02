@@ -541,3 +541,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** urutan pesan yang masuk. tidak ada kaitannya dengan starred dll
 - **Keluaran:** V54. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9au — T6 unread/read dan daftar mentok (V55)
+- **Prompt (verbatim):** 1. ketika pesan itu belum saya balas atau saya beri tanda read berarti badge nya jangan hilang dan posisi nya tetap semula; 2. jika pesan sudah dibalas maka pesannya akan hilang dari unred bukan malah kebawah; 3. pesan yang ditampilkan tetap belum real-time masih mentok di 30 November
+- **Keluaran:** V55. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

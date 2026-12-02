@@ -684,3 +684,8 @@ Audit alur daftar; polling kini juga menghapus baris yang keluar dari jawaban GH
 `GhlInboxListService` mengurutkan baris halaman menurut waktu pesan terakhir; tes ditambah. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: mengurutkan daftar percakapan menurut waktu pesan terakhir`
+
+### T6 — Baca/belum dibaca mengikuti GHL (V55)
+Buka tidak menandai read; unread = GHL unread dan belum dibalas; flag lokal tidak menyembunyikan baris; tes diperbarui (unread filter, buka percakapan, parser). **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: status belum dibaca mengikuti GHL, membuka percakapan tidak lagi menandai read, dan yang sudah dibalas keluar dari unread`

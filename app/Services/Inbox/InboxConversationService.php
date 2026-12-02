@@ -66,7 +66,9 @@ class InboxConversationService
             $raw = is_array($response['conversation'] ?? null) ? $response['conversation'] : $response;
             $raw['id'] = $raw['id'] ?? $value;
 
-            return $this->anchors->findOrCreate($this->parser->conversationFromSearchApi($raw));
+            $data = $this->parser->conversationFromSearchApi($raw);
+
+            return $this->anchors->syncReadFromLiveData($this->anchors->findOrCreate($data), $data);
         } catch (Throwable $e) {
             Log::warning('GHL conversation could not be opened', ['conversation_id' => $value, 'message' => $e->getMessage()]);
 

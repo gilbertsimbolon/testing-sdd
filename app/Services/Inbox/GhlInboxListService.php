@@ -134,7 +134,7 @@ class GhlInboxListService
         $items = collect($parsed)
             ->map(fn (ParsedGhlConversationData $data): GhlConversationListItem => GhlConversationListItem::fromParsed($data, $anchors->get($data->ghlConversationId)));
 
-        // The agent's own read flag wins over GHL's unread count, so filter afterwards.
+        // GHL decides (unread and not answered since); the rows that are read leave the unread list.
         if ($filter === 'unread') {
             $items = $items->reject(fn (GhlConversationListItem $item): bool => $item->isRead);
         }
@@ -265,6 +265,7 @@ class GhlInboxListService
             unreadCount: $live->unreadCount,
             lastActivityAt: $live->lastActivityAt ?? $anchor->updated_at,
             starred: $live->starred,
+            lastMessageDirection: $live->lastMessageDirection,
         );
     }
 
