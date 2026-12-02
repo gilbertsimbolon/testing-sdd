@@ -883,6 +883,18 @@ body {
     display: none !important;
 }
 
+/* The Actions menu: the icon at the left and the text at its right. */
+
+.conversation-bulk-item {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.conversation-bulk-item .bx {
+    font-size: 1.1rem;
+}
+
 /* Conversation row: unread count right beside the time. */
 
 .conversation-item-aside {
@@ -923,6 +935,12 @@ body {
     flex-shrink: 0;
     color: var(--app-muted);
     font-size: 1.05rem;
+    cursor: pointer;
+}
+
+.conversation-item-star:hover,
+.conversation-item-star:focus-visible {
+    color: var(--bs-warning);
 }
 
 /* Avatar: two initials in a soft colour and, for an email conversation, a small envelope on its corner. */

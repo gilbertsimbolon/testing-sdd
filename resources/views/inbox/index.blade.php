@@ -178,14 +178,25 @@
                 <div class="conversation-toolbar" id="conversationToolbar">
                     <div class="form-check mb-0">
                         <input type="checkbox" class="form-check-input" id="selectAllConversations">
-                        <label class="form-check-label" for="selectAllConversations">Select all</label>
+                        <label class="form-check-label" for="selectAllConversations">
+                            <span id="selectAllText">Select all</span>
+                            <span id="selectedText" class="d-none"><span id="selectedCount">0</span> selected</span>
+                        </label>
                     </div>
-                    <div class="conversation-bulk d-none" id="conversationBulk" data-bulk-url="{{ route('inbox.bulk') }}">
-                        <small class="text-muted"><span id="selectedCount">0</span> dipilih</small>
-                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="read" title="Tandai dibaca" aria-label="Tandai dibaca"><i class="bx bx-envelope-open"></i></button>
-                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="unread" title="Tandai belum dibaca" aria-label="Tandai belum dibaca"><i class="bx bx-envelope"></i></button>
-                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="star" title="Beri bintang" aria-label="Beri bintang"><i class="bx bx-star"></i></button>
-                        <button type="button" class="btn btn-icon btn-sm" data-bulk-action="unstar" title="Hapus bintang" aria-label="Hapus bintang"><i class="bx bxs-star"></i></button>
+                    <div class="dropdown conversation-bulk d-none" id="conversationBulk"
+                         data-bulk-url="{{ route('inbox.bulk') }}"
+                         data-delete-title="Hapus percakapan?"
+                         data-delete-text="Percakapan yang dipilih akan dihapus permanen dari GoHighLevel dan dari sistem ini, termasuk pesan, draf, dan kasus yang tersimpan di sini. Tindakan ini tidak dapat dibatalkan.">
+                        <button type="button" id="conversationBulkButton" class="btn btn-primary btn-sm dropdown-toggle"
+                                data-bs-toggle="dropdown" aria-expanded="false">Actions</button>
+                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="conversationBulkButton">
+                            <li><button type="button" class="dropdown-item conversation-bulk-item" data-bulk-action="read"><i class="bx bx-envelope-open"></i><span>Mark as read</span></button></li>
+                            <li><button type="button" class="dropdown-item conversation-bulk-item" data-bulk-action="unread"><i class="bx bx-envelope"></i><span>Mark as unread</span></button></li>
+                            <li><button type="button" class="dropdown-item conversation-bulk-item" data-bulk-action="star"><i class="bx bx-star"></i><span>Add star</span></button></li>
+                            <li><button type="button" class="dropdown-item conversation-bulk-item" data-bulk-action="unstar"><i class="bx bxs-star"></i><span>Remove star</span></button></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><button type="button" class="dropdown-item conversation-bulk-item text-danger" data-bulk-action="delete"><i class="bx bx-trash"></i><span>Delete conversations</span></button></li>
+                        </ul>
                     </div>
                 </div>
             </div>
@@ -263,5 +274,6 @@
     <script src="{{ asset('js/inbox-navigation.js') }}"></script>
     <script src="{{ asset('js/inbox-polling.js') }}"></script>
     <script src="{{ asset('js/inbox-selection.js') }}"></script>
+    <script src="{{ asset('js/inbox-row-star.js') }}"></script>
     <script src="{{ asset('js/inbox-time.js') }}"></script>
 @endpush

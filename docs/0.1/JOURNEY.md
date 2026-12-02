@@ -417,3 +417,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** saya sudah tambahkan gambar kolom kiri ghl buatkan agar layoutnya sama seperti gambar tersebut. ada detail 1. ada icon email kalau conversation tersebut email; 2. ada icon bintang di bawah badge pesan; 3. untuk pesan nya itu buatkan text-truncate jadi akhirannya ... jika sudah lewat
 - **Keluaran:** baris percakapan dirombak mengikuti `public/img/kolom-kiri-inbox.png`. Keputusan: V32. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9v — T6 revisi pemilik (V33)
+- **Prompt (verbatim):** revisi. 1. pastikan icon bintang yang ada pada list conversation halaman inbox itu berfungsi; 2. bagian select all itu sesuai dengan gambar yang ketika di select all akan tampil 20 selected kemudian di kanan itu button dropdown yang isinya a) Mark as read b) Mark as unread c) Add star d) Remove star e) Delete conversations. buatkan icon disebelah kiri baru teks nya disebelah kanan dan itu akan tampil ketika button actions diklik.
+- **Keluaran:** bintang baris interaktif; toolbar "N selected" + dropdown Actions dengan aksi hapus (GHL + lokal, dengan konfirmasi). Keputusan: V33, V33-a. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

@@ -804,7 +804,7 @@ test('the bulk action input is validated', function (array $payload) {
 })->with([
     'no ids' => [['ids' => [], 'action' => 'read']],
     'missing ids' => [['action' => 'read']],
-    'unknown action' => [['ids' => ['c1'], 'action' => 'delete']],
+    'unknown action' => [['ids' => ['c1'], 'action' => 'archive']],
     'missing action' => [['ids' => ['c1']]],
     'duplicate ids' => [['ids' => ['c1', 'c1'], 'action' => 'read']],
     'ids not a list of strings' => [['ids' => [['x']], 'action' => 'read']],
@@ -1231,4 +1231,131 @@ test('the list poll json carries the same avatar, envelope and star markup', fun
     $html = inboxJson(route('inbox.index'))->json('items.0.html');
 
     expect($html)->toContain('conversation-item-channel')->toContain('conversation-item-star')->toContain('conversation-avatar-tone-');
+});
+
+test('the toolbar turns into "N selected" with an Actions dropdown that starts hidden', function () {
+    fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect($content)
+        ->toContain('<span id="selectAllText">Select all</span>')
+        ->toMatch('/<span id="selectedText" class="d-none"><span id="selectedCount">0<\/span> selected<\/span>/')
+        ->toMatch('/<div class="dropdown conversation-bulk d-none" id="conversationBulk"/')
+        ->toMatch('/id="conversationBulkButton"[^>]*data-bs-toggle="dropdown"[^>]*>Actions<\/button>/')
+        ->not->toContain('<small class="text-muted"><span id="selectedCount">')
+        ->not->toContain('data-bulk-action="read" title=');
+});
+
+test('the Actions menu has five items with the icon at the left of the text', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    preg_match_all('/data-bulk-action="(\w+)"[^>]*><i class="bx ([\w-]+)"><\/i><span>([^<]+)<\/span>/', $content, $items);
+
+    expect($items[1])->toBe(['read', 'unread', 'star', 'unstar', 'delete'])
+        ->and($items[2])->toBe(['bx-envelope-open', 'bx-envelope', 'bx-star', 'bxs-star', 'bx-trash'])
+        ->and($items[3])->toBe(['Mark as read', 'Mark as unread', 'Add star', 'Remove star', 'Delete conversations'])
+        ->and($content)->toMatch('/class="dropdown-item conversation-bulk-item text-danger" data-bulk-action="delete"/');
+});
+
+test('the delete action carries the text of its confirmation', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))
+        ->assertSee('data-delete-title="Hapus percakapan?"', false)
+        ->assertSee('dihapus permanen dari GoHighLevel dan dari sistem ini', false)
+        ->assertSee('tidak dapat dibatalkan', false);
+});
+
+test('bulk delete removes the conversations in GHL and their local anchors only', function () {
+    Http::fake(['ghl.test/conversations/*' => Http::response(['succeeded' => true])]);
+    Conversation::create(['ghl_conversation_id' => 'c1']);
+    Conversation::create(['ghl_conversation_id' => 'c2']);
+    Conversation::create(['ghl_conversation_id' => 'c3']);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1', 'c2'], 'action' => 'delete'])
+        ->assertOk()->assertExactJson(['updated' => 2, 'failed' => 0]);
+
+    Http::assertSentCount(2);
+    Http::assertSent(fn (Request $request) => $request->method() === 'DELETE' && str_ends_with($request->url(), '/conversations/c1'));
+    Http::assertSent(fn (Request $request) => $request->method() === 'DELETE' && str_ends_with($request->url(), '/conversations/c2'));
+
+    expect(Conversation::pluck('ghl_conversation_id')->all())->toBe(['c3']);
+});
+
+test('deleting a conversation also removes what is stored locally for it', function () {
+    Http::fake(['ghl.test/conversations/*' => Http::response(['succeeded' => true])]);
+    $anchor = Conversation::create(['ghl_conversation_id' => 'c1']);
+    Draft::create(['conversation_id' => $anchor->id, 'content' => ['body' => 'Draf'], 'status' => DraftStatus::Active]);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'delete'])->assertOk();
+
+    expect(Conversation::count())->toBe(0)->and(Draft::count())->toBe(0);
+});
+
+test('a conversation without a local anchor is deleted in GHL as well', function () {
+    Http::fake(['ghl.test/conversations/*' => Http::response(['succeeded' => true])]);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c9'], 'action' => 'delete'])
+        ->assertOk()->assertExactJson(['updated' => 1, 'failed' => 0]);
+
+    Http::assertSent(fn (Request $request) => $request->method() === 'DELETE' && str_ends_with($request->url(), '/conversations/c9'));
+});
+
+test('when GHL refuses to delete one conversation it stays on both sides and is counted as failed', function () {
+    Http::fake([
+        'ghl.test/conversations/c1' => Http::response(['message' => 'Forbidden'], 403),
+        'ghl.test/conversations/c2' => Http::response(['succeeded' => true]),
+    ]);
+    Conversation::create(['ghl_conversation_id' => 'c1']);
+    Conversation::create(['ghl_conversation_id' => 'c2']);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1', 'c2'], 'action' => 'delete'])
+        ->assertOk()->assertExactJson(['updated' => 1, 'failed' => 1]);
+
+    expect(Conversation::pluck('ghl_conversation_id')->all())->toBe(['c1']);
+});
+
+test('a conversation GHL no longer has counts as deleted and its anchor is removed', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response(['message' => 'Not found'], 404)]);
+    Conversation::create(['ghl_conversation_id' => 'c1']);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'delete'])
+        ->assertOk()->assertExactJson(['updated' => 1, 'failed' => 0]);
+
+    expect(Conversation::count())->toBe(0);
+});
+
+test('bulk delete is closed to users without the inbox permission', function () {
+    Conversation::create(['ghl_conversation_id' => 'c1']);
+
+    $this->actingAs(User::factory()->create())->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'delete'])->assertForbidden();
+
+    Http::assertNothingSent();
+    expect(Conversation::count())->toBe(1);
+});
+
+test('the star on a row is a toggle control that shows its state', function () {
+    fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
+    Conversation::create(['ghl_conversation_id' => 'c2', 'is_starred' => true]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $rows = array_values(array_filter(preg_split('/(?=<div class="conversation-row)/', $content), fn (string $part) => str_starts_with($part, '<div class="conversation-row')));
+
+    expect($rows[0])->toContain('data-row-star role="button" tabindex="0" aria-pressed="false" aria-label="Beri bintang"')
+        ->and($rows[1])->toContain('data-row-star role="button" tabindex="0" aria-pressed="true" aria-label="Hapus bintang"')
+        ->and($content)->toContain('data-star-url-template="'.route('inbox.star', '__ID__').'"')
+        ->and($content)->toContain('js/inbox-row-star.js');
+});
+
+test('the row star script toggles through the star route and the click never opens the conversation', function () {
+    $star = file_get_contents(public_path('js/inbox-row-star.js'));
+    $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
+    $selection = file_get_contents(public_path('js/inbox-selection.js'));
+
+    expect($star)->toContain("method: 'PUT'")->toContain('data-star-url-template')->toContain('event.preventDefault()')->toContain('[data-row-star]')
+        ->and($navigation)->toContain("closest('[data-row-star]')")
+        ->and($selection)->toContain('confirmDelete')->toContain("searchParams.delete('conversation')")->toContain('selectedText');
 });

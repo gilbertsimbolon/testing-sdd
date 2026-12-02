@@ -6,7 +6,7 @@
 >
 > **Revisi pemilik (V9):** kerangka tampilan (layout, sidebar, navbar, CSS, responsif) dipindah ke T4. Inbox Gmail dihapus: percakapan hanya dari GHL.
 >
-> **Revisi pemilik (V13–V32, rinci di 08.3):** halaman Conversations memakai sidebar kiri ala GHL (terbuka default 220 px: bar pencarian, menu Inbox, dropdown Daftar Eskalasi; tertutup 56 px: ikon; panah di tengah tepi kanan), lalu kolom daftar (judul "Inbox" + tombol filter dan urutkan, 4 tab ikon; V30–V31; baris dengan avatar inisial, ikon email, dan bintang; V32), thread, dan profil. Tanpa huruf tebal di seluruh halaman (V29). Pencarian lewat Enter (`?q=`) memfilter kolom daftar. Dropdown hasil dan endpoint pencarian terpisah dibatalkan (V22).
+> **Revisi pemilik (V13–V33, rinci di 08.3):** halaman Conversations memakai sidebar kiri ala GHL (terbuka default 220 px: bar pencarian, menu Inbox, dropdown Daftar Eskalasi; tertutup 56 px: ikon; panah di tengah tepi kanan), lalu kolom daftar (judul "Inbox" + tombol filter dan urutkan, 4 tab ikon; V30–V31; baris dengan avatar inisial, ikon email, dan bintang yang dapat diklik; V32–V33; toolbar "N selected" + dropdown Actions termasuk hapus; V33), thread, dan profil. Tanpa huruf tebal di seluruh halaman (V29). Pencarian lewat Enter (`?q=`) memfilter kolom daftar. Dropdown hasil dan endpoint pencarian terpisah dibatalkan (V22).
 
 | | |
 |---|---|

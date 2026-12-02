@@ -529,3 +529,16 @@ Baris daftar: avatar dua inisial berwarna lembut, ikon amplop di sudut avatar un
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji**, termasuk tampilan di peramban (pemotongan "…", posisi amplop dan bintang).
 
 **Usulan pesan komit:** `feat: menyesuaikan baris percakapan inbox dengan layout GHL (ikon email, bintang, teks terpotong)`
+
+### T6 — Revisi pemilik (V33): bintang baris berfungsi dan toolbar Actions
+
+1. **Bintang di baris** dapat diklik: toggle lewat `PUT inbox.star` tanpa memuat ulang dan tanpa membuka percakapan.
+2. **Toolbar:** "Select all" menjadi "N selected"; di kanannya tombol biru **Actions** (dropdown) berisi Mark as read, Mark as unread, Add star, Remove star, dan Delete conversations (ikon di kiri, teks di kanan). **Delete** memakai dialog konfirmasi, menghapus di GHL lalu anchor lokal, dan memuat ulang halaman tanpa `conversation`.
+
+**Berkas dibuat:** `public/js/inbox-row-star.js`. **Diubah:** `app/Services/Ghl/GoHighLevelApiService.php` (`deleteConversation`), `app/Http/Requests/BulkConversationActionRequest.php` (aksi `delete`), `app/Http/Controllers/InboxController.php` (`deleteConversations`), `resources/views/inbox/index.blade.php` (toolbar, skrip), `resources/views/inbox/components/conversation-item.blade.php` (bintang interaktif), `public/js/inbox-selection.js`, `public/js/inbox-navigation.js` (abaikan klik bintang), `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php` (1 tes lama diubah: contoh aksi tidak dikenal `delete` → `archive`; 10 tes baru), SDD `T6/08` dan `T6/SDD.md`.
+
+**Perlu ditinjau (rinci di `KEPUTUSAN.md` V33-a):** penghapusan permanen di GHL sungguhan; cascade menghapus data lokal termasuk kasus eskalasi; semua pengguna ber-izin `inbox` dapat menghapus; endpoint `DELETE /conversations/{id}` dan scope API key belum diuji.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. Uji manual di peramban: klik bintang, pilih beberapa baris lalu Actions, dan **Delete hanya pada percakapan uji**. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: membuat bintang pada baris percakapan berfungsi dan menambahkan menu Actions pada select all`

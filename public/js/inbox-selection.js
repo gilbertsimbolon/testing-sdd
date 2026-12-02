@@ -1,7 +1,8 @@
 /*
  * "Select all" of the conversation list (SDD T6, 08.3): a checkbox per row, a
- * select-all checkbox, and bulk actions (read, unread, star, unstar) that appear
- * once something is selected.
+ * select-all checkbox that turns into "N selected", and an Actions dropdown
+ * (mark as read/unread, add/remove star, delete) that appears once something
+ * is selected. Delete asks for a confirmation first.
  */
 (function () {
     'use strict';
@@ -10,6 +11,8 @@
     var selectAll = document.getElementById('selectAllConversations');
     var bulk = document.getElementById('conversationBulk');
     var counter = document.getElementById('selectedCount');
+    var allText = document.getElementById('selectAllText');
+    var selectedText = document.getElementById('selectedText');
 
     if (!list || !selectAll || !bulk) {
         return;
@@ -34,7 +37,91 @@
         selectAll.indeterminate = chosen.length > 0 && chosen.length < all.length;
         selectAll.disabled = all.length === 0;
         counter.textContent = String(chosen.length);
+        allText.classList.toggle('d-none', chosen.length > 0);
+        selectedText.classList.toggle('d-none', chosen.length === 0);
         bulk.classList.toggle('d-none', chosen.length === 0);
+    }
+
+    function dialogColors() {
+        var dark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
+
+        return { background: dark ? '#2b2c40' : undefined, color: dark ? '#e6e8f5' : undefined };
+    }
+
+    /**
+     * Deleting is permanent (GHL and this system), so it always asks first.
+     * Resolves to true only when the agent confirmed.
+     */
+    function confirmDelete(count) {
+        var title = bulk.getAttribute('data-delete-title');
+        var text = count + ' percakapan dipilih. ' + bulk.getAttribute('data-delete-text');
+
+        if (!window.Swal) {
+            return Promise.resolve(window.confirm(title + '\n\n' + text));
+        }
+
+        return window.Swal.fire(Object.assign({
+            title: title,
+            text: text,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, hapus',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#dc3545',
+        }, dialogColors())).then(function (result) { return result.isConfirmed; });
+    }
+
+    // The agent asked for this change, so reloading is fine here (polling never reloads).
+    function finish(action) {
+        if (action === 'delete') {
+            // The open conversation may be one of the deleted ones.
+            var url = new URL(window.location.href);
+
+            url.searchParams.delete('conversation');
+            window.location.href = url.toString();
+
+            return;
+        }
+
+        window.location.reload();
+    }
+
+    function send(action, ids) {
+        busy = true;
+        bulk.classList.add('opacity-50');
+
+        return fetch(bulk.getAttribute('data-bulk-url'), {
+            method: 'POST',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': csrf,
+            },
+            credentials: 'same-origin',
+            body: JSON.stringify({ ids: ids, action: action }),
+        }).then(function (response) {
+            if (!response.ok) {
+                throw new Error();
+            }
+
+            return response.json();
+        }).then(function (data) {
+            if (action === 'delete' && data.failed > 0 && window.Swal) {
+                return window.Swal.fire(Object.assign({
+                    icon: 'warning',
+                    title: 'Sebagian gagal dihapus',
+                    text: data.updated + ' percakapan terhapus, ' + data.failed + ' gagal. Coba lagi nanti.',
+                }, dialogColors())).then(function () { finish(action); });
+            }
+
+            finish(action);
+        }).catch(function () {
+            /* the selection stays so the agent can try again */
+        }).then(function () {
+            busy = false;
+            bulk.classList.remove('opacity-50');
+        });
     }
 
     selectAll.addEventListener('change', function () {
@@ -56,31 +143,18 @@
             return;
         }
 
-        busy = true;
-        bulk.classList.add('opacity-50');
+        var action = button.getAttribute('data-bulk-action');
 
-        fetch(bulk.getAttribute('data-bulk-url'), {
-            method: 'POST',
-            headers: {
-                'Accept': 'application/json',
-                'Content-Type': 'application/json',
-                'X-Requested-With': 'XMLHttpRequest',
-                'X-CSRF-TOKEN': csrf,
-            },
-            credentials: 'same-origin',
-            body: JSON.stringify({ ids: ids, action: button.getAttribute('data-bulk-action') }),
-        }).then(function (response) {
-            if (!response.ok) {
-                throw new Error();
+        if (action !== 'delete') {
+            send(action, ids);
+
+            return;
+        }
+
+        confirmDelete(ids.length).then(function (confirmed) {
+            if (confirmed) {
+                send(action, ids);
             }
-
-            // The agent asked for this change, so reloading is fine here (polling never reloads).
-            window.location.reload();
-        }).catch(function () {
-            /* the selection stays so the agent can try again */
-        }).then(function () {
-            busy = false;
-            bulk.classList.remove('opacity-50');
         });
     });
 

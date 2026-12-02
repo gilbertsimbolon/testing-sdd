@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 
 class BulkConversationActionRequest extends FormRequest
 {
-    public const ACTIONS = ['read', 'unread', 'star', 'unstar'];
+    public const ACTIONS = ['read', 'unread', 'star', 'unstar', 'delete'];
 
     public const MAX_IDS = 50;
 

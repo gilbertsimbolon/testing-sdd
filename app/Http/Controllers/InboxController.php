@@ -13,9 +13,11 @@ use App\Models\Message;
 use App\Services\Ghl\GoHighLevelApiService;
 use App\Services\Inbox\GhlInboxListService;
 use App\Services\Inbox\InboxConversationService;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Throwable;
 
@@ -129,10 +131,14 @@ class InboxController extends Controller
 
     /**
      * Select-all actions of the list: mark several conversations read, unread,
-     * starred or unstarred in one request.
+     * starred or unstarred, or delete them, in one request.
      */
     public function bulk(BulkConversationActionRequest $request): JsonResponse
     {
+        if ($request->validated('action') === 'delete') {
+            return response()->json($this->deleteConversations($request->validated('ids')));
+        }
+
         ['anchors' => $anchors, 'failed' => $failed] = $this->conversations->anchorsFor($request->validated('ids'));
 
         $changes = match ($request->validated('action')) {
@@ -148,6 +154,45 @@ class InboxController extends Controller
         }
 
         return response()->json(['updated' => $anchors->count(), 'failed' => $failed]);
+    }
+
+    /**
+     * Deletes the conversations in GHL and then their local anchor (which
+     * removes the local messages, drafts, analysis, case and escalations with
+     * it). A conversation GHL no longer has (404) counts as deleted; any other
+     * failure leaves both sides untouched and counts as failed.
+     *
+     * @param  array<int, string>  $ids
+     * @return array{updated: int, failed: int}
+     */
+    private function deleteConversations(array $ids): array
+    {
+        $deleted = 0;
+        $failed = 0;
+
+        foreach ($ids as $id) {
+            $anchor = Conversation::query()->where('ghl_conversation_id', $id)->first();
+
+            if ($anchor !== null) {
+                $this->authorizeConversation($anchor);
+            }
+
+            try {
+                $this->api->deleteConversation($id);
+            } catch (Throwable $e) {
+                if (! ($e instanceof RequestException && $e->response->status() === 404)) {
+                    Log::warning('GHL conversation could not be deleted', ['conversation_id' => $id, 'message' => $e->getMessage()]);
+                    $failed++;
+
+                    continue;
+                }
+            }
+
+            $anchor?->delete();
+            $deleted++;
+        }
+
+        return ['updated' => $deleted, 'failed' => $failed];
     }
 
     public function toggleStar(string $conversation): JsonResponse

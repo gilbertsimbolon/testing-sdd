@@ -53,6 +53,17 @@ class GoHighLevelApiService
     }
 
     /**
+     * Permanently deletes a conversation in GHL. A missing conversation (404)
+     * is thrown like any other failure; the caller decides what that means.
+     *
+     * @return array<string, mixed>
+     */
+    public function deleteConversation(string $id): array
+    {
+        return $this->request('deleteConversation', fn () => $this->conversationsClient()->delete('/conversations/'.$id), ['id' => $id]);
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */

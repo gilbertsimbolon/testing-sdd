@@ -157,6 +157,11 @@
     }
 
     document.addEventListener('click', function (event) {
+        // The star of a row has its own handler (inbox-row-star.js); it must not open the conversation.
+        if (event.target.closest('[data-row-star]')) {
+            return;
+        }
+
         var link = event.target.closest('.conversation-item');
 
         if (link && !event.metaKey && !event.ctrlKey && !event.shiftKey && event.button === 0) {

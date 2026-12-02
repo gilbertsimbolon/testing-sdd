@@ -38,9 +38,9 @@
             <span class="conversation-item-line">
                 <span class="conversation-item-preview text-truncate">{{ $item['preview'] ?: 'Tidak ada pratinjau' }}</span>
                 @if ($item['is_starred'])
-                    <i class="bx bxs-star text-warning conversation-item-star" title="Berbintang" aria-label="Berbintang"></i>
+                    <i class="bx bxs-star text-warning conversation-item-star" data-row-star role="button" tabindex="0" aria-pressed="true" aria-label="Hapus bintang" title="Hapus bintang"></i>
                 @else
-                    <i class="bx bx-star conversation-item-star" aria-hidden="true"></i>
+                    <i class="bx bx-star conversation-item-star" data-row-star role="button" tabindex="0" aria-pressed="false" aria-label="Beri bintang" title="Beri bintang"></i>
                 @endif
             </span>
             @if ($item['has_draft'])
