@@ -1993,3 +1993,43 @@ test('polling the open thread reads one page only', function () {
 
     expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/conversations/c1/messages'))->count())->toBe(1);
 });
+
+test('the stream pushes the list and the messages of the open conversation as server-sent events, then asks to reconnect', function () {
+    config(['inbox.stream_seconds' => 1, 'inbox.stream_tick_seconds' => 1]);
+    fakeInboxGhl();
+
+    $response = $this->actingAs(inboxAgent())->get(route('inbox.stream', ['conversation' => 'c1']));
+
+    $response->assertOk()->assertHeader('Content-Type', 'text/event-stream; charset=utf-8');
+
+    $content = $response->streamedContent();
+
+    expect($content)->toContain("event: list\ndata: ")->toContain('data-conversation-id=')
+        ->toContain("event: messages\ndata: ")->toContain('Mohon bantuannya soal refund')
+        ->toContain("event: reconnect\n");
+});
+
+test('the stream sends an unchanged list only once and needs the inbox permission', function () {
+    config(['inbox.stream_seconds' => 2, 'inbox.stream_tick_seconds' => 1]);
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.stream'))->streamedContent();
+
+    expect(substr_count($content, 'event: list'))->toBe(1);
+
+    $this->actingAs(User::factory()->create())->get(route('inbox.stream'))->assertForbidden();
+});
+
+test('the page offers the stream url unless the stream is switched off, and the script falls back to polling', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertSee('data-stream-url="'.route('inbox.stream').'"', false);
+
+    config(['inbox.stream' => false]);
+    $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertDontSee('data-stream-url', false);
+
+    $script = file_get_contents(public_path('js/inbox-polling.js'));
+
+    expect($script)->toContain('new EventSource(')->toContain("addEventListener('list'")->toContain("addEventListener('messages'")
+        ->toContain('failures >= 3')->toContain('startPolling();');
+});

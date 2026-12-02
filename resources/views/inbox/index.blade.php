@@ -25,6 +25,7 @@
          data-status-url-template="{{ route('inbox.status', '__ID__') }}"
          data-list-poll-url="{{ route('inbox.index', array_filter(['filter' => $filter !== 'all' ? $filter : null, 'q' => $search, 'sort' => $sortQuery])) }}"
          data-messages-poll-url-template="{{ route('inbox.messages', '__ID__') }}"
+         @if (config('inbox.stream') && PHP_SAPI !== 'cli-server') data-stream-url="{{ route('inbox.stream') }}" @endif
          data-active-conversation-id="{{ $activeId }}">
 
         <nav id="inboxRail" class="inbox-rail" aria-label="Alat percakapan">

@@ -699,3 +699,8 @@ Buka tidak menandai read; unread = GHL unread dan belum dibalas; flag lokal tida
 Buka 8 entri terbaru; pesan lama via `/inbox/{id}/older` + skeleton; polling 1 halaman. Berkas: `GhlThreadLoader`, `InboxConversationService`, `InboxController`, `routes/web.php`, `thread.blade.php`, `thread-messages.blade.php` (baru), `inbox-navigation.js`, `app.css`, tes, T6/08, KEPUTUSAN V57. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: memuat thread per potongan kecil dan pesan lama saat menggulir dengan skeleton`
+
+### T6 — Pembaruan langsung dengan SSE (V58)
+`/inbox/stream` + `EventSource` menggantikan polling (polling tetap sebagai cadangan); `config/inbox.php`, `INBOX_STREAM`; tes ditambah. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: memperbarui daftar dan thread secara langsung dengan Server-Sent Events, polling sebagai cadangan`

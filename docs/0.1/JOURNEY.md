@@ -556,3 +556,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** sekarang kita balik ke T6 di kolom tengah. saya rasa max execution time of 30 seocnds ini menyebalkan gimana kalo kita buka chat, jangan langsung menampilkan semua melainkan 1 persatu agar tidak terjadi seperti ini, jadi seperti on scroll tapi tidak ketika gilirannya itu loading, buatkan skeleton screens kaya tadi aja, agar tidak terlalu lama membuka thread conversation
 - **Keluaran:** V57. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ax — T6 SSE (V58)
+- **Prompt (verbatim):** buat menggunakan teknik Server-Sent Events atau WebSockets. bukan seperti yang kamu buat ini
+- **Keluaran:** V58 (SSE; tafsiran dicatat). Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

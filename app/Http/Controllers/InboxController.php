@@ -17,9 +17,11 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class InboxController extends Controller
@@ -54,14 +56,7 @@ class InboxController extends Controller
             : ['items' => collect(), 'nextCursor' => null, 'localPaginator' => null, 'error' => false];
 
         if ($request->expectsJson()) {
-            return response()->json([
-                'items' => $result['items']->map(fn (GhlConversationListItem $item): array => [
-                    'id' => $item->ghlConversationId,
-                    'is_read' => $item->isRead,
-                    'html' => view('inbox.components.conversation-item', ['item' => $item->toArray()])->render(),
-                ])->values(),
-                'nextCursor' => $result['nextCursor'],
-            ]);
+            return response()->json($this->listPayload($result));
         }
 
         return view('inbox.index', array_merge($result, [
@@ -140,6 +135,140 @@ class InboxController extends Controller
     }
 
     /**
+     * Server-Sent Events: pushes the list ("list") and the new messages of the open conversation ("messages")
+     * whenever they change, for about `inbox.stream_seconds`, then asks the browser to reconnect ("reconnect").
+     * GHL has no push for this page, so the server checks GHL every few seconds on behalf of the browser, which
+     * replaces the requests the browser made every few seconds.
+     */
+    public function stream(Request $request): StreamedResponse|Response
+    {
+        if (! $this->ghlConfigured()) {
+            return response()->noContent();
+        }
+
+        $filter = in_array($request->query('filter'), GhlInboxListService::FILTERS, true) ? (string) $request->query('filter') : 'all';
+        $sort = array_key_exists((string) $request->query('sort'), GhlInboxListService::SORTS) ? (string) $request->query('sort') : GhlInboxListService::DEFAULT_SORT;
+        $search = trim((string) $request->query('q', ''));
+        $conversationId = trim((string) $request->query('conversation', ''));
+        $since = $request->integer('since') > 0 ? $request->integer('since') : null;
+        $anchor = null;
+
+        if ($conversationId !== '') {
+            try {
+                $anchor = $this->conversations->resolveAnchor($conversationId);
+            } catch (Throwable) {
+                $anchor = null;
+            }
+
+            if ($anchor !== null) {
+                $this->authorizeConversation($anchor);
+            }
+        }
+
+        // The session is only needed to know who asks; do not hold it while the stream stays open.
+        $request->session()->save();
+
+        return response()->stream(function () use ($filter, $sort, $search, $anchor, $since): void {
+            ignore_user_abort(false);
+            set_time_limit(0);
+
+            // Output buffering (php.ini `output_buffering`) would hold the events back; the test runner keeps its own buffer.
+            while (! app()->runningUnitTests() && ob_get_level() > 0) {
+                ob_end_flush();
+            }
+
+            echo "retry: 2000\n\n";
+            flush();
+
+            $started = time();
+            $listHash = null;
+            $sent = [];
+
+            while (time() - $started < (int) config('inbox.stream_seconds') && ! connection_aborted()) {
+                try {
+                    $result = $this->list->list($filter, $search, null, null, $sort);
+                    $payload = $this->listPayload($result);
+                    $hash = md5((string) json_encode($payload['items']));
+
+                    if (! $result['error'] && $hash !== $listHash) {
+                        $listHash = $hash;
+                        $this->sendEvent('list', $payload);
+                    }
+
+                    if ($anchor !== null) {
+                        $messages = $this->conversations->messages($anchor, $since, 1)
+                            ->reject(fn (Message $message): bool => isset($sent[$message->ghl_message_id]));
+
+                        if ($messages->isNotEmpty()) {
+                            foreach ($messages as $message) {
+                                $sent[$message->ghl_message_id] = true;
+                                $since = max((int) $since, (int) $message->sent_at?->getTimestamp());
+                            }
+
+                            $this->sendEvent('messages', [
+                                'conversation' => $anchor->ghl_conversation_id,
+                                'messages' => $this->messagesPayload($anchor, $messages),
+                            ]);
+                        }
+                    }
+                } catch (Throwable $e) {
+                    Log::warning('Inbox stream tick failed', ['message' => $e->getMessage()]);
+                }
+
+                echo ": ping\n\n";
+                flush();
+                sleep(max(1, (int) config('inbox.stream_tick_seconds')));
+            }
+
+            $this->sendEvent('reconnect', []);
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache, no-store',
+            'X-Accel-Buffering' => 'no',
+            'Connection' => 'keep-alive',
+        ]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function sendEvent(string $event, array $data): void
+    {
+        echo "event: {$event}\ndata: ".json_encode($data)."\n\n";
+        flush();
+    }
+
+    /**
+     * The rows of a list result in the shape polling and the stream both send.
+     *
+     * @param  array<string, mixed>  $result
+     * @return array{items: array<int, array<string, mixed>>, nextCursor: mixed}
+     */
+    private function listPayload(array $result): array
+    {
+        return [
+            'items' => $result['items']->map(fn (GhlConversationListItem $item): array => [
+                'id' => $item->ghlConversationId,
+                'is_read' => $item->isRead,
+                'html' => view('inbox.components.conversation-item', ['item' => $item->toArray()])->render(),
+            ])->values()->all(),
+            'nextCursor' => $result['nextCursor'],
+        ];
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Message>  $messages
+     * @return array<int, array{id: string, html: string}>
+     */
+    private function messagesPayload(Conversation $anchor, $messages): array
+    {
+        return $messages->map(fn (Message $message): array => [
+            'id' => $message->ghl_message_id,
+            'html' => view('inbox.components.message-bubble', ['message' => $message, 'isLastMessage' => true, 'conversation' => $anchor])->render(),
+        ])->values()->all();
+    }
+
+    /**
      * Polling of the open thread: only messages not older than `since`.
      */
     public function messages(Request $request, string $conversation): JsonResponse
@@ -162,10 +291,7 @@ class InboxController extends Controller
 
         return response()->json([
             'success' => true,
-            'messages' => $messages->map(fn (Message $message): array => [
-                'id' => $message->ghl_message_id,
-                'html' => view('inbox.components.message-bubble', ['message' => $message, 'isLastMessage' => true, 'conversation' => $anchor])->render(),
-            ])->values(),
+            'messages' => $this->messagesPayload($anchor, $messages),
         ]);
     }
 
