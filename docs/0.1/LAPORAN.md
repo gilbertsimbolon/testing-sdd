@@ -609,3 +609,8 @@ Thread dibangun ulang mengikuti `kolom-tengah-inbox.png` (header kontak, pemisah
 Header thread kini hanya nama + tiga ikon (bintang, hapus, baca/belum dibaca); email dan dropdown status dihapus. Hapus memakai dialog + `inbox.bulk`. Berkas: `thread.blade.php`, `inbox-navigation.js`, `app.css`, `InboxPageTest.php` (2 tes baru, 2 tes lama disesuaikan karena dropdown status hilang), `T6/08` 8.3, `KEPUTUSAN.md` V39. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menyederhanakan header thread menjadi nama dengan ikon bintang, hapus, dan baca/belum dibaca`
+
+### T6 — Status baca seperti GHL (V40)
+Membuka percakapan kini menandainya dibaca di sistem **dan di GHL** (`unreadCount: 0`); baca/belum dibaca manual dan massal ikut; badge tab Unread berkurang langsung. Berkas: `GoHighLevelApiService` (`updateConversation`), `InboxController` (`syncReadToGhl`), `index.blade.php`, `inbox-navigation.js`, `InboxPageTest.php` (6 tes baru), `T6/08` 8.3, `T5/03`, `KEPUTUSAN.md` V40. **Belum dijalankan/diuji; endpoint GHL belum diuji ke GHL sungguhan.**
+
+**Usulan pesan komit:** `feat: menandai percakapan dibaca saat dibuka dan menyinkronkannya ke GHL`

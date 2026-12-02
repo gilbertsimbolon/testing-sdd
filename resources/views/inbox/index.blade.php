@@ -159,14 +159,14 @@
 
                     @foreach ($tabs as $value => $tab)
                         <li class="conversation-tab-item">
-                            <a class="conversation-tab {{ $filter === $value ? 'active' : '' }}"
+                            <a data-tab="{{ $value }}" class="conversation-tab {{ $filter === $value ? 'active' : '' }}"
                                href="{{ route('inbox.index', array_filter(['filter' => $value !== 'all' ? $value : null, 'q' => $search, 'sort' => $sortQuery])) }}"
                                title="{{ $tab['label'] }}" aria-label="{{ $tab['label'] }}"
                                @if ($filter === $value) aria-current="page" @endif>
                                 <span class="conversation-tab-icon">
                                     <i class="bx {{ $tab['icon'] }}"></i>
                                     @if (($badges[$value] ?? 0) > 0)
-                                        <span class="conversation-tab-badge" title="{{ number_format($badges[$value]) }}">{{ \App\Support\CompactNumber::format($badges[$value]) }}</span>
+                                        <span class="conversation-tab-badge" data-count="{{ $badges[$value] }}" title="{{ number_format($badges[$value]) }}">{{ \App\Support\CompactNumber::format($badges[$value]) }}</span>
                                     @endif
                                 </span>
                                 <span class="conversation-tab-label">{{ $tab['label'] }}</span>

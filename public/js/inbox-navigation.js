@@ -69,10 +69,34 @@
         });
     }
 
+    // The Unread tab badge follows a conversation that turns read or unread (it shows a count, abbreviated like GHL).
+    function shiftUnreadBadge(delta) {
+        var badge = document.querySelector('.conversation-tab[data-tab="unread"] .conversation-tab-badge');
+        var total = badge ? Number(badge.getAttribute('data-count')) : NaN;
+
+        if (!badge || isNaN(total)) {
+            return;
+        }
+
+        total = Math.max(0, total + delta);
+        badge.setAttribute('data-count', String(total));
+        badge.setAttribute('title', total.toLocaleString('en-US'));
+        badge.textContent = total >= 1000 ? (Math.floor(total / 100) / 10).toString().replace(/\.0$/, '') + 'K' : String(total);
+        if (total === 0) {
+            badge.remove();
+        }
+    }
+
     function setRowRead(id, isRead) {
         document.querySelectorAll('.conversation-row').forEach(function (row) {
             if (row.getAttribute('data-conversation-id') !== id) {
                 return;
+            }
+
+            var wasUnread = row.classList.contains('is-unread');
+
+            if (wasUnread === isRead) {
+                shiftUnreadBadge(isRead ? -1 : 1);
             }
 
             row.classList.toggle('is-unread', !isRead);

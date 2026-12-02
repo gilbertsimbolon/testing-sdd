@@ -1595,3 +1595,64 @@ test('the header trash icon deletes the open conversation through the bulk endpo
     expect($script)->toContain('[data-action="delete-conversation"]')->toContain("action: 'delete'")->toContain('data-bulk-url')
         ->toContain("searchParams.delete('conversation')")->toContain('Percakapan gagal dihapus');
 });
+
+test('opening an unread conversation marks it read here and in GHL', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertJsonPath('is_read', true);
+
+    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_read)->toBeTrue();
+
+    Http::assertSent(fn (Request $request) => $request->method() === 'PUT' && $request->url() === 'https://ghl.test/conversations/c1'
+        && $request['unreadCount'] === 0 && $request['locationId'] === 'loc_1');
+});
+
+test('opening a conversation that is already read does not call GHL to update it', function () {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => true]);
+
+    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    Http::assertNotSent(fn (Request $request) => $request->method() === 'PUT');
+});
+
+test('a conversation stays read here when GHL refuses the read update', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1' => fn (Request $request) => $request->method() === 'PUT' ? Http::response(['message' => 'boom'], 500) : Http::response(ghlRow('c1', ['contactId' => 'ct_1']))]);
+
+    $this->actingAs(inboxAgent())->getJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertJsonPath('is_read', true);
+
+    expect(Conversation::where('ghl_conversation_id', 'c1')->sole()->is_read)->toBeTrue();
+});
+
+test('marking read or unread by hand and in bulk is sent to GHL too', function () {
+    fakeInboxGhl();
+    $agent = inboxAgent();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => false]);
+
+    $this->actingAs($agent)->putJson(route('inbox.read.toggle', 'c1'))->assertExactJson(['is_read' => true]);
+    $this->actingAs($agent)->putJson(route('inbox.read.toggle', 'c1'))->assertExactJson(['is_read' => false]);
+    $this->actingAs($agent)->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'read'])->assertOk();
+
+    $sent = Http::recorded(fn (Request $request) => $request->method() === 'PUT')->map(fn ($pair) => $pair[0]['unreadCount'])->all();
+
+    expect($sent)->toBe([0, 1, 0]);
+});
+
+test('starring through the bulk endpoint does not touch the read state in GHL', function () {
+    fakeInboxGhl();
+    Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => false]);
+
+    $this->actingAs(inboxAgent())->postJson(route('inbox.bulk'), ['ids' => ['c1'], 'action' => 'star'])->assertOk();
+
+    Http::assertNotSent(fn (Request $request) => $request->method() === 'PUT' && isset($request['unreadCount']));
+});
+
+test('the unread tab badge follows a conversation that turns read', function () {
+    fakeInboxGhl([ghlRow('c1', ['unreadCount' => 2])], ['ghl.test/conversations/search*' => Http::response(['conversations' => [ghlRow('c1', ['unreadCount' => 2])], 'total' => 5])]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($content)->toContain('data-tab="unread"')->toContain('data-count="5"')
+        ->and($script)->toContain('shiftUnreadBadge(isRead ? -1 : 1)');
+});

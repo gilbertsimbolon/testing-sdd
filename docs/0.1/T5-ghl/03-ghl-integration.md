@@ -93,6 +93,7 @@ apikey, private_integration_token`. `safeBodyPreview()` memotong body menjadi 20
 |---|---|---|---|---|
 | `getConversations($params)` | GET | `/conversations/search` | `locationId`, `limit=20` (di-merge dengan `$params`; T6 memakai `query`, `status`, `sortBy`, `sort`, `startAfterDate`, `startAfter`; V31) | conversations |
 | `getConversation($id)` | GET | `/conversations/{id}` | — (respons tanpa nama, email, dan telepon kontak; V34) | conversations |
+| `updateConversation($id,$payload)` | PUT | `/conversations/{id}` | `locationId` + payload (T6 hanya mengirim `unreadCount`: 0 = dibaca, 1 = belum; V40; **belum diuji ke GHL sungguhan**) | conversations |
 | `deleteConversation($id)` | DELETE | `/conversations/{id}` | — (V33; menghapus permanen; 404 = sudah tidak ada; scope `conversations.write` pada API key belum diuji) | conversations |
 | `getConversationMessages($id,$params)` | GET | `/conversations/{id}/messages` | `$params` | conversations |
 | `getEmailById($emailId)` | GET | `/conversations/messages/email/{emailId}` | — | conversations |

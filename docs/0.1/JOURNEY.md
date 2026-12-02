@@ -461,3 +461,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** pada bagian header thread conversation hanya nama saja tidak perlu email. kemudian icon ada 3, star, delete, read/unread. dan hapus dropdown yang menunggu review dll itu
 - **Keluaran:** header disederhanakan; keputusan V39. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ae — T6 status baca saat dibuka (V40)
+- **Prompt (verbatim):** ada perbaikan yang saya lupa pada kolom kiri. ketika chat atau list nya saya klik dia tidak otomatis menjadi read sama seperti perilaku GHL jadi ketika saya sudah balas atau menandai baru statusnya read
+- **Keluaran:** sinkronisasi status baca ke GHL, badge tab Unread, keputusan V40. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

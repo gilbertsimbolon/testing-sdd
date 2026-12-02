@@ -17,6 +17,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Throwable;
@@ -151,6 +152,10 @@ class InboxController extends Controller
         foreach ($anchors as $anchor) {
             $this->authorizeConversation($anchor);
             $anchor->update($changes);
+
+            if (array_key_exists('is_read', $changes)) {
+                $this->syncReadToGhl($anchor, $changes['is_read']);
+            }
         }
 
         return response()->json(['updated' => $anchors->count(), 'failed' => $failed]);
@@ -195,6 +200,26 @@ class InboxController extends Controller
         return ['updated' => $deleted, 'failed' => $failed];
     }
 
+    /**
+     * Tells GHL the read state the agent set, as GHL itself does when a
+     * conversation is opened (`unreadCount` 0 = read, 1 = unread). GHL being
+     * unreachable never blocks the agent: the local flag stays and the failure
+     * is logged. The cached unread total is dropped so the tab badge follows.
+     */
+    private function syncReadToGhl(Conversation $anchor, bool $isRead): void
+    {
+        if (! $this->ghlConfigured() || blank($anchor->ghl_conversation_id)) {
+            return;
+        }
+
+        try {
+            $this->api->updateConversation((string) $anchor->ghl_conversation_id, ['unreadCount' => $isRead ? 0 : 1]);
+            Cache::forget('ghl_unread_conversations_total');
+        } catch (Throwable $e) {
+            Log::warning('GHL read state could not be updated', ['conversation_id' => $anchor->ghl_conversation_id, 'message' => $e->getMessage()]);
+        }
+    }
+
     public function toggleStar(string $conversation): JsonResponse
     {
         $anchor = $this->anchorOrFail($conversation);
@@ -209,6 +234,7 @@ class InboxController extends Controller
         $anchor = $this->anchorOrFail($conversation);
 
         $anchor->update(['is_read' => ! $anchor->is_read]);
+        $this->syncReadToGhl($anchor, $anchor->is_read);
 
         return response()->json(['is_read' => $anchor->is_read]);
     }
@@ -251,6 +277,7 @@ class InboxController extends Controller
 
         if (! $anchor->is_read) {
             $anchor->update(['is_read' => true]);
+            $this->syncReadToGhl($anchor, true);
         }
 
         return [

@@ -64,6 +64,20 @@ class GoHighLevelApiService
     }
 
     /**
+     * Updates a conversation in GHL; the inbox uses it to set `unreadCount`
+     * (0 = read, 1 = unread) so GHL shows the same read state as this system.
+     *
+     * @param  array<string, mixed>  $payload
+     * @return array<string, mixed>
+     */
+    public function updateConversation(string $id, array $payload): array
+    {
+        $body = ['locationId' => $this->locationId()] + $payload;
+
+        return $this->request('updateConversation', fn () => $this->conversationsClient()->put('/conversations/'.$id, $body), ['id' => $id] + $payload);
+    }
+
+    /**
      * @param  array<string, mixed>  $params
      * @return array<string, mixed>
      */
