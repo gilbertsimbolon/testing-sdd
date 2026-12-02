@@ -37,6 +37,21 @@
         return app.getAttribute('data-active-conversation-id') || '';
     }
 
+    // Frames finish loading after the thread is shown and grow it; for a few seconds (or until the agent scrolls) the thread stays at its end.
+    var keepAtBottomUntil = 0;
+
+    function scrollThreadToBottom(keep) {
+        var messages = document.getElementById('threadMessages');
+
+        if (keep) {
+            keepAtBottomUntil = Date.now() + 4000;
+        }
+
+        if (messages) {
+            messages.scrollTop = messages.scrollHeight;
+        }
+    }
+
     /* Message bodies live in sandboxed same-origin iframes without scripts: fit them to their content. */
     function fitFrames(root) {
         (root || document).querySelectorAll('iframe.message-bubble-frame').forEach(function (frame) {
@@ -46,6 +61,10 @@
 
                     if (doc && doc.documentElement) {
                         frame.style.height = doc.documentElement.scrollHeight + 'px';
+
+                        if (Date.now() < keepAtBottomUntil) {
+                            scrollThreadToBottom(false);
+                        }
                     }
                 } catch (e) { /* cross-origin: keep the default height */ }
             }
@@ -55,13 +74,9 @@
         });
     }
 
-    function scrollThreadToBottom() {
-        var messages = document.getElementById('threadMessages');
-
-        if (messages) {
-            messages.scrollTop = messages.scrollHeight;
-        }
-    }
+    ['wheel', 'touchmove', 'keydown'].forEach(function (name) {
+        threadPanel.addEventListener(name, function () { keepAtBottomUntil = 0; }, { passive: true });
+    });
 
     function markActive(id) {
         document.querySelectorAll('.conversation-row').forEach(function (row) {
@@ -193,7 +208,7 @@
                 markActive(data.conversation_id);
                 setRowRead(data.conversation_id, data.is_read);
                 fitFrames(threadPanel);
-                scrollThreadToBottom();
+                scrollThreadToBottom(true);
                 document.dispatchEvent(new CustomEvent('inbox:thread-loaded', { detail: { id: data.conversation_id } }));
             })
             .catch(function (error) {
@@ -401,5 +416,5 @@
 
     window.history.replaceState({ conversation: activeId() || null }, '', window.location.href);
     fitFrames(threadPanel);
-    scrollThreadToBottom();
+    scrollThreadToBottom(true);
 })();

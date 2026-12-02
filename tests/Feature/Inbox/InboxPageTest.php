@@ -1656,3 +1656,13 @@ test('the unread tab badge follows a conversation that turns read', function () 
     expect($content)->toContain('data-tab="unread"')->toContain('data-count="5"')
         ->and($script)->toContain('shiftUnreadBadge(isRead ? -1 : 1)');
 });
+
+test('thread cards never shrink inside the scrolling thread, avatars are not bold, and the thread follows frames that load late', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($css)->toMatch('/\.message-bubble \{[^}]*flex-shrink: 0;/s')
+        ->and($css)->toMatch('/\.thread-day \{[^}]*flex-shrink: 0;/s')
+        ->and($css)->toMatch('/\.thread-header \.avatar-initial,\s*\.message-bubble \.avatar-initial \{[^}]*font-weight: 500;/s')
+        ->and($script)->toContain('keepAtBottomUntil')->toContain('scrollThreadToBottom(true)')->toContain("['wheel', 'touchmove', 'keydown']");
+});

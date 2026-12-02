@@ -773,6 +773,7 @@ body {
 
 .thread-day {
     display: flex;
+    flex-shrink: 0;
     justify-content: center;
 }
 
@@ -792,6 +793,7 @@ body {
     border: 1px solid var(--app-border-color);
     border-radius: .5rem;
     background-color: var(--app-surface);
+    flex-shrink: 0;
     overflow: hidden;
 }
 
@@ -907,6 +909,7 @@ body {
     border: 1px solid var(--app-border-color);
     border-radius: .5rem;
     background-color: var(--app-surface);
+    flex-shrink: 0;
     overflow: hidden;
 }
 
@@ -1572,4 +1575,13 @@ body {
 
 .conversation-sort-btn:disabled {
     opacity: .4;
+}
+
+/* Avatars in the thread: regular weight and the same text colour as the list (the base avatar is bold and blue). */
+
+.thread-header .avatar-initial,
+.message-bubble .avatar-initial {
+    font-size: .8125rem;
+    font-weight: 500;
+    color: var(--bs-body-color);
 }

@@ -466,3 +466,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** ada perbaikan yang saya lupa pada kolom kiri. ketika chat atau list nya saya klik dia tidak otomatis menjadi read sama seperti perilaku GHL jadi ketika saya sudah balas atau menandai baru statusnya read
 - **Keluaran:** sinkronisasi status baca ke GHL, badge tab Unread, keputusan V40. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9af — T6 perbaikan thread (V41)
+- **Prompt (verbatim):** bagian thread conversationnya itu masih bermasalah tolong coba di fix
+- **Keluaran:** tiga cacat ditemukan dari tinjauan kode dan diperbaiki; gejala pemilik tidak diketahui. Keputusan V41. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

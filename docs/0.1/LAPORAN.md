@@ -614,3 +614,8 @@ Header thread kini hanya nama + tiga ikon (bintang, hapus, baca/belum dibaca); e
 Membuka percakapan kini menandainya dibaca di sistem **dan di GHL** (`unreadCount: 0`); baca/belum dibaca manual dan massal ikut; badge tab Unread berkurang langsung. Berkas: `GoHighLevelApiService` (`updateConversation`), `InboxController` (`syncReadToGhl`), `index.blade.php`, `inbox-navigation.js`, `InboxPageTest.php` (6 tes baru), `T6/08` 8.3, `T5/03`, `KEPUTUSAN.md` V40. **Belum dijalankan/diuji; endpoint GHL belum diuji ke GHL sungguhan.**
 
 **Usulan pesan komit:** `feat: menandai percakapan dibaca saat dibuka dan menyinkronkannya ke GHL`
+
+### T6 — Perbaikan thread (V41)
+Tiga cacat thread diperbaiki dari tinjauan kode (kartu terhimpit, tidak gulir ke pesan terakhir saat iframe lambat, avatar tebal); gejala yang dilaporkan pemilik tidak diketahui sehingga **belum tentu mencakup masalahnya**. Berkas: `app.css`, `inbox-navigation.js`, `InboxPageTest.php` (1 tes), `T6/08`, `KEPUTUSAN.md` V41. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: mencegah kartu pesan terhimpit dan menjaga thread di pesan terakhir`
