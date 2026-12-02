@@ -451,3 +451,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** saya sudah menambahkan gambar kolom tengah GHL. saya ingin layoutnya seperti itu. pastikan skeleton screennya sesuai dengan urutan2 jangan hanya di ats melainkan seperti struktur ketika chatnya dibuka
 - **Keluaran:** thread dan skeleton ditata ulang; keputusan V38. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ac — perbaikan galat V38 (thread.blade.php)
+- **Prompt (verbatim):** Error resources\views\inbox\components\thread.blade.php:1 Call to a member function map() on array (GET /inbox?conversation=pQiSMovmi5DDZKBEnZ0w&filter=unread)
+- **Penyebab:** `Collection::pipe()` mengembalikan hasil closure (array), bukan koleksi, sehingga `->map()` gagal. Galat ini lolos karena tes belum dijalankan.
+- **Perbaikan:** inisial header dihitung dengan `preg_split` + `mb_substr` biasa (sama dengan `message-bubble.blade.php`). Belum dijalankan/diuji.

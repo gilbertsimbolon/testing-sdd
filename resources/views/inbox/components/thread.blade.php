@@ -1,9 +1,7 @@
 @php
     $name = $conversation->contact_name ?: ($conversation->contact_email ?: ($conversation->contact_phone ?: 'Tanpa nama'));
-    $initials = collect(preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY))
-        ->pipe(fn ($words) => $words->count() > 1 ? [$words->first(), $words->last()] : [$words->first()])
-        ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))
-        ->implode('');
+    $nameWords = preg_split('/\s+/u', trim($name), -1, PREG_SPLIT_NO_EMPTY) ?: ['?'];
+    $initials = mb_strtoupper(mb_substr($nameWords[0], 0, 1).(count($nameWords) > 1 ? mb_substr(end($nameWords), 0, 1) : ''));
     $statusLabels = [
         'pending_review' => 'Menunggu review',
         'replied' => 'Dibalas',
