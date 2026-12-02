@@ -485,7 +485,7 @@ test('the profile panel shows the payment history with the receipt number and no
 
     $panel = inboxJson(route('inbox.profile', 'c1'))->json('ai_panel_html');
 
-    expect($panel)->toContain('Content360')->toContain('REC67342')->toContain('USD 49')
+    expect($panel)->toContain('Content360')->toContain('REC67342')->toContain('$49')->not->toContain('USD 49')->toContain('data-copy="REC67342"')->not->toContain('AI Case')
         ->not->toContain('Tidak Tampil')
         ->not->toContain('stripe.com');
 });

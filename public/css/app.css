@@ -1712,3 +1712,26 @@ body {
     display: block;
     margin: .5rem auto;
 }
+
+/* Copyable values in the right panel. */
+
+.copyable {
+    display: inline;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: copy;
+}
+
+.copyable:hover,
+.copyable:focus-visible {
+    text-decoration: underline dotted;
+}
+
+.copyable.is-copied {
+    color: var(--bs-success, #28a745);
+}

@@ -23,6 +23,11 @@ class GhlPaymentService
 
     private const CACHE_SECONDS = 30;
 
+    /**
+     * @var array<string, string>
+     */
+    private const CURRENCY_SYMBOLS = ['USD' => '$', 'EUR' => '€', 'GBP' => '£', 'JPY' => '¥', 'IDR' => 'Rp', 'AUD' => 'A$', 'CAD' => 'CA$', 'SGD' => 'S$', 'MYR' => 'RM', 'INR' => '₹'];
+
     public function __construct(private GoHighLevelApiService $api) {}
 
     /**
@@ -339,7 +344,14 @@ class GhlPaymentService
             return null;
         }
 
-        return filled($currency) ? $currency.' '.$amount : (string) $amount;
+        if (! filled($currency)) {
+            return (string) $amount;
+        }
+
+        $code = strtoupper((string) $currency);
+        $symbol = self::CURRENCY_SYMBOLS[$code] ?? null;
+
+        return $symbol !== null ? $symbol.$amount : $code.' '.$amount;
     }
 
     private function formatPurchaseDate(mixed $value): ?string

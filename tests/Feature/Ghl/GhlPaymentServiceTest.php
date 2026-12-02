@@ -97,7 +97,7 @@ test('a succeeded payment shows the receipt number built from prefix and receipt
         ->and($payment['status'])->toBe('succeeded')
         ->and($payment['type'])->toBe('payment')
         ->and($payment['transaction_id'])->toBe('t1')
-        ->and($payment['formatted_amount'])->toBe('USD 49')
+        ->and($payment['formatted_amount'])->toBe('$49')
         ->and($payment['purchase_date'])->toBe('10 Aug 2026');
 });
 

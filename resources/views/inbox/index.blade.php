@@ -290,4 +290,5 @@
     <script src="{{ asset('js/inbox-row-star.js') }}?v={{ filemtime(public_path('js/inbox-row-star.js')) }}"></script>
     <script src="{{ asset('js/inbox-tabs.js') }}?v={{ filemtime(public_path('js/inbox-tabs.js')) }}"></script>
     <script src="{{ asset('js/inbox-time.js') }}?v={{ filemtime(public_path('js/inbox-time.js')) }}"></script>
+    <script src="{{ asset('js/inbox-copy.js') }}?v={{ filemtime(public_path('js/inbox-copy.js')) }}"></script>
 @endpush
