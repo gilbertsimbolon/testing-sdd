@@ -91,8 +91,9 @@ apikey, private_integration_token`. `safeBodyPreview()` memotong body menjadi 20
 
 | Method di kode | HTTP | URL | Param tetap | `Version` |
 |---|---|---|---|---|
-| `getConversations($params)` | GET | `/conversations/search` | `locationId`, `limit=20` (di-merge dengan `$params`) | conversations |
-| `getConversation($id)` | GET | `/conversations/{id}` | — | conversations |
+| `getConversations($params)` | GET | `/conversations/search` | `locationId`, `limit=20` (di-merge dengan `$params`; T6 memakai `query`, `status`, `sortBy`, `sort`, `startAfterDate`, `startAfter`; V31) | conversations |
+| `getConversation($id)` | GET | `/conversations/{id}` | — (respons tanpa nama, email, dan telepon kontak; V34) | conversations |
+| `deleteConversation($id)` | DELETE | `/conversations/{id}` | — (V33; menghapus permanen; 404 = sudah tidak ada; scope `conversations.write` pada API key belum diuji) | conversations |
 | `getConversationMessages($id,$params)` | GET | `/conversations/{id}/messages` | `$params` | conversations |
 | `getEmailById($emailId)` | GET | `/conversations/messages/email/{emailId}` | — | conversations |
 | `getEmailsById($ids[])` | GET (pool) | `/conversations/messages/email/{id}` | — | conversations |
@@ -140,7 +141,7 @@ Pemakai `GhlPaymentService::getAllPaymentDetails()` (diverifikasi `grep`): `Inbo
   `waiting_agent` (status `PendingReview`), `waiting_customer` (status `Replied`),
   `ai_draft` (punya draft status `Active`/`Regenerated`), `closed`. Filter ini
   berjalan dari tabel anchor (paginate 15, urut `updated_at` desc), lalu tiap
-  anchor di-*refresh live* via `getConversation()` (gagal → item memakai data anchor).
+  anchor di-*refresh live* via `getConversation()` (gagal → item memakai data anchor); nama, email, dan telepon yang kosong dari GHL diisi dari anchor, dan anchor tanpa nama/email diisi sekali dari kontak (V34).
 - Badge unread (`resolveUnreadCount`): `getConversations(limit=1,status=unread)['total']`,
   di-cache 30 detik dengan kunci `ghl_unread_conversations_total`; hanya dihitung untuk
   render halaman penuh, **tidak** untuk polling list / navigasi thread.

@@ -442,3 +442,7 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** kenapa masih tetap harus reload dulu baru hilang dari starred dan malah ketika diklik hapus bintang tetap saja masih hidup ikon bintangnya
 - **Keluaran:** penyebab tidak direproduksi; aset diberi versi, hover bintang tidak kuning, kegagalan terlihat. Keputusan: V37. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9aa — penyelarasan SDD sampai V37
+- **Prompt (verbatim):** sudah mantap. perbaiki T6 untuk bagian kolom kiri yang kita perbaiki ini. agar kita lanjut ke kolom tengah yaitu percakapan
+- **Keluaran:** "perbaiki T6" ditafsirkan sebagai penyelarasan SDD (seperti Langkah 9p dan 9s); kolom daftar disusun ulang dan dilengkapi. Tidak ada perubahan kode.

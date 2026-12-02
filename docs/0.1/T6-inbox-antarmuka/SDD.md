@@ -6,7 +6,7 @@
 >
 > **Revisi pemilik (V9):** kerangka tampilan (layout, sidebar, navbar, CSS, responsif) dipindah ke T4. Inbox Gmail dihapus: percakapan hanya dari GHL.
 >
-> **Revisi pemilik (V13–V36, rinci di 08.3):** halaman Conversations memakai sidebar kiri ala GHL (terbuka default 220 px: bar pencarian, menu Inbox, dropdown Daftar Eskalasi; tertutup 56 px: ikon; panah di tengah tepi kanan), lalu kolom daftar (judul "Inbox" + tombol filter dan urutkan, 4 tab ikon; V30–V31; baris dengan avatar inisial, ikon email, dan bintang yang dapat diklik; V32–V36; toolbar "N selected" + dropdown Actions termasuk hapus; V33), thread, dan profil. Tanpa huruf tebal di seluruh halaman (V29). Pencarian lewat Enter (`?q=`) memfilter kolom daftar. Dropdown hasil dan endpoint pencarian terpisah dibatalkan (V22).
+> **Revisi pemilik (V13–V37, rinci di 08.3):** halaman Conversations memakai sidebar kiri ala GHL (terbuka default 220 px: bar pencarian, menu Inbox, dropdown Daftar Eskalasi; tertutup 56 px: ikon; panah di tengah tepi kanan), lalu kolom daftar (judul "Inbox" + tombol filter dan urutkan, 4 tab ikon; V30–V31; baris dengan avatar inisial, ikon email, dan bintang yang dapat diklik; V32–V37; toolbar "N selected" + dropdown Actions termasuk hapus; V33), thread, dan profil. Tanpa huruf tebal di seluruh halaman (V29). Pencarian lewat Enter (`?q=`) memfilter kolom daftar. Dropdown hasil dan endpoint pencarian terpisah dibatalkan (V22).
 
 | | |
 |---|---|
@@ -17,10 +17,10 @@
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D17 (handler JS mati di `inbox-toolbar.js`) |
 
 ## Yang dibangun
-`InboxController` (menggantikan kerangka dari T4), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter`; view/JS `inbox/index` (mengisi `layouts.app` dari T4, kelas `lockViewport`), `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-composer.js`, `inbox-toolbar.js`, `table-filter.js`. Tampilan Inbox pada < 1200 px berupa **satu panel per layar** (daftar → thread → info) dengan tombol kembali, mengikuti kontrak responsif 02.6.
+`InboxController` (menggantikan kerangka dari T4), `GhlInboxListService` (daftar, filter, urutan), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter`; view/JS `inbox/index` (mengisi `layouts.app` dari T4, kelas `lockViewport`), `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-selection.js` (Select all + Actions), `inbox-row-star.js` (bintang baris), `inbox-tabs.js` (pindah tab tanpa reload), `inbox-time.js`, `inbox-composer.js`, `inbox-toolbar.js`, `table-filter.js`. Tampilan Inbox pada < 1200 px berupa **satu panel per layar** (daftar → thread → info) dengan tombol kembali, mengikuti kontrak responsif 02.6.
 
 ## Selesai bila
-kriteria 08.12 butir 1, 2, 4, 5, 6 lolos pada tahap 1 (butir 3 composer di tahap 2; butir 7 di T10; butir 8–9 di T4).
+kriteria 08.12 butir 1, 2, 4, 5, 6, 10–14 lolos pada tahap 1 (butir 10–14 = kolom daftar, V31–V37; butir 3 composer di tahap 2; butir 7 di T10; butir 8–9 di T4).
 
 ## Tes yang harus ada (Pest, ditulis lebih dulu)
 - Kontrak AJAX `GET /inbox` (`thread_html` + `ai_panel_html`) tanpa memanggil `conversations/search`.
@@ -32,3 +32,4 @@ kriteria 08.12 butir 1, 2, 4, 5, 6 lolos pada tahap 1 (butir 3 composer di tahap
 - Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
 - SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (aturan 3.10).
 - Di luar lingkup fitur ini: jangan diubah.
+- **Kolom daftar (V31–V37):** urutan (`sortBy`/`sort` ke GHL, default tanpa parameter, hanya All/Unread); aksi massal (Mark as read/unread, Add/Remove star, Delete: konfirmasi di skrip, hapus di GHL lalu anchor lokal, 404 = terhapus, gagal = utuh, tanpa izin → 403); baris (dua inisial, amplop untuk email, bintang yang dapat diklik); nama pada filter lokal (nilai kosong dari GHL diisi anchor/kontak); kontrak halaman tab untuk `inbox-tabs.js`; polling berhenti saat pindah tab; aset berversi `?v=`.

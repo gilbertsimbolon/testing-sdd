@@ -455,3 +455,17 @@ Tidak ada perubahan kode. Belum tercermin di SDD karena belum diputuskan: isi fi
 | # | Laporan pemilik | Keputusan / tafsiran agen |
 |---|---|---|
 | V37 | Pemilik: baris masih harus reload dulu baru hilang dari Starred, dan setelah klik hapus bintang ikon bintangnya tetap menyala | **Tidak direproduksi (server tidak berjalan di lingkungan agen); penyebab belum terbukti.** Dari kode: (a) URL aset tanpa versi (`asset('js/...')`), sehingga peramban dapat memakai salinan lama; `inbox-navigation.js` (yang kini memberi tahu daftar saat bintang header dilepas) lama tidak berubah sehingga paling mungkin tertahan, dan gejalanya persis laporan; (b) bintang kosong berubah kuning saat hover, jadi tampak "menyala" selama kursor masih di atasnya; (c) kegagalan permintaan bintang mengembalikan ikon secara senyap. **Perbaikan:** URL aset inbox dan `app.css` diberi `?v=<waktu berkas>`; hover bintang tidak lagi kuning (kuning = berbintang saja); kegagalan kini menampilkan toast dan `console.error`. Bila masih terjadi, perlu: bintang mana yang diklik (di baris atau di header thread) dan pesan galat di konsol peramban. |
+
+### Penyelarasan SDD sampai V37: kolom daftar (kiri) selesai (aturan 3.10)
+
+Pemilik menyatakan kolom kiri sudah mantap dan meminta SDD T6 diselaraskan sebelum lanjut ke kolom tengah (percakapan). Revisi V31–V37 sempat membuat 08.3 menjadi satu paragraf panjang berisi tambalan; bagian kolom daftar disusun ulang menjadi sub-bagian tanpa mengubah isi keputusan.
+
+| Berkas | Bagian yang diubah |
+|---|---|
+| `T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` | 8.3: "Kolom daftar (a), dari atas ke bawah" (judul/filter/urutkan, tab, toolbar, baris), "Filter daftar, tab, dan data item" (+ `is_email`), "Aksi massal dan hapus", "Bintang di baris", "Nama pada filter lokal"; atribut `#inboxApp` (`sort`, `data-list-loading`, `data-list-version`); paragraf "Aset" (`?v=`); kontrak `GET /inbox` (parameter `sort`, halaman tab HTML); polling dan navigasi; 08.12 butir 10–14 |
+| `T6-inbox-antarmuka/SDD.md` | catatan revisi V13–V37; "Yang dibangun" (`GhlInboxListService`, `inbox-selection|row-star|tabs|time.js`); "Selesai bila" (butir 10–14); "Tes yang harus ada" (kolom daftar) |
+| `T5-ghl/03-ghl-integration.md` | tabel endpoint: parameter pencarian T6, `getConversation` tanpa kontak, baris `deleteConversation`; catatan refresh anchor (V34) |
+| `T4-kerangka-antarmuka/02-kerangka-antarmuka.md` | 02.7: kolom (a) memuat filter, urutkan, "N selected" + Actions (V30–V33) |
+| `11-rencana-implementasi.md` | T6: `GhlInboxListService` dan skrip kolom daftar |
+
+Tidak ada perubahan kode. **Belum diputuskan / belum tercermin sebagai keputusan final** (butir terbuka sebelum atau saat T6 dianggap selesai): (1) isi filter lain (assignee, tag, tanggal) dan urutan untuk tab selain All/Unread; (2) penghapusan percakapan: izin khusus hapus, nasib kasus eskalasi lokal (cascade, V33-a), dan endpoint/scope GHL yang belum diuji ke GHL sungguhan; (3) nama parameter urutan GHL (`sortBy`/`sort`, V31) belum diuji; (4) sebab laporan V37 (baris Starred tetap/ikon menyala) tidak terbukti; (5) animasi pada aksi massal Add/Remove star; (6) tampilan < 1200 px belum diuji di peramban; (7) tombol New conversation/Import/My inbox/Views GHL (G56 butir 2); (8) tes lama `the old filter dropdown is gone` (`assertDontSee('Filter percakapan')`) bertentangan dengan `aria-label` tombol filter V30; belum diubah. Berikutnya: kolom tengah (`#threadPanel`).

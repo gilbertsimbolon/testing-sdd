@@ -590,3 +590,9 @@ Laporan pemilik: baris baru hilang dari Starred setelah reload, dan ikon bintang
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`; muat ulang halaman Inbox (kini otomatis mengambil JS/CSS terbaru). Bila masih terjadi, kirim pesan galat konsol dan sebutkan bintang mana yang diklik. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: memberi versi pada aset inbox dan memperjelas kegagalan serta hover pada bintang baris`
+
+### T6 — Penyelarasan SDD sampai V37 (kolom daftar selesai)
+
+Bagian kolom daftar di `T6/08` (8.3) disusun ulang menjadi sub-bagian (judul/filter/urutkan, tab, toolbar, baris, aksi massal dan hapus, bintang, nama pada filter lokal) dan dilengkapi: field `is_email`, atribut `#inboxApp` baru, parameter `sort`, halaman tab HTML, aset berversi, polling, 08.12 butir 10–14. `T6/SDD.md`, `T5/03` (endpoint hapus dan parameter pencarian), `T4/02` 02.7, dan `11-rencana` disesuaikan. Rincian dan butir yang masih terbuka: `KEPUTUSAN.md` ("Penyelarasan SDD sampai V37"). Tidak ada perubahan kode.
+
+**Usulan pesan komit:** `docs: menyelaraskan SDD T6 kolom daftar sampai revisi V37`
