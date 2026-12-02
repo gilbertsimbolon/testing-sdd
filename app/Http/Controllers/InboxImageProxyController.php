@@ -78,7 +78,12 @@ class InboxImageProxyController extends Controller
             abort(404, 'Lampiran tidak dapat diambil dari GoHighLevel.');
         }
 
+        // GHL links often have no file extension, and a download without one is not recognised as a picture.
+        $sniffed = $this->imageType($file['type'], $file['body']);
+        $file['type'] = in_array($file['type'], ['application/octet-stream', 'binary/octet-stream'], true) && $sniffed !== null ? $sniffed : $file['type'];
+
         $name = preg_replace('/[^\w.\- ]+/u', '_', (string) $request->query('name', 'lampiran')) ?: 'lampiran';
+        $name = $this->withExtension($name, $file['type']);
         $inline = $file['type'] === 'application/pdf' && ! $request->boolean('download');
 
         return response($file['body'], 200, [
@@ -205,6 +210,27 @@ class InboxImageProxyController extends Controller
         }
 
         return str_starts_with($location, '/') ? $origin.$location : $origin.'/'.ltrim($location, '/');
+    }
+
+    /**
+     * The file name with the extension of its type when it has none (or a different one for a picture).
+     */
+    private function withExtension(string $name, string $type): string
+    {
+        $extensions = [
+            'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/bmp' => 'bmp',
+            'image/avif' => 'avif', 'application/pdf' => 'pdf', 'application/zip' => 'zip', 'text/plain' => 'txt', 'text/csv' => 'csv',
+        ];
+        $extension = $extensions[$type] ?? null;
+        $current = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+
+        if ($extension === null) {
+            return $name;
+        }
+
+        $same = $current === $extension || ($extension === 'jpg' && $current === 'jpeg');
+
+        return $same || ($current !== '' && ! str_starts_with($type, 'image/')) ? $name : $name.'.'.$extension;
     }
 
     private function placeholder(): Response

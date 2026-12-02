@@ -243,3 +243,18 @@ test('a pdf asked with download=1 is a download, not shown inline', function () 
 
     expect($response->headers->get('Content-Disposition'))->toStartWith('attachment;');
 });
+
+test('a picture downloaded from a link without extension gets the extension of its real type', function (string $declared, string $name, string $expected) {
+    resolvesTo('ghl.test', ['93.184.216.34']);
+    Http::fake(['ghl.test/*' => Http::response(placeholderBytes(), 200, ['Content-Type' => $declared])]);
+    $url = 'https://ghl.test/attachments/3f2a9c';
+
+    $response = test()->actingAs(test()->agent)->get(route('inbox.attachment', ['url' => $url, 'sig' => EmailImageProxy::sign($url), 'name' => $name, 'download' => 1]));
+
+    expect($response->headers->get('Content-Disposition'))->toBe('attachment; filename="'.$expected.'"')
+        ->and($response->headers->get('Content-Type'))->toStartWith('image/png');
+})->with([
+    'png without extension' => ['image/png', '3f2a9c', '3f2a9c.png'],
+    'octet-stream sniffed from the bytes' => ['application/octet-stream', '3f2a9c', '3f2a9c.png'],
+    'already right' => ['image/png', 'foto.png', 'foto.png'],
+]);

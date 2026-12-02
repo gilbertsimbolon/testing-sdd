@@ -576,3 +576,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** sudah tampilkan gambar yang kaya tadi aja yang didownload. diklik langsung download
 - **Keluaran:** V61. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bb — T6 unduhan bukan gambar (V62)
+- **Prompt (verbatim):** dia ga berbentuk gambar ketika di download
+- **Keluaran:** V62. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

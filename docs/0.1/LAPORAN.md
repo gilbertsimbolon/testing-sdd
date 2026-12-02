@@ -719,3 +719,8 @@ CSS `.thread-older` tidak menyusut; tes ditambah. **Belum dijalankan/dilihat di 
 Gambar tetap besar; klik mengunduh lewat `inbox.attachment?download=1`; penampil dihapus; tes diperbarui/ditambah. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: gambar lampiran tetap tampil besar dan mengunduh saat diklik`
+
+### T6 — Unduhan gambar berekstensi benar (V62)
+`withExtension` dan pengenalan `octet-stream` pada `/inbox/attachment`; tes ditambah. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: unduhan lampiran diberi ekstensi sesuai tipe aslinya agar dikenali sebagai gambar`
