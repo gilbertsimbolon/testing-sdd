@@ -619,3 +619,8 @@ Membuka percakapan kini menandainya dibaca di sistem **dan di GHL** (`unreadCoun
 Tiga cacat thread diperbaiki dari tinjauan kode (kartu terhimpit, tidak gulir ke pesan terakhir saat iframe lambat, avatar tebal); gejala yang dilaporkan pemilik tidak diketahui sehingga **belum tentu mencakup masalahnya**. Berkas: `app.css`, `inbox-navigation.js`, `InboxPageTest.php` (1 tes), `T6/08`, `KEPUTUSAN.md` V41. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: mencegah kartu pesan terhimpit dan menjaga thread di pesan terakhir`
+
+### T6 — Membuka thread tidak lagi melewati batas 30 detik (V42)
+Profil (kontak + pembayaran) dipindah ke endpoint tersendiri yang dimuat setelah thread tampil, pesan saat dibuka dibatasi 3 halaman terbaru, dan sinkron baca ke GHL dijalankan setelah respons. Berkas: `InboxController`, `InboxConversationService`, `GhlThreadLoader`, `routes/web.php`, `info-panel-loading.blade.php` (baru), `index.blade.php`, `inbox-navigation.js`, `InboxPageTest.php` (5 tes baru, 3 tes lama dialihkan ke endpoint profil), `T6/08`, `KEPUTUSAN.md` V42. **Belum dijalankan/diuji dan kecepatan sebenarnya belum diukur.**
+
+**Usulan pesan komit:** `perf: memuat profil customer terpisah dari thread dan membatasi pesan saat membuka percakapan`

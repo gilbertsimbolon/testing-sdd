@@ -471,3 +471,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** bagian thread conversationnya itu masih bermasalah tolong coba di fix
 - **Keluaran:** tiga cacat ditemukan dari tinjauan kode dan diperbaiki; gejala pemilik tidak diketahui. Keputusan V41. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ag — T6 batas waktu 30 detik saat membuka thread (V42)
+- **Prompt (verbatim):** saya masih terhambat ketika membuka thread dari list conversation selalu max error time 30 seconds execution tolong optimalkan dan perbaiki agar tidak terjadi seperti itu.
+- **Keluaran:** profil dipisah dari thread, pesan dibatasi, sinkron baca setelah respons; keputusan V42. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

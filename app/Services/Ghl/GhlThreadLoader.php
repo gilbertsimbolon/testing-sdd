@@ -29,9 +29,10 @@ class GhlThreadLoader
 
     /**
      * @param  CarbonInterface|int|null  $sinceTimestamp  messages strictly older than this are skipped
+     * @param  ?int  $maxPages  read at most this many pages (newest first); null reads up to MAX_PAGES
      * @return Collection<int, Message> oldest first
      */
-    public function messages(string $ghlConversationId, CarbonInterface|int|null $sinceTimestamp = null): Collection
+    public function messages(string $ghlConversationId, CarbonInterface|int|null $sinceTimestamp = null, ?int $maxPages = null): Collection
     {
         $since = match (true) {
             $sinceTimestamp instanceof CarbonInterface => $sinceTimestamp,
@@ -43,8 +44,9 @@ class GhlThreadLoader
         $seenEntries = [];
         $seenMessages = [];
         $params = ['limit' => self::PAGE_SIZE];
+        $pageLimit = min(self::MAX_PAGES, max(1, $maxPages ?? self::MAX_PAGES));
 
-        for ($page = 1; $page <= self::MAX_PAGES; $page++) {
+        for ($page = 1; $page <= $pageLimit; $page++) {
             try {
                 $response = $this->api->getConversationMessages($ghlConversationId, $params);
             } catch (Throwable $e) {
@@ -92,10 +94,10 @@ class GhlThreadLoader
                 return $this->sorted($messages);
             }
 
-            if ($page === self::MAX_PAGES) {
-                Log::warning('GHL thread reached the page limit and was truncated', [
+            if ($page === $pageLimit) {
+                Log::warning('GHL thread reached the page limit and older messages were not loaded', [
                     'conversation_id' => $ghlConversationId,
-                    'max_pages' => self::MAX_PAGES,
+                    'max_pages' => $pageLimit,
                 ]);
 
                 break;

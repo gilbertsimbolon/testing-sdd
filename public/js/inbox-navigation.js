@@ -171,6 +171,49 @@
         threadPanel.querySelector('.alert').textContent = message;
     }
 
+    /*
+     * The profile panel (contact + payments) takes several GHL calls, so the thread shows first with a
+     * placeholder and the panel is fetched afterwards. An answer for a conversation that is no longer open is dropped.
+     */
+    var profileRequest = null;
+
+    function loadProfile() {
+        var placeholder = infoBody ? infoBody.querySelector('[data-info-url]') : null;
+
+        if (profileRequest) {
+            profileRequest.abort();
+            profileRequest = null;
+        }
+
+        if (!placeholder) {
+            return;
+        }
+
+        var id = activeId();
+        var controller = new AbortController();
+
+        profileRequest = controller;
+
+        fetch(placeholder.getAttribute('data-info-url'), { headers: headers(), credentials: 'same-origin', cache: 'no-store', signal: controller.signal })
+            .then(function (response) {
+                if ((response.headers.get('Content-Type') || '').indexOf('json') === -1 || !response.ok) {
+                    throw new Error();
+                }
+
+                return response.json();
+            })
+            .then(function (data) {
+                if (id === activeId() && infoBody.contains(placeholder)) {
+                    infoBody.innerHTML = data.ai_panel_html;
+                }
+            })
+            .catch(function (error) {
+                if (error.name !== 'AbortError' && id === activeId() && infoBody.contains(placeholder)) {
+                    infoBody.innerHTML = '<div class="conversations-empty"><i class="bx bx-error-circle"></i><p class="mb-0">Detail profil tidak dapat dimuat.</p></div>';
+                }
+            });
+    }
+
     function openConversation(url, id, push) {
         if (currentRequest) {
             currentRequest.abort();
@@ -208,6 +251,7 @@
                 markActive(data.conversation_id);
                 setRowRead(data.conversation_id, data.is_read);
                 fitFrames(threadPanel);
+                loadProfile();
                 scrollThreadToBottom(true);
                 document.dispatchEvent(new CustomEvent('inbox:thread-loaded', { detail: { id: data.conversation_id } }));
             })
@@ -416,5 +460,6 @@
 
     window.history.replaceState({ conversation: activeId() || null }, '', window.location.href);
     fitFrames(threadPanel);
+    loadProfile();
     scrollThreadToBottom(true);
 })();

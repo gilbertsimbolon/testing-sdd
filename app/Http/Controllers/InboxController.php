@@ -28,6 +28,9 @@ class InboxController extends Controller
 
     private const LOAD_ERROR = 'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.';
 
+    /** Pages of 100 messages read when a thread opens; older ones are not fetched (each page is a GHL call). */
+    private const OPEN_MAX_PAGES = 3;
+
     public function __construct(
         private GhlInboxListService $list,
         private InboxConversationService $conversations,
@@ -85,6 +88,24 @@ class InboxController extends Controller
     public function show(string $conversation): RedirectResponse
     {
         return redirect()->route('inbox.index', ['conversation' => $conversation]);
+    }
+
+    /**
+     * The profile panel of a conversation: the contact and the payments, which
+     * take several GHL calls, so the page asks for them after the thread shows.
+     */
+    public function profile(string $conversation): JsonResponse
+    {
+        $anchor = $this->anchorOrFail($conversation);
+
+        return response()->json([
+            'conversation_id' => $anchor->ghl_conversation_id,
+            'ai_panel_html' => view('inbox.components.info-panel', [
+                'conversation' => $anchor,
+                'contactDetails' => $this->conversations->contactDetails($anchor),
+                'paymentHistory' => $this->conversations->paymentHistory($anchor),
+            ])->render(),
+        ]);
     }
 
     /**
@@ -249,15 +270,17 @@ class InboxController extends Controller
 
         return response()->json([
             'thread_html' => view('inbox.components.thread', $data)->render(),
-            'ai_panel_html' => view('inbox.components.info-panel', $data)->render(),
+            'ai_panel_html' => view('inbox.components.info-panel-loading', $data)->render(),
             'conversation_id' => $data['conversation']->ghl_conversation_id,
             'is_read' => $data['conversation']->is_read,
         ]);
     }
 
     /**
-     * Opening a conversation creates its anchor, marks it read and loads the
-     * thread, the contact and the payments live from GHL.
+     * Opening a conversation creates its anchor, marks it read (GHL is told
+     * after the response) and loads the newest messages live from GHL. The
+     * contact and the payments are slow and not needed to read the thread, so
+     * the profile panel loads them afterwards through `profile()`.
      *
      * @return ?array<string, mixed>
      */
@@ -277,14 +300,12 @@ class InboxController extends Controller
 
         if (! $anchor->is_read) {
             $anchor->update(['is_read' => true]);
-            $this->syncReadToGhl($anchor, true);
+            app()->terminating(fn () => $this->syncReadToGhl($anchor, true));
         }
 
         return [
             'conversation' => $anchor,
-            'messages' => $this->conversations->messages($anchor),
-            'contactDetails' => $this->conversations->contactDetails($anchor),
-            'paymentHistory' => $this->conversations->paymentHistory($anchor),
+            'messages' => $this->conversations->messages($anchor, null, self::OPEN_MAX_PAGES),
             'statuses' => ConversationStatus::cases(),
         ];
     }

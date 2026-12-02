@@ -101,9 +101,9 @@ class InboxConversationService
     /**
      * @return Collection<int, \App\Models\Message>
      */
-    public function messages(Conversation $anchor, ?int $sinceTimestamp = null): Collection
+    public function messages(Conversation $anchor, ?int $sinceTimestamp = null, ?int $maxPages = null): Collection
     {
-        return $this->threads->messages((string) $anchor->ghl_conversation_id, $sinceTimestamp);
+        return $this->threads->messages((string) $anchor->ghl_conversation_id, $sinceTimestamp, $maxPages);
     }
 
     /**

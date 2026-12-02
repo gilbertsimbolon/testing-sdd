@@ -258,7 +258,7 @@
             </div>
             <div class="conversations-panel-body" id="aiPanelBody">
                 @if ($hasActive)
-                    @include('inbox.components.info-panel', $active)
+                    @include('inbox.components.info-panel-loading', $active)
                 @else
                     <div class="conversations-empty">
                         <i class="bx bx-id-card"></i>

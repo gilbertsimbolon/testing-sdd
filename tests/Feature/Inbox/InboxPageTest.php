@@ -257,7 +257,11 @@ test('opening a conversation returns the thread and the profile as json without 
         ->assertJsonPath('is_read', true);
 
     expect($response->json('thread_html'))->toContain('Mohon bantuannya soal refund')->toContain('Baik, kami cek dulu')->toContain('data-message-id="m1"')
-        ->and($response->json('ai_panel_html'))->toContain('budi@example.com')->toContain('Jakarta')->toContain('order_no')->toContain('vip');
+        ->and($response->json('ai_panel_html'))->toContain('data-info-url="'.route('inbox.profile', 'c1').'"')->not->toContain('budi@example.com');
+
+    $profile = inboxJson(route('inbox.profile', 'c1'))->assertOk()->assertJsonPath('conversation_id', 'c1')->json('ai_panel_html');
+
+    expect($profile)->toContain('budi@example.com')->toContain('Jakarta')->toContain('order_no')->toContain('vip');
 
     Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/conversations/search'));
 });
@@ -478,7 +482,7 @@ test('the profile panel shows the payment history with the receipt number and no
         ], ['_id' => 't2', 'status' => 'pending', 'productName' => 'Tidak Tampil']]]),
     ]);
 
-    $panel = inboxJson(route('inbox.index', ['conversation' => 'c1']))->json('ai_panel_html');
+    $panel = inboxJson(route('inbox.profile', 'c1'))->json('ai_panel_html');
 
     expect($panel)->toContain('Content360')->toContain('REC67342')->toContain('USD 49')
         ->not->toContain('Tidak Tampil')
@@ -488,10 +492,11 @@ test('the profile panel shows the payment history with the receipt number and no
 test('a contact that cannot be loaded does not break the thread', function () {
     fakeInboxGhl(extra: ['ghl.test/contacts/ct_1' => Http::response([], 500)]);
 
-    $response = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+    $profile = inboxJson(route('inbox.profile', 'c1'))->assertOk();
 
-    expect($response->json('ai_panel_html'))->toContain('Detail kontak tidak tersedia.')
-        ->and($response->json('thread_html'))->toContain('Mohon bantuannya soal refund');
+    expect($profile->json('ai_panel_html'))->toContain('Detail kontak tidak tersedia.')
+        ->and($thread->json('thread_html'))->toContain('Mohon bantuannya soal refund');
 });
 
 test('the search lives in a sidebar on the left that opens and closes: icon strip, panel with the search bar and an arrow handle', function () {
@@ -1665,4 +1670,49 @@ test('thread cards never shrink inside the scrolling thread, avatars are not bol
         ->and($css)->toMatch('/\.thread-day \{[^}]*flex-shrink: 0;/s')
         ->and($css)->toMatch('/\.thread-header \.avatar-initial,\s*\.message-bubble \.avatar-initial \{[^}]*font-weight: 500;/s')
         ->and($script)->toContain('keepAtBottomUntil')->toContain('scrollThreadToBottom(true)')->toContain("['wheel', 'touchmove', 'keydown']");
+});
+
+test('opening a thread does not wait for the contact or the payments: only the conversation and its messages are loaded', function () {
+    fakeInboxGhl();
+
+    inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/contacts/') || str_contains($request->url(), '/payments/'));
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/c1/messages'));
+});
+
+test('the full page also leaves the profile for later and carries its address', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))->assertOk()
+        ->assertSee('data-info-url="'.route('inbox.profile', 'c1').'"', false)
+        ->assertSee('Mohon bantuannya soal refund');
+
+    Http::assertNotSent(fn (Request $request) => str_contains($request->url(), '/contacts/') || str_contains($request->url(), '/payments/'));
+});
+
+test('a thread opens with the newest pages only, so a very long conversation cannot run out of time', function () {
+    $page = fn (string $last) => Http::response(['messages' => ['lastMessageId' => $last, 'nextPage' => true, 'messages' => [
+        ['id' => 'm'.$last, 'direction' => 'inbound', 'body' => 'Pesan '.$last, 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]]);
+
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => $page('x')]);
+
+    inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk();
+
+    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/conversations/c1/messages'))->count())->toBe(3);
+});
+
+test('the profile endpoint needs the inbox permission and a loadable conversation', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/nope' => Http::response([], 404)]);
+
+    $this->actingAs(User::factory()->create())->getJson(route('inbox.profile', 'c1'))->assertForbidden();
+    inboxJson(route('inbox.profile', 'nope'))->assertStatus(502);
+});
+
+test('the thread script loads the profile after the thread and drops an answer for another conversation', function () {
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+
+    expect($script)->toContain('function loadProfile()')->toContain('data-info-url')->toContain('id === activeId()')
+        ->and(substr_count($script, 'loadProfile();'))->toBe(2);
 });
