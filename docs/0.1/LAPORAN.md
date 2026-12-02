@@ -664,3 +664,8 @@ Riwayat kutipan dapat ditutup; isi pesan dinormalisasi; lampiran gambar tampil b
 Baca/bintang/waktu daftar mengikuti GHL; bintang dikirim ke GHL; "Muat lebih banyak" append tanpa reload. Berkas: `GhlParserService`, `ParsedGhlConversationData`, `GhlConversationListItem`, `GhlInboxListService`, `InboxController`, `index.blade.php`, `inbox-tabs.js`, tes, T6/08, KEPUTUSAN V50. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menyinkronkan baca, bintang, dan waktu daftar dengan GHL serta memuat lebih banyak tanpa reload`
+
+### T6 — Urutan eksplisit dan sinkron terjadwal (V51)
+Urutan terbaru dikirim eksplisit; `ghl:sync-conversations` tiap menit; tes `GhlSyncConversationsCommandTest`, `InboxPageTest` diperbarui. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: mengirim urutan pesan terbaru ke GHL dan menjadwalkan sinkronisasi percakapan tiap menit`

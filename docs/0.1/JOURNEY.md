@@ -521,3 +521,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** kita balik ke kolom kiri terlebih dahulu. saya ingin pesan yang tampil di sistem ini sama dengan yang tampil di ghl saya lihat, belum tersinkronisasi. 2. ketika muat lebih banyak saya tidak ingin reload dan malah mengganggu pesan yang sedang dibuka.
 - **Keluaran:** V50. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9aq — T6 daftar tertinggal dan cron (V51)
+- **Prompt (verbatim):** di sistem yang tampil mentok di 30 Nov, sedangkan yang di GHL sudah sampai di hari ini dan detik ini juga. buatkan cron jobs dibelakang layar saja agar real time
+- **Keluaran:** V51. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

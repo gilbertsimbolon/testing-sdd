@@ -103,7 +103,7 @@ class GhlInboxListService
 
         $sortBy = null;
 
-        if ($sort !== self::DEFAULT_SORT && in_array($filter, self::SORTABLE_FILTERS, true)) {
+        if (in_array($filter, self::SORTABLE_FILTERS, true)) {
             $sortBy = self::SORTS[$sort]['sortBy'];
             $params['sortBy'] = $sortBy;
             $params['sort'] = self::SORTS[$sort]['sort'];
@@ -148,7 +148,7 @@ class GhlInboxListService
         $last = $rows !== [] ? end($rows) : null;
         $cursorDate = $sortBy === 'last_manual_message_date'
             ? ($last['lastManualMessageDate'] ?? $last['dateUpdated'] ?? null)
-            : ($last['dateUpdated'] ?? null);
+            : ($last['lastMessageDate'] ?? $last['dateUpdated'] ?? null);
 
         $nextCursor = count($rows) >= self::PAGE_SIZE && is_array($last) && isset($last['id'])
             ? ['startAfterDate' => $cursorDate, 'startAfter' => (string) $last['id']]

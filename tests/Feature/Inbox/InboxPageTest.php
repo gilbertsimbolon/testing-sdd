@@ -1069,13 +1069,13 @@ test('the list column has a sort button after the filter button with the four so
         ->assertSeeInOrder(['id="conversationFilterButton"', 'id="conversationSortButton"', 'class="conversation-tabs"'], false);
 });
 
-test('the default sort sends no sort parameters to GHL', function () {
+test('the default sort is sent to GHL explicitly: newest message first', function () {
     fakeInboxGhl();
 
     $this->actingAs(inboxAgent())->get(route('inbox.index'))->assertOk();
 
     Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['limit'] ?? null) === '20');
-    Http::assertNotSent(fn (Request $request) => array_key_exists('sortBy', ghlQuery($request)) || array_key_exists('sort', ghlQuery($request)));
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['sortBy'] ?? null) === 'last_message_date' && (ghlQuery($request)['sort'] ?? null) === 'desc');
 });
 
 test('each sort choice is sent to GHL as its sort field and direction', function (string $choice, string $sortBy, string $direction) {
@@ -1098,7 +1098,7 @@ test('an unknown sort value falls back to the default order', function () {
     $this->actingAs(inboxAgent())->get(route('inbox.index', ['sort' => 'random']))->assertOk();
 
     Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['limit'] ?? null) === '20');
-    Http::assertNotSent(fn (Request $request) => array_key_exists('sortBy', ghlQuery($request)) || array_key_exists('sort', ghlQuery($request)));
+    Http::assertSent(fn (Request $request) => str_contains($request->url(), '/conversations/search') && (ghlQuery($request)['sortBy'] ?? null) === 'last_message_date' && (ghlQuery($request)['sort'] ?? null) === 'desc');
 });
 
 test('the unread tab is sorted too and the polling list follows the sort', function () {
@@ -1915,4 +1915,13 @@ test('load more is appended in place by the script instead of following the link
     $script = file_get_contents(public_path('js/inbox-tabs.js'));
 
     expect($script)->toContain("closest('[data-load-more]')")->toContain('insertBefore(document.importNode(row, true), more)');
+});
+
+test('the load-more cursor follows the last message date, the field GHL sorts the list by', function () {
+    $rows = array_map(fn (int $i) => ghlRow("c{$i}", ['dateUpdated' => '2026-08-20T10:00:00Z', 'lastMessageDate' => '2026-08-16T10:00:00Z']), range(1, 20));
+    fakeInboxGhl($rows);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+
+    expect($content)->toContain(e(route('inbox.index', ['startAfterDate' => '2026-08-16T10:00:00Z', 'startAfter' => 'c20'])));
 });
