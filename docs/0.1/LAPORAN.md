@@ -649,3 +649,8 @@ Email yang tidak terbaca tetap tampil sebagai placeholder, dan thread memberi ta
 Tangkapan layar GHL tidak cukup untuk menentukan pesan mana yang tidak terambil, jadi ditambahkan `php artisan ghl:thread-report {id}` (berkas: `GhlThreadReportCommand`, `GhlThreadLoader` dua metode menjadi publik, `InboxPageTest.php` 1 tes, `T6/08`, `KEPUTUSAN.md` V47). **Belum dijalankan/diuji.** Keluarannya diperlukan dari pemilik untuk langkah perbaikan berikutnya.
 
 **Usulan pesan komit:** `feat: menambahkan perintah ghl:thread-report untuk membandingkan thread GHL dan inbox`
+
+### T6 — Area gulir isi pesan kecil (V48)
+Tinggi iframe isi pesan kini mengikuti isi (diukur dari elemen akar, diikuti `ResizeObserver`, tanpa scrollbar iframe). Berkas: `inbox-navigation.js`, `message-bubble.blade.php`, `app.css`, `InboxPageTest.php` (1 tes), `T6/08`, `KEPUTUSAN.md` V48. **Belum dijalankan/diuji di peramban.**
+
+**Usulan pesan komit:** `fix: menyesuaikan tinggi iframe isi pesan dengan isinya agar tidak ada area gulir kecil`

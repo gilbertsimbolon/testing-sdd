@@ -1829,3 +1829,18 @@ test('the thread report lists every entry GHL returns and what the inbox shows f
         ->doesntExpectOutputToContain('Rahasia isi pesan')
         ->assertSuccessful();
 });
+
+test('message frames are fitted to their content and keep following it, so a body never gets a small scroll area of its own', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => '<p>Isi <b>HTML</b></p>', 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]])]);
+
+    $content = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($content)->toContain('class="message-bubble-frame" scrolling="no"')
+        ->and($script)->toContain('documentElement.getBoundingClientRect().height')->toContain('ResizeObserver')->toContain("[150, 600, 1500, 3500]")
+        ->toContain("removeAttribute('data-fitted')")
+        ->and($css)->toMatch('/\.message-bubble-frame \{\s*overflow: hidden;/');
+});

@@ -1637,3 +1637,7 @@ body {
     padding: .5rem .75rem;
     font-size: .875rem;
 }
+
+.message-bubble-frame {
+    overflow: hidden;
+}

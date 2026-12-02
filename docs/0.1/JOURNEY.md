@@ -506,3 +506,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** ParseError resources\views\inbox\components\thread.blade.php:55 syntax error, unexpected token "endif", expecting end of file (GET /inbox?conversation=6kPYQuXpAsbZSTssGf2d&filter=unread)
 - **Penyebab:** `@if` ditulis tepat setelah huruf (`GoHighLevel@if ...`); Blade hanya mengenali direktif yang tidak menempel pada kata, sehingga `@if` itu tercetak apa adanya sedangkan `@endif`-nya tetap dikompilasi dan menjadi `endif` tanpa pasangan.
 - **Perbaikan:** teks pemberitahuan dihitung di blok `@php` dan dicetak dengan `{{ }}`. Belum dijalankan/diuji.
+
+### Langkah 9an — T6 area gulir kecil (V48)
+- **Prompt (verbatim):** sudah bisa mengambil tapi area scrollablenya itu kecil sekali.
+- **Keluaran:** pengukuran tinggi iframe diperbaiki; keputusan V48. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

@@ -72,12 +72,12 @@
         @endif
 
         @if ($mainSrcdoc !== null)
-            <iframe class="message-bubble-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+            <iframe class="message-bubble-frame" scrolling="no" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                     srcdoc="{{ $mainSrcdoc }}" title="Isi pesan" loading="lazy"></iframe>
             @if ($quotedSrcdoc !== null)
                 <details class="message-bubble-quoted">
                     <summary>Tampilkan riwayat sebelumnya</summary>
-                    <iframe class="message-bubble-frame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+                    <iframe class="message-bubble-frame" scrolling="no" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
                             srcdoc="{{ $quotedSrcdoc }}" title="Riwayat pesan" loading="lazy"></iframe>
                 </details>
             @endif

@@ -52,15 +52,35 @@
         }
     }
 
-    /* Message bodies live in sandboxed same-origin iframes without scripts: fit them to their content. */
+    /*
+     * Message bodies live in sandboxed same-origin iframes without scripts. Each frame is made as tall as its
+     * content so the thread itself scrolls and the frame has no small scroll area of its own. The content grows
+     * after the load event (images, fonts), so the height is also followed by a ResizeObserver and re-measured
+     * a few times while the page settles.
+     */
     function fitFrames(root) {
         (root || document).querySelectorAll('iframe.message-bubble-frame').forEach(function (frame) {
+            if (frame.hasAttribute('data-fitted') && typeof frame.fitNow === 'function') {
+                frame.fitNow();
+
+                return;
+            }
+
+            frame.setAttribute('data-fitted', '1');
+
             function fit() {
                 try {
                     var doc = frame.contentDocument;
 
-                    if (doc && doc.documentElement) {
-                        frame.style.height = doc.documentElement.scrollHeight + 'px';
+                    if (!doc || !doc.documentElement || !doc.body || frame.offsetParent === null) {
+                        return;
+                    }
+
+                    // The root element's own box is the content height; scrollHeight would never go below the frame's height.
+                    var height = Math.ceil(doc.documentElement.getBoundingClientRect().height);
+
+                    if (height > 0 && Math.abs(height - frame.clientHeight) > 1) {
+                        frame.style.height = height + 'px';
 
                         if (Date.now() < keepAtBottomUntil) {
                             scrollThreadToBottom(false);
@@ -69,7 +89,18 @@
                 } catch (e) { /* cross-origin: keep the default height */ }
             }
 
-            frame.addEventListener('load', fit);
+            frame.fitNow = fit;
+            frame.addEventListener('load', function () {
+                fit();
+
+                try {
+                    if (window.ResizeObserver && frame.contentDocument) {
+                        new window.ResizeObserver(fit).observe(frame.contentDocument.documentElement);
+                    }
+                } catch (e) { /* no observer: the timers below still re-measure */ }
+
+                [150, 600, 1500, 3500].forEach(function (delay) { window.setTimeout(fit, delay); });
+            });
             fit();
         });
     }
@@ -478,7 +509,11 @@
         modal.querySelector('.modal-title').textContent = bubble.querySelector('.message-bubble-subject').textContent;
         head.classList.add('message-modal-head');
         content.removeAttribute('hidden');
-        content.querySelectorAll('iframe').forEach(function (frame) { frame.removeAttribute('loading'); });
+        content.querySelectorAll('iframe').forEach(function (frame) {
+            frame.removeAttribute('loading');
+            frame.removeAttribute('data-fitted');
+            frame.style.height = '';
+        });
         body.replaceChildren(head, content);
         window.bootstrap.Modal.getOrCreateInstance(modal).show();
     }
