@@ -616,3 +616,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** untuk T9 langsung eksekusi rubah dulu namanya menjadi T8
 - **Keluaran:** V69 (tahap 1; sisanya ditunda). Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bj — seed template Billing (V70)
+- **Prompt (verbatim):** buatkan 1 seed untuk masalah Billing yang menangani refund, cancel, dll
+- **Keluaran:** V70. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)
