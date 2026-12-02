@@ -1712,6 +1712,10 @@ body {
 /* Older messages of a thread: a skeleton shows only while they load, a small retry when they could not. */
 
 .thread-older {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    gap: .75rem;
     min-height: 1px;
 }
 
@@ -1722,6 +1726,10 @@ body {
 
 .thread-older.is-loading .thread-skeleton-card {
     display: block;
+}
+
+.thread-older .thread-skeleton-card {
+    flex-shrink: 0;
 }
 
 .thread-older.is-error .thread-older-retry {

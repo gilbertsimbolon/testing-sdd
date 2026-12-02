@@ -704,3 +704,8 @@ Buka 8 entri terbaru; pesan lama via `/inbox/{id}/older` + skeleton; polling 1 h
 `/inbox/stream` + `EventSource` menggantikan polling (polling tetap sebagai cadangan); `config/inbox.php`, `INBOX_STREAM`; tes ditambah. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: memperbarui daftar dan thread secara langsung dengan Server-Sent Events, polling sebagai cadangan`
+
+### T6 — Skeleton pesan lama tidak menimpa (V59)
+CSS `.thread-older` tidak menyusut; tes ditambah. **Belum dijalankan/dilihat di browser.**
+
+**Usulan pesan komit:** `fix: skeleton pesan lama tidak lagi menimpa pesan di bawahnya`

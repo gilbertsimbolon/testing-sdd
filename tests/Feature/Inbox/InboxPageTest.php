@@ -2033,3 +2033,9 @@ test('the page offers the stream url unless the stream is switched off, and the 
     expect($script)->toContain('new EventSource(')->toContain("addEventListener('list'")->toContain("addEventListener('messages'")
         ->toContain('failures >= 3')->toContain('startPolling();');
 });
+
+test('the older-messages skeleton cannot shrink into the messages: it keeps its own height in the column', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.thread-older \{[^}]*flex-shrink: 0;[^}]*\}/')->toMatch('/\.thread-older \.thread-skeleton-card \{[^}]*flex-shrink: 0;/');
+});

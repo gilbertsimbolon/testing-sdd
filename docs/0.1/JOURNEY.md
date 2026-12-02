@@ -561,3 +561,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** buat menggunakan teknik Server-Sent Events atau WebSockets. bukan seperti yang kamu buat ini
 - **Keluaran:** V58 (SSE; tafsiran dicatat). Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ay — T6 skeleton menimpa (V59)
+- **Prompt (verbatim):** animasinya skeleton sama yang sudah ada saling menimpa
+- **Keluaran:** V59. Belum dijalankan/dilihat di browser.
+- **Pengujian lokal / review manual:** (diisi pemilik)
