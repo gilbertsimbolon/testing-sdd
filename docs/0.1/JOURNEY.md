@@ -412,3 +412,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** pada bagian header kolom kiri buatkan juga fitur urutkan buatkan ikonnya ketika di klik akan muncul 4 bagian. Latest - All Messages, Oldest - All Messages, Latest - Manual Messages, dan Oldest - Manual Messages
 - **Keluaran:** tombol urutkan + 4 pilihan, `sort` dikirim ke GHL; hanya tab All/Unread. Keputusan: V31. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9u — T6 revisi pemilik (V32)
+- **Prompt (verbatim):** saya sudah tambahkan gambar kolom kiri ghl buatkan agar layoutnya sama seperti gambar tersebut. ada detail 1. ada icon email kalau conversation tersebut email; 2. ada icon bintang di bawah badge pesan; 3. untuk pesan nya itu buatkan text-truncate jadi akhirannya ... jika sudah lewat
+- **Keluaran:** baris percakapan dirombak mengikuti `public/img/kolom-kiri-inbox.png`. Keputusan: V32. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

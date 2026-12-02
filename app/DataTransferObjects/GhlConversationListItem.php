@@ -22,6 +22,7 @@ final readonly class GhlConversationListItem
         public ConversationStatus $status,
         public bool $hasDraft,
         public int $unreadCount,
+        public bool $isEmail = false,
     ) {}
 
     /**
@@ -43,6 +44,7 @@ final readonly class GhlConversationListItem
             status: $anchor?->status ?? ConversationStatus::PendingReview,
             hasDraft: (bool) $anchor?->getAttribute('has_draft'),
             unreadCount: $data->unreadCount,
+            isEmail: $data->channelSlug() === 'email',
         );
     }
 
@@ -66,6 +68,7 @@ final readonly class GhlConversationListItem
             'status' => $this->status->value,
             'has_draft' => $this->hasDraft,
             'unread_count' => $this->unreadCount,
+            'is_email' => $this->isEmail,
         ];
     }
 }

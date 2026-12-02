@@ -517,3 +517,15 @@ Tombol urutkan (ikon `bx-sort`) di header kolom Inbox, di kanan tombol filter, d
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menambahkan fitur urutkan pada daftar percakapan inbox`
+
+### T6 — Revisi pemilik (V32): baris percakapan mengikuti gambar kolom kiri GHL
+
+Baris daftar: avatar dua inisial berwarna lembut, ikon amplop di sudut avatar untuk percakapan email, badge jumlah persegi membulat, cuplikan pesan terpotong "…", bintang (garis/penuh) di kanan baris cuplikan tepat di bawah badge, baris aktif bergaris primer. Acuan: `public/img/kolom-kiri-inbox.png`.
+
+**Berkas diubah:** `app/DataTransferObjects/GhlConversationListItem.php` (`isEmail`, `is_email`), `resources/views/inbox/components/conversation-item.blade.php`, `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php` (1 tes lama diperbarui, 7 tes baru, beberapa memakai dataset), SDD `T6/08` (8.3) dan `T6/SDD.md`.
+
+**Asumsi dan yang tidak diikuti dari gambar:** lihat `KEPUTUSAN.md` V32 (bintang belum dapat diklik; nama tidak tebal sesuai V29; toolbar "20 selected/Actions" belum diubah).
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji**, termasuk tampilan di peramban (pemotongan "…", posisi amplop dan bintang).
+
+**Usulan pesan komit:** `feat: menyesuaikan baris percakapan inbox dengan layout GHL (ikon email, bintang, teks terpotong)`

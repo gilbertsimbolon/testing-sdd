@@ -866,7 +866,7 @@ test('the unread badge sits right beside the time', function () {
     fakeInboxGhl([ghlRow('c1', ['unreadCount' => 3])]);
 
     expect($this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent())
-        ->toMatch('/<span class="conversation-item-aside">\s*<time[^>]*data-conversation-time>[^<]*<\/time>\s*<span class="badge bg-primary rounded-pill conversation-item-badge\s*">3<\/span>\s*<\/span>/');
+        ->toMatch('/<span class="conversation-item-aside">\s*<time[^>]*data-conversation-time>[^<]*<\/time>\s*<span class="badge bg-primary conversation-item-badge\s*">3<\/span>\s*<\/span>/');
 });
 
 test('the badge on a row uses the compact K format as well', function () {
@@ -1157,3 +1157,78 @@ test('the sort button is enabled on the all and unread tabs', function (string $
 
     expect($content)->not->toMatch('/id="conversationSortButton"[^>]*disabled/');
 })->with(['all', 'unread']);
+
+test('an email conversation shows a small envelope on its avatar and other channels do not', function () {
+    fakeInboxGhl([
+        ghlRow('c1', ['lastMessageType' => 'TYPE_EMAIL']),
+        ghlRow('c2', ['lastMessageType' => 'TYPE_WHATSAPP']),
+    ]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $rows = preg_split('/(?=<div class="conversation-row)/', $content, -1, PREG_SPLIT_NO_EMPTY);
+    $rows = array_values(array_filter($rows, fn (string $part) => str_starts_with($part, '<div class="conversation-row')));
+
+    expect($rows)->toHaveCount(2)
+        ->and($rows[0])->toMatch('/<span class="conversation-item-avatar">.*?<span class="conversation-item-channel" title="Email"[^>]*><i class="bx bx-envelope"><\/i><\/span>/s')
+        ->and($rows[1])->not->toContain('conversation-item-channel');
+});
+
+test('an email conversation kept only as an anchor still shows the envelope', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response([], 500)]);
+    Conversation::create(['ghl_conversation_id' => 'c1', 'contact_name' => 'Nama Tersimpan', 'is_starred' => true, 'channel' => 'email']);
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred']))->assertSee('conversation-item-channel', false);
+});
+
+test('the avatar shows two initials: the first letters of the first and the last word of the name', function (string $name, string $initials) {
+    fakeInboxGhl([ghlRow('c1', ['contactName' => $name])]);
+
+    expect($this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent())
+        ->toMatch('/<span class="avatar-initial conversation-avatar-tone-[0-3]">'.$initials.'<\/span>/');
+})->with([
+    'two words' => ['Ben Jones', 'BJ'],
+    'three words' => ['Kim Anne Caron', 'KC'],
+    'one word' => ['Brooks', 'B'],
+    'lowercase' => ['kayla switzer', 'KS'],
+]);
+
+test('the star sits under the badge on the preview line: outline when not starred and filled when starred', function () {
+    fakeInboxGhl([ghlRow('c1'), ghlRow('c2')]);
+    Conversation::create(['ghl_conversation_id' => 'c2', 'is_starred' => true]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $rows = array_values(array_filter(preg_split('/(?=<div class="conversation-row)/', $content), fn (string $part) => str_starts_with($part, '<div class="conversation-row')));
+
+    expect($rows[0])->toMatch('/<span class="conversation-item-line">\s*<span class="conversation-item-preview text-truncate">[^<]*<\/span>\s*<i class="bx bx-star conversation-item-star"/')
+        ->and($rows[0])->not->toContain('bxs-star')
+        ->and($rows[1])->toMatch('/<span class="conversation-item-preview text-truncate">[^<]*<\/span>\s*<i class="bx bxs-star text-warning conversation-item-star"/');
+});
+
+test('the preview is cut with an ellipsis inside the row and the AI draft badge keeps its own line', function () {
+    fakeInboxGhl([ghlRow('c1', ['lastMessageBody' => str_repeat('Black Friday Extended! ', 20)])]);
+    $anchor = Conversation::create(['ghl_conversation_id' => 'c1', 'is_read' => true]);
+    Draft::create(['conversation_id' => $anchor->id, 'content' => ['body' => 'Draf'], 'status' => DraftStatus::Active]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index'))->getContent();
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($content)->toContain('conversation-item-preview text-truncate')
+        ->and($content)->toMatch('/<\/span>\s*<span class="conversation-item-meta">\s*<span class="badge bg-label-info">Draf AI<\/span>/')
+        ->and($css)->toMatch('/\.conversation-item-preview \{[^}]*display: block;[^}]*min-width: 0;/s')
+        ->and($css)->toMatch('/\.conversation-item-line \{[^}]*display: flex;[^}]*justify-content: space-between;/s');
+});
+
+test('the unread badge is a rounded square and a dot stays round', function () {
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($css)->toMatch('/\.conversation-item-badge \{[^}]*border-radius: \.25rem;/s')
+        ->and($css)->toMatch('/\.conversation-item-badge\.is-dot \{[^}]*border-radius: 50%;/s');
+});
+
+test('the list poll json carries the same avatar, envelope and star markup', function () {
+    fakeInboxGhl([ghlRow('c1', ['lastMessageType' => 'TYPE_EMAIL'])]);
+
+    $html = inboxJson(route('inbox.index'))->json('items.0.html');
+
+    expect($html)->toContain('conversation-item-channel')->toContain('conversation-item-star')->toContain('conversation-avatar-tone-');
+});
