@@ -665,7 +665,7 @@ Baca/bintang/waktu daftar mengikuti GHL; bintang dikirim ke GHL; "Muat lebih ban
 
 **Usulan pesan komit:** `feat: menyinkronkan baca, bintang, dan waktu daftar dengan GHL serta memuat lebih banyak tanpa reload`
 
-### T6 — Urutan eksplisit dan sinkron terjadwal (V51)
-Urutan terbaru dikirim eksplisit; `ghl:sync-conversations` tiap menit; tes `GhlSyncConversationsCommandTest`, `InboxPageTest` diperbarui. **Belum dijalankan/diuji.**
+### T6 — Urutan daftar eksplisit (V51)
+Urutan terbaru dikirim eksplisit ke GHL; cron sinkronisasi dibatalkan pemilik. Tes `InboxPageTest` diperbarui. **Belum dijalankan/diuji.**
 
-**Usulan pesan komit:** `fix: mengirim urutan pesan terbaru ke GHL dan menjadwalkan sinkronisasi percakapan tiap menit`
+**Usulan pesan komit:** `fix: mengirim urutan pesan terbaru ke GHL secara eksplisit`
