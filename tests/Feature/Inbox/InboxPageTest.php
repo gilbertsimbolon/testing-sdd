@@ -2040,3 +2040,39 @@ test('the older-messages skeleton cannot shrink into the messages: it keeps its 
 
     expect($css)->toMatch('/\.thread-older \{[^}]*flex-shrink: 0;[^}]*\}/')->toMatch('/\.thread-older \.thread-skeleton-card \{[^}]*flex-shrink: 0;/');
 });
+
+test('the thread header escalation icon opens a modal listing the enabled templates as buttons', function () {
+    fakeInboxGhl();
+
+    Escalation::create(['name' => 'Refund', 'key' => 'refund', 'enabled' => true, 'sort_order' => 1]);
+    Escalation::create(['name' => 'Nonaktif', 'key' => 'nonaktif', 'enabled' => false, 'sort_order' => 2]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('id="threadEscalationButton"')->toContain('data-bs-target="#threadEscalationModal"')->not->toContain('dropdown-menu');
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))
+        ->assertOk()
+        ->assertSee('id="threadEscalationModal"', false)
+        ->assertSee('class="btn btn-outline-primary" href="'.route('escalations.index', ['type' => 'refund']).'">Refund</a>', false)
+        ->assertDontSee('Nonaktif')
+        ->assertDontSee('Belum ada eskalasi yang dikonfigurasi.');
+});
+
+test('the escalation modal shows an empty state when nothing is configured', function () {
+    fakeInboxGhl();
+
+    $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))
+        ->assertOk()
+        ->assertSee('id="threadEscalationModal"', false)
+        ->assertSee('Belum ada eskalasi yang dikonfigurasi.');
+});
+
+test('the escalation icon and modal are hidden without the escalation permission', function () {
+    fakeInboxGhl();
+
+    $user = User::factory()->create()->givePermissionTo('inbox');
+
+    $this->actingAs($user)->get(route('inbox.index', ['conversation' => 'c1']))->assertOk()->assertDontSee('threadEscalationModal');
+    expect($this->actingAs($user)->json('GET', route('inbox.index', ['conversation' => 'c1']))->json('thread_html'))->not->toContain('threadEscalationButton');
+});

@@ -581,3 +581,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** dia ga berbentuk gambar ketika di download
 - **Keluaran:** V62. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bc — T6 ikon eskalasi di header thread (V65)
+- **Prompt (verbatim):** revisi sedikit pada tahap T6. buatkan tombol atau ikon eskalasi pada header kolom tengah yang ketika di klik akan muncul modal yang menampilkan button2 eskalasi yang sudah dikonfigurasi jadi jika belum ada eskalasi yang dikonfigurasi maka akan "Belum ada eskalasi yang dikonfigurasi." bukan dropdown. sekalian revisi untuk sdd T6 nya
+- **Keluaran:** V65. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

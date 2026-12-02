@@ -24,6 +24,12 @@
                 title="{{ $conversation->is_read ? 'Tandai belum dibaca' : 'Tandai sudah dibaca' }}">
             <i class="bx {{ $conversation->is_read ? 'bx-envelope-open' : 'bx-envelope' }}"></i>
         </button>
+        @can('manage escalations')
+            <button type="button" class="btn btn-icon" id="threadEscalationButton" data-bs-toggle="modal" data-bs-target="#threadEscalationModal"
+                    aria-label="Eskalasi" title="Eskalasi">
+                <i class="bx bx-error-circle"></i>
+            </button>
+        @endcan
         <button type="button" class="btn btn-icon d-xl-none" data-inbox-show="info" aria-label="Lihat detail profil">
             <i class="bx bx-id-card"></i>
         </button>

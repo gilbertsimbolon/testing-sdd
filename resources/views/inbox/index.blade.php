@@ -270,7 +270,27 @@
         </aside>
     </div>
 
-    <div class="modal fade" id="messageModal" tabindex="-1" aria-labelledby="messageModalTitle" aria-hidden="true">
+    @can('manage escalations')
+        <div class="modal fade" id="threadEscalationModal" tabindex="-1" aria-labelledby="threadEscalationModalTitle" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title h6" id="threadEscalationModalTitle">Eskalasi</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                    </div>
+                    <div class="modal-body d-flex flex-column gap-2">
+                        @forelse ($escalationTypes as $escalationType)
+                            <a class="btn btn-outline-primary" href="{{ route('escalations.index', ['type' => $escalationType->key]) }}">{{ $escalationType->name }}</a>
+                        @empty
+                            <p class="text-muted text-center mb-0">Belum ada eskalasi yang dikonfigurasi.</p>
+                        @endforelse
+                    </div>
+                </div>
+            </div>
+        </div>
+    @endcan
+
+    <div class="modal fade" id="messageModal"tabindex="-1" aria-labelledby="messageModalTitle" aria-hidden="true">
         <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content">
                 <div class="modal-header">

@@ -17,6 +17,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -66,9 +67,7 @@ class InboxController extends Controller
             'ghlConfigured' => $this->ghlConfigured(),
             'ghlError' => $result['error'],
             'tabs' => $this->tabs(),
-            'escalationTypes' => $request->user()?->can('manage escalations')
-                ? Escalation::query()->where('enabled', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'key'])
-                : collect(),
+            'escalationTypes' => $this->escalationTypesFor($request),
             'badges' => ['unread' => $this->ghlConfigured() ? $this->list->unreadCount() : 0],
             'active' => $conversationId !== '' ? $this->activeConversationData($conversationId) : null,
         ]));
@@ -433,6 +432,18 @@ class InboxController extends Controller
         $this->syncReadToGhl($anchor, $anchor->is_read);
 
         return response()->json(['is_read' => $anchor->is_read]);
+    }
+
+    /**
+     * Enabled escalation templates the user may open from the inbox.
+     *
+     * @return Collection<int, Escalation>
+     */
+    private function escalationTypesFor(Request $request): Collection
+    {
+        return $request->user()?->can('manage escalations')
+            ? Escalation::query()->where('enabled', true)->orderBy('sort_order')->orderBy('name')->get(['id', 'name', 'key'])
+            : collect();
     }
 
     private function openedConversationJson(string $conversationId): JsonResponse
