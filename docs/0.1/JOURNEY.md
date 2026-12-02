@@ -601,3 +601,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** silahkan kerjakan T7, AI ini nanti gunanya untuk melakukan summarize untuk menentukan reason, problem detail pada fitur eskalasi, jadi dia harus bisa mengambil seluruh percakapan berdasarkan tombol yang di T6 eskalasi itu.
 - **Keluaran:** V67. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bg — T7 hanya enam variabel AI (V68)
+- **Prompt (verbatim):** [blok `.env` AI dengan enam variabel; nilai key tidak disalin] cukup yang ini saja ga perlu gerakan tambahan
+- **Keluaran:** V68. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

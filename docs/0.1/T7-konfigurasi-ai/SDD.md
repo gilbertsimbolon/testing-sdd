@@ -36,10 +36,8 @@ AI_MAX_TOKENS=2048
 | `AI_MODEL` | `ai.model` | kosong | kosong → `AiProvider::defaultModel()`; contoh `gemini-flash-latest` |
 | `AI_TEMPERATURE` | `ai.temperature` | `0.3` | |
 | `AI_MAX_TOKENS` | `ai.max_tokens` | `2048` | tidak pernah di bawah 2048 (T3 04.3) |
-| `AI_ENABLED` | `ai.enabled` | `true` | `false` → `AiNotConfiguredException::disabled()` |
-| `AI_TIMEOUT` | `ai.timeout` | `60` | detik |
 
-- Variabel lama T3: **key per provider dihapus** (diganti `AI_API_KEY`). Parameter opsional (`AI_TOP_P`, `AI_REASONING_EFFORT`, penalti, `AI_RESPONSE_FORMAT`), `AI_EMBEDDINGS_*`, `AI_CASE_ANALYSIS_ENABLED`, dan `AI_KB_*` **tidak dipakai fitur mana pun** dan dibiarkan di kode/`.env.example` sampai pembersihan terpisah (kode tidak dihapus agar tes T3 tetap utuh). `config/ai.php` dan `.env.example` disamakan (pola V12): tiap variabel di `.env.example` dibaca `config/ai.php`.
+- **Hanya enam variabel `AI_*` di atas yang ada di `.env` (V68).** Variabel lain milik T3 (`AI_ENABLED`, `AI_TIMEOUT`, parameter opsional, `AI_RESPONSE_FORMAT`, `AI_EMBEDDINGS_*`, `AI_CASE_ANALYSIS_ENABLED`, `AI_KB_*`) dan key per provider dihapus dari `.env.example`; `config/ai.php` menyimpannya sebagai **nilai tetap tanpa `env()`** (`enabled=true`, `timeout=60`, parameter opsional kosong, `response_format=text`, embedding/analisis/KB nonaktif) agar kode dan tes T3 tetap berjalan. `config/ai.php` dan `.env.example` disamakan (pola V12).
 - `AiProvider::apiKey()` membaca `ai.api_key` untuk provider mana pun yang aktif; `apiKeyEnvVariable()` selalu `AI_API_KEY`.
 - Key tidak disimpan di DB, tidak dirender, tidak dilog, tidak ada di respons atau pesan galat; tidak ada halaman pengaturan, rute `/settings/ai-config`, maupun tombol uji di UI (V8 tetap berlaku).
 - Mengubah konfigurasi = ubah `.env`, `php artisan config:clear`, restart worker.
@@ -56,7 +54,7 @@ AI_MAX_TOKENS=2048
 ## Selesai bila
 1. Setiap variabel `AI_*` di `.env.example` dibaca `config/ai.php` dan defaultnya sama dengan `.env.example`.
 2. Dengan `AI_PROVIDER=gemini`, `AI_API_KEY` terisi, dan `AI_MODEL=gemini-flash-latest`, request memakai adapter Gemini, model itu, dan key dari `AI_API_KEY` (header `x-goog-api-key`); mengganti `AI_PROVIDER` tidak mengubah variabel key yang dibaca.
-3. `AI_API_KEY` kosong → galat menyebut `AI_API_KEY`; `AI_ENABLED=false` → tanpa request; provider tak dikenal → `invalidProvider()`; `AI_MAX_TOKENS=500` → 2048 terkirim.
+3. `AI_API_KEY` kosong → galat menyebut `AI_API_KEY`; provider tak dikenal → `invalidProvider()`; `AI_MAX_TOKENS=500` → 2048 terkirim.
 4. `ai:check` tidak pernah mencetak key (juga saat galat), exit code sesuai.
 5. Tidak ada tabel/rute/halaman pengaturan AI; key tidak muncul di HTML, log, atau respons.
 

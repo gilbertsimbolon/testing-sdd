@@ -18,7 +18,6 @@ class AiCheckCommand extends Command
     {
         try {
             $this->table(['Setting', 'Value'], [
-                ['AI_ENABLED', $configuration->isEnabled() ? 'true' : 'false'],
                 ['AI_PROVIDER', $configuration->getProvider()->value],
                 ['AI_MODEL', $configuration->getModel()],
                 ['AI_BASE_URL', $configuration->getBaseUrl()],

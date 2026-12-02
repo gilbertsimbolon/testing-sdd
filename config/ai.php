@@ -3,50 +3,48 @@
 return [
 
     /*
-    | All AI settings live in .env. Nothing is stored in the database and there
-    | is no settings page: change a value here (or in .env), then run
-    | `php artisan config:clear` and restart queue workers.
+    | AI is connected from .env, like GoHighLevel: only the six AI_* variables
+    | below. Nothing is stored in the database and there is no settings page;
+    | after a change run `php artisan config:clear` and restart queue workers.
+    | The values without env() are fixed and not meant to be configured.
     */
 
-    'enabled' => (bool) env('AI_ENABLED', true),
-
-    // openai | openrouter | anthropic | gemini | ollama
+    // gemini | openai | openrouter | anthropic | ollama
     'provider' => env('AI_PROVIDER', 'gemini'),
 
-    // Empty = the provider default (AiProvider::defaultModel() / defaultBaseUrl()).
-    'model' => env('AI_MODEL'),
+    // One key, for the provider above (never committed, never rendered or logged).
+    'api_key' => env('AI_API_KEY'),
+
+    // Empty = the provider default (AiProvider::defaultBaseUrl() / defaultModel()).
     'base_url' => env('AI_BASE_URL'),
+    'model' => env('AI_MODEL'),
 
     'temperature' => (float) env('AI_TEMPERATURE', 0.3),
     'max_tokens' => (int) env('AI_MAX_TOKENS', 2048),
-    'timeout' => (int) env('AI_TIMEOUT', 60),
-    'top_p' => env('AI_TOP_P'),
-    'reasoning_effort' => env('AI_REASONING_EFFORT'),
-    'presence_penalty' => env('AI_PRESENCE_PENALTY'),
-    'frequency_penalty' => env('AI_FREQUENCY_PENALTY'),
 
-    // text | json
-    'response_format' => env('AI_RESPONSE_FORMAT', 'text'),
-
-    // One key, for the provider chosen in AI_PROVIDER (never committed, never rendered or logged).
-    'api_key' => env('AI_API_KEY'),
+    // Fixed values (no .env variable).
+    'enabled' => true,
+    'timeout' => 60,
+    'top_p' => null,
+    'reasoning_effort' => null,
+    'presence_penalty' => null,
+    'frequency_penalty' => null,
+    'response_format' => 'text',
 
     'embeddings' => [
-        'enabled' => (bool) env('AI_EMBEDDINGS_ENABLED', true),
-        'model' => env('AI_EMBEDDINGS_MODEL', 'text-embedding-3-small'),
-        'batch_size' => (int) env('AI_EMBEDDINGS_BATCH_SIZE', 96),
+        'enabled' => false,
+        'model' => 'text-embedding-3-small',
+        'batch_size' => 96,
     ],
 
-    'analysis' => [
-        'enabled' => (bool) env('AI_CASE_ANALYSIS_ENABLED', false),
-    ],
+    'analysis' => ['enabled' => false],
 
     'kb' => [
-        'semantic_retrieval' => (bool) env('AI_KB_SEMANTIC_RETRIEVAL', false),
-        'semantic_weight' => (float) env('AI_KB_SEMANTIC_WEIGHT', 0.65),
-        'keyword_weight' => (float) env('AI_KB_KEYWORD_WEIGHT', 0.35),
-        'min_combined_score' => (float) env('AI_KB_MIN_COMBINED_SCORE', 0.15),
-        'product_match_boost' => (float) env('AI_KB_PRODUCT_MATCH_BOOST', 0.10),
+        'semantic_retrieval' => false,
+        'semantic_weight' => 0.65,
+        'keyword_weight' => 0.35,
+        'min_combined_score' => 0.15,
+        'product_match_boost' => 0.10,
     ],
 
 ];
