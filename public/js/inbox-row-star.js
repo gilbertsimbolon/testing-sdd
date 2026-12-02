@@ -16,6 +16,46 @@
     var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
     var pending = {};
 
+    // The Starred tab lists starred conversations only (the filter is in the polling URL).
+    function isStarredTab() {
+        try {
+            return new URL(app.getAttribute('data-list-poll-url'), window.location.origin).searchParams.get('filter') === 'starred';
+        } catch (e) {
+            return false;
+        }
+    }
+
+    /*
+     * A conversation that is no longer starred leaves the Starred tab right away, without a reload.
+     * The list version tells polling to drop an answer that started before the removal.
+     */
+    function removeRow(row) {
+        if (!row.isConnected) {
+            return;
+        }
+
+        app.setAttribute('data-list-version', String(Number(app.getAttribute('data-list-version') || 0) + 1));
+
+        function finish() {
+            row.remove();
+
+            if (!list.querySelector('.conversation-row')) {
+                list.insertAdjacentHTML('afterbegin', '<div class="conversations-empty"><i class="bx bx-user-voice"></i><p class="mb-0">Belum ada percakapan.</p></div>');
+            }
+        }
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            finish();
+
+            return;
+        }
+
+        row.style.maxHeight = row.offsetHeight + 'px';
+        row.getBoundingClientRect();
+        row.classList.add('is-removing');
+        window.setTimeout(finish, 260);
+    }
+
     function render(star, starred) {
         var label = starred ? 'Hapus bintang' : 'Beri bintang';
 
@@ -62,7 +102,13 @@
         }).then(function (response) {
             return response.ok ? response.json() : Promise.reject(new Error());
         }).then(function (data) {
-            render(star, Boolean(data.is_starred));
+            var starred = Boolean(data.is_starred);
+
+            render(star, starred);
+
+            if (!starred && isStarredTab()) {
+                removeRow(row);
+            }
         }).catch(function () {
             render(star, wasStarred);
         }).then(function () {
@@ -86,6 +132,24 @@
         if (star && (event.key === 'Enter' || event.key === ' ')) {
             event.preventDefault();
             toggle(star);
+        }
+    });
+
+    // The star in the thread header (inbox-navigation.js) keeps the row of the list in step.
+    document.addEventListener('inbox:star-changed', function (event) {
+        var row = list.querySelector('[data-conversation-id="' + CSS.escape(event.detail.id) + '"]');
+        var star = row ? row.querySelector('[data-row-star]') : null;
+
+        if (!row) {
+            return;
+        }
+
+        if (star && !star.classList.contains('is-loading')) {
+            render(star, event.detail.starred);
+        }
+
+        if (!event.detail.starred && isStarredTab()) {
+            removeRow(row);
         }
     });
 })();

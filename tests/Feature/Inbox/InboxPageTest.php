@@ -1476,3 +1476,44 @@ test('polling stands still while a tab is loading and drops an answer for a tab 
     expect($polling)->toContain("app.hasAttribute('data-list-loading')")
         ->toContain("url !== app.getAttribute('data-list-poll-url')");
 });
+
+test('a conversation whose star was removed is gone from the starred list', function () {
+    Http::fake(['ghl.test/conversations/c1' => Http::response(ghlRow('c1', ['contactName' => 'Budi Santoso']))]);
+    Conversation::create(['ghl_conversation_id' => 'c1', 'contact_name' => 'Budi Santoso', 'is_starred' => true]);
+    $agent = inboxAgent();
+
+    $this->actingAs($agent)->get(route('inbox.index', ['filter' => 'starred']))->assertSee('Budi Santoso');
+
+    $this->actingAs($agent)->putJson(route('inbox.star', 'c1'))->assertOk()->assertExactJson(['is_starred' => false]);
+
+    $this->actingAs($agent)->get(route('inbox.index', ['filter' => 'starred']))->assertDontSee('Budi Santoso')->assertSee('Belum ada percakapan.');
+});
+
+test('the row star script removes an unstarred row from the starred tab without a reload', function () {
+    $star = file_get_contents(public_path('js/inbox-row-star.js'));
+    $navigation = file_get_contents(public_path('js/inbox-navigation.js'));
+    $polling = file_get_contents(public_path('js/inbox-polling.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($star)
+        ->toContain("searchParams.get('filter') === 'starred'")
+        ->toContain('if (!starred && isStarredTab())')->toContain('removeRow(row)')
+        ->toContain("classList.add('is-removing')")->toContain('prefers-reduced-motion')
+        ->toContain('Belum ada percakapan.')->toContain("'data-list-version'")
+        ->toContain("'inbox:star-changed'")
+        ->and($star)->not->toContain('location.reload')
+        ->and($navigation)->toContain("new CustomEvent('inbox:star-changed'")
+        ->and($polling)->toContain("version !== app.getAttribute('data-list-version')")
+        ->and($css)->toMatch('/\.conversation-row\.is-removing \{[^}]*max-height: 0 !important;[^}]*opacity: 0;[^}]*transition:/s');
+});
+
+test('the filter and sort buttons never draw a border, also when the sort button is disabled', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['filter' => 'starred']))->getContent();
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($content)->toMatch('/id="conversationSortButton"[^>]*disabled/')
+        ->and($css)->toMatch('/\.conversation-filter-btn,\s*\.conversation-sort-btn \{[^}]*border: 0;/s')
+        ->and($css)->toMatch('/\.conversation-sort-btn:disabled \{[^}]*opacity: \.4;/s');
+});

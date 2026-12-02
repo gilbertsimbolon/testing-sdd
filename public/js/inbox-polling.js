@@ -65,11 +65,13 @@
         listBusy = true;
 
         var url = app.getAttribute('data-list-poll-url');
+        var version = app.getAttribute('data-list-version');
 
         getJson(url)
             .then(function (data) {
-                // The answer belongs to a tab that is no longer shown: drop it.
-                if (!data || !Array.isArray(data.items) || url !== app.getAttribute('data-list-poll-url') || app.hasAttribute('data-list-loading')) {
+                // The answer belongs to a tab that is no longer shown, or to a list a row has since left: drop it.
+                if (!data || !Array.isArray(data.items) || url !== app.getAttribute('data-list-poll-url') || app.hasAttribute('data-list-loading')
+                    || version !== app.getAttribute('data-list-version')) {
                     return;
                 }
 

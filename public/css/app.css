@@ -665,6 +665,18 @@ body {
     box-shadow: inset 0 0 0 1px var(--bs-primary);
 }
 
+/* A row that leaves the list (unstarred in the Starred tab) fades out and collapses. */
+
+.conversation-row.is-removing {
+    max-height: 0 !important;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height .25s ease, padding .25s ease, border-width .25s ease, opacity .2s ease;
+}
+
 .conversation-row:hover {
     background-color: rgba(var(--bs-primary-rgb), .08);
 }
@@ -1390,8 +1402,11 @@ body {
     gap: .25rem;
 }
 
+/* A plain .btn shows a currentcolor border when disabled, hovered or open (its border variables are unset): these icon buttons never have one. */
+
 .conversation-filter-btn,
 .conversation-sort-btn {
+    border: 0;
     color: var(--app-muted);
 }
 

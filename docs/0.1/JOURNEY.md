@@ -432,3 +432,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** revisi. 1. untuk setiap perpindahan tab buatkan animasi skeleteon screen agar tidak terlihat seperti reload;
 - **Keluaran:** perpindahan tab lewat fetch dengan skeleton, tanpa reload halaman. Keputusan: V35. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9y — T6 revisi pemilik (V36)
+- **Prompt (verbatim):** revisi. 1. pada tab starred ketika saya menghilangkan bintang list percakapannya tetap masih ada di tab starred saya mau ketika selesai loading dia langsung hilang dari tab starred tanpa reload; 2. jangan sampai ada border ketika saya ke tab starred pada icon urutkan.
+- **Keluaran:** baris dibuang dari Starred saat bintang dilepas (juga dari header thread); `border: 0` pada tombol filter/urutkan. Keputusan: V36. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

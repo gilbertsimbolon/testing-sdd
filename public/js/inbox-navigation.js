@@ -219,6 +219,8 @@
                         icon.classList.toggle('bxs-star', data.is_starred);
                         icon.classList.toggle('text-warning', data.is_starred);
                         icon.classList.toggle('bx-star', !data.is_starred);
+
+                        document.dispatchEvent(new CustomEvent('inbox:star-changed', { detail: { id: id, starred: Boolean(data.is_starred) } }));
                     } else {
                         setRowRead(id, data.is_read);
                     }

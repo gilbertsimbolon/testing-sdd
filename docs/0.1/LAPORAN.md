@@ -567,3 +567,16 @@ Klik tab (juga butir menu filter dan urutkan) kini tidak memuat ulang halaman: d
 **Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menambahkan skeleton screen saat berpindah tab pada daftar percakapan`
+
+### T6 — Revisi pemilik (V36): Starred tanpa reload dan ikon urutkan tanpa border
+
+1. Di tab Starred, setelah bintang dilepas dan loading selesai, baris langsung hilang (memudar dan menciut) tanpa reload; daftar kosong menampilkan "Belum ada percakapan." Berlaku juga untuk bintang di header thread. Polling tidak memunculkannya kembali.
+2. Tombol filter dan urutkan tidak lagi bergaris tepi (termasuk saat urutkan nonaktif di Starred).
+
+**Berkas diubah:** `public/js/inbox-row-star.js`, `public/js/inbox-navigation.js` (event `inbox:star-changed`), `public/js/inbox-polling.js` (`data-list-version`), `public/css/app.css`, `tests/Feature/Inbox/InboxPageTest.php` (3 tes baru), SDD `T6/08` dan `T6/SDD.md`.
+
+**Catatan:** sebab border dianalisis dari CSS Bootstrap, belum dilihat di peramban; bila masih ada garis, kirim tangkapan layar. Penghapusan baris dan animasinya perlu dilihat di peramban.
+
+**Perintah untuk pemilik:** `php artisan test --filter=Inbox`, `vendor/bin/pint --test`. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menghapus baris dari tab starred saat bintang dilepas dan menghilangkan border tombol urutkan`
