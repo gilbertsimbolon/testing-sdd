@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EscalationCaseController;
+use App\Http\Controllers\EscalationSummaryController;
 use App\Http\Controllers\EscalationTypeController;
 use App\Http\Controllers\InboxController;
 use App\Http\Controllers\InboxImageProxyController;
@@ -44,6 +45,12 @@ Route::middleware('auth')->group(function () {
             Route::put('/{conversation}/status', [InboxController::class, 'updateStatus'])->name('status');
             Route::put('/{conversation}/star', [InboxController::class, 'toggleStar'])->name('star');
             Route::put('/{conversation}/read', [InboxController::class, 'toggleRead'])->name('read.toggle');
+            Route::post('/{conversation}/escalation-summary', EscalationSummaryController::class)
+                ->middleware('permission:manage escalations')
+                ->name('escalation-summary');
+            Route::post('/{conversation}/escalation-summary', EscalationSummaryController::class)
+                ->middleware('permission:manage escalations')
+                ->name('escalation-summary');
         });
     });
 

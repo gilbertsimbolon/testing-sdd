@@ -113,6 +113,17 @@ class InboxConversationService
 
 
     /**
+     * The whole thread (every GHL page, up to the loader limit), oldest first. Emails whose content cannot be read
+     * are left out; `threadStatus()['failed_page']` tells when a page was missing.
+     *
+     * @return Collection<int, \App\Models\Message>
+     */
+    public function fullThread(Conversation $anchor): Collection
+    {
+        return $this->threads->messages((string) $anchor->ghl_conversation_id);
+    }
+
+    /**
      * One small page of the thread: the newest when `$before` is null, else the page older than that cursor. A thread
      * opens fast and older messages are read when the agent scrolls up; `threadStatus()['next_cursor']` is the cursor
      * of the next older page (null when the thread starts here).

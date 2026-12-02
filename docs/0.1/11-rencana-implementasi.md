@@ -53,7 +53,7 @@
 - **Selesai bila:** kriteria 08.12 butir 1–6 lolos.
 
 ### T7 — Konfigurasi AI (menggantikan T7 Pipeline dan T8 AI Center lama, V66)
-- Hubungkan AI lewat `.env` seperti GHL: `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS` (+ `AI_ENABLED`, `AI_TIMEOUT`) → `config/ai.php`; satu key untuk provider aktif; `php artisan ai:check` untuk memeriksa koneksi tanpa menampilkan key. Tidak ada pipeline balasan, AI Center, atau halaman pengaturan.
+- Hubungkan AI lewat `.env` seperti GHL dan pakai untuk meringkas seluruh percakapan menjadi alasan + detail masalah eskalasi (V67): `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS` (+ `AI_ENABLED`, `AI_TIMEOUT`) → `config/ai.php`; satu key untuk provider aktif; `php artisan ai:check` untuk memeriksa koneksi tanpa menampilkan key. Tidak ada pipeline balasan, AI Center, atau halaman pengaturan.
 - **Selesai bila:** kriteria di `T7-konfigurasi-ai/SDD.md` lolos (uji dengan `Http::fake`).
 
 ### T8 — (dihapus, V66; nomor dilewati agar T9–T12 tidak berubah)

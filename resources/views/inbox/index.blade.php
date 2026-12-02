@@ -278,12 +278,47 @@
                         <h2 class="modal-title h6" id="threadEscalationModalTitle">Eskalasi</h2>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button>
                     </div>
-                    <div class="modal-body d-flex flex-column gap-2">
-                        @forelse ($escalationTypes as $escalationType)
-                            <a class="btn btn-outline-primary" href="{{ route('escalations.index', ['type' => $escalationType->key]) }}">{{ $escalationType->name }}</a>
-                        @empty
-                            <p class="text-muted text-center mb-0">Belum ada eskalasi yang dikonfigurasi.</p>
-                        @endforelse
+                    <div class="modal-body" data-escalation-summary data-summary-url-template="{{ route('inbox.escalation-summary', ['conversation' => '__ID__']) }}">
+                        <div class="d-flex flex-column gap-2" data-escalation-choices>
+                            @forelse ($escalationTypes as $escalationType)
+                                <button type="button" class="btn btn-outline-primary" data-escalation-key="{{ $escalationType->key }}"
+                                        data-escalation-name="{{ $escalationType->name }}"
+                                        data-escalation-url="{{ route('escalations.index', ['type' => $escalationType->key]) }}">{{ $escalationType->name }}</button>
+                            @empty
+                                <p class="text-muted text-center mb-0">Belum ada eskalasi yang dikonfigurasi.</p>
+                            @endforelse
+                        </div>
+                        <div class="d-none" data-escalation-loading role="status">
+                            <div class="d-flex align-items-center gap-2 text-muted">
+                                <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                                <span>Membaca seluruh percakapan dan membuat ringkasan…</span>
+                            </div>
+                        </div>
+                        <div class="d-none" data-escalation-error>
+                            <div class="alert alert-danger" role="alert" data-escalation-error-text></div>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-sm btn-primary" data-escalation-retry>Coba lagi</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-escalation-back>Kembali</button>
+                            </div>
+                        </div>
+                        <div class="d-none" data-escalation-done>
+                            <h3 class="h6 mb-3" data-escalation-title></h3>
+                            <div class="alert alert-warning py-2 d-none" data-escalation-notice role="alert"></div>
+                            @foreach ([['reason', 'Alasan eskalasi'], ['problem_details', 'Detail masalah']] as [$field, $label])
+                                <div class="mb-3">
+                                    <div class="d-flex align-items-center justify-content-between mb-1">
+                                        <span class="text-muted small">{{ $label }}</span>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-escalation-copy="{{ $field }}">Salin</button>
+                                    </div>
+                                    <p class="mb-1" style="white-space: pre-wrap" data-escalation-field="{{ $field }}"></p>
+                                    <p class="text-muted small mb-0" style="white-space: pre-wrap" data-escalation-field="{{ $field }}_id"></p>
+                                </div>
+                            @endforeach
+                            <div class="d-flex gap-2">
+                                <a class="btn btn-sm btn-primary" href="#" data-escalation-open>Buka daftar eskalasi</a>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-escalation-back>Pilih eskalasi lain</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -311,4 +346,5 @@
     <script src="{{ asset('js/inbox-tabs.js') }}?v={{ filemtime(public_path('js/inbox-tabs.js')) }}"></script>
     <script src="{{ asset('js/inbox-time.js') }}?v={{ filemtime(public_path('js/inbox-time.js')) }}"></script>
     <script src="{{ asset('js/inbox-copy.js') }}?v={{ filemtime(public_path('js/inbox-copy.js')) }}"></script>
+    <script src="{{ asset('js/inbox-escalation.js') }}?v={{ filemtime(public_path('js/inbox-escalation.js')) }}"></script>
 @endpush

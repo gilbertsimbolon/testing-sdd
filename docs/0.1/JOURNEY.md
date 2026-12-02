@@ -596,3 +596,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** sepertinya T7 dan T8 ini tidak perlu. mungkin T8 itu diganti menjadi konfigurasi AI seperti ghl yaitu menghubungkan AI contohnya di .env seperti ini [blok `.env` AI; nilai key sengaja tidak disalin] . silahkan dihapus saja T7 dan T8 menjadi T7 dengan revisi tersebut
 - **Keluaran:** V66. Hanya dokumen; tidak ada kode, tidak ada commit.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bf — T7 konfigurasi AI + ringkasan eskalasi (V67)
+- **Prompt (verbatim):** silahkan kerjakan T7, AI ini nanti gunanya untuk melakukan summarize untuk menentukan reason, problem detail pada fitur eskalasi, jadi dia harus bisa mengambil seluruh percakapan berdasarkan tombol yang di T6 eskalasi itu.
+- **Keluaran:** V67. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

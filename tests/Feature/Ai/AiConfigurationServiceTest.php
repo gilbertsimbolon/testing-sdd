@@ -79,19 +79,18 @@ test('an unknown response format means text', function () {
     expect((new AiConfigurationService)->getResponseFormat())->toBe('text');
 });
 
-test('the api key is the one of the active provider only', function () {
-    config([
-        'ai.providers.openai.api_key' => 'sk-openai',
-        'ai.providers.anthropic.api_key' => 'sk-anthropic',
-        'ai.providers.gemini.api_key' => null,
-    ]);
+test('the one AI_API_KEY serves whichever provider is active', function () {
+    useAiApiKey('sk-one');
     $configuration = new AiConfigurationService;
 
-    configureAi(['provider' => AiProvider::Anthropic]);
-    expect($configuration->getApiKey())->toBe('sk-anthropic')->and($configuration->isConfigured())->toBeTrue();
+    foreach (AiProvider::cases() as $provider) {
+        configureAi(['provider' => $provider]);
 
-    configureAi(['provider' => AiProvider::Gemini]);
-    expect($configuration->getApiKey())->toBeNull()->and($configuration->isConfigured())->toBeFalse();
+        expect($configuration->getApiKey())->toBe('sk-one')->and($configuration->isConfigured())->toBeTrue();
+    }
+
+    useAiApiKey(null);
+    expect($configuration->isConfigured())->toBeFalse();
 });
 
 test('an empty key in .env counts as missing', function () {

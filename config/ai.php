@@ -11,7 +11,7 @@ return [
     'enabled' => (bool) env('AI_ENABLED', true),
 
     // openai | openrouter | anthropic | gemini | ollama
-    'provider' => env('AI_PROVIDER', 'openai'),
+    'provider' => env('AI_PROVIDER', 'gemini'),
 
     // Empty = the provider default (AiProvider::defaultModel() / defaultBaseUrl()).
     'model' => env('AI_MODEL'),
@@ -28,17 +28,8 @@ return [
     // text | json
     'response_format' => env('AI_RESPONSE_FORMAT', 'text'),
 
-    /*
-    | One API key per provider; only the key of the active provider is used.
-    */
-
-    'providers' => [
-        'openai' => ['api_key' => env('OPENAI_API_KEY')],
-        'openrouter' => ['api_key' => env('OPENROUTER_API_KEY')],
-        'anthropic' => ['api_key' => env('ANTHROPIC_API_KEY')],
-        'gemini' => ['api_key' => env('GEMINI_API_KEY')],
-        'ollama' => ['api_key' => env('OLLAMA_API_KEY')],
-    ],
+    // One key, for the provider chosen in AI_PROVIDER (never committed, never rendered or logged).
+    'api_key' => env('AI_API_KEY'),
 
     'embeddings' => [
         'enabled' => (bool) env('AI_EMBEDDINGS_ENABLED', true),

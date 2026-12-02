@@ -67,7 +67,7 @@ class GenerateReplyException extends RuntimeException
     public static function authError(?string $providerMessage = null, ?Throwable $previous = null): self
     {
         return new AiResponseException(
-            'API key AI ditolak oleh penyedia layanan (mis. "API-key is blocked" / HTTP 401). Perbarui API key yang valid di file .env server (mis. OPENAI_API_KEY), lalu coba Generate lagi.',
+            'API key AI ditolak oleh penyedia layanan (mis. "API-key is blocked" / HTTP 401). Perbarui API key yang valid di file .env server (AI_API_KEY), lalu coba Generate lagi.',
             'AI_AUTH_ERROR',
             ['fix' => 'update_api_key', 'provider_message' => $providerMessage],
             $previous,

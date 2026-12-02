@@ -1,0 +1,132 @@
+<?php
+
+use App\Models\Escalation;
+use App\Models\User;
+use App\Services\AI\AiClientInterface;
+use Database\Seeders\RolePermissionSeeder;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
+use Mockery\MockInterface;
+
+beforeEach(function () {
+    $this->seed(RolePermissionSeeder::class);
+    configureGhl();
+    Sleep::fake();
+    Http::preventStrayRequests();
+
+    Escalation::create(['name' => 'Refund', 'key' => 'refund', 'enabled' => true, 'sort_order' => 1, 'configuration' => ['ai_instructions' => 'Focus on the refund amount.']]);
+    Escalation::create(['name' => 'Nonaktif', 'key' => 'nonaktif', 'enabled' => false, 'sort_order' => 2]);
+});
+
+function fakeSummaryGhl(array $messages = []): void
+{
+    $messages = $messages ?: [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Saya minta refund order A-100 sebesar Rp 250.000', 'dateAdded' => '2026-08-16T09:00:00Z'],
+        ['id' => 'm2', 'direction' => 'outbound', 'body' => 'Baik, kami cek dulu', 'dateAdded' => '2026-08-16T09:30:00Z'],
+    ];
+
+    Http::fake([
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => $messages]]),
+        'ghl.test/conversations/c1' => Http::response(['id' => 'c1', 'locationId' => 'loc_1', 'contactId' => 'ct_1', 'contactName' => 'Budi Santoso', 'type' => 'TYPE_EMAIL']),
+    ]);
+}
+
+function summaryAgent(): User
+{
+    return User::factory()->create()->assignRole('agent');
+}
+
+function summaryAnswer(): array
+{
+    return [
+        'reason' => 'Customer asks for a refund of order A-100.',
+        'reason_id' => 'Customer meminta refund order A-100.',
+        'problem_details' => 'Refund of Rp 250.000 for order A-100 is not processed yet.',
+        'problem_details_id' => 'Refund Rp 250.000 untuk order A-100 belum diproses.',
+    ];
+}
+
+test('the whole conversation is summarized into a reason and problem details for the chosen escalation', function () {
+    fakeSummaryGhl();
+
+    $this->mock(AiClientInterface::class, function (MockInterface $ai) {
+        $ai->shouldReceive('json')->once()->withArgs(function (array $messages): bool {
+            $text = collect($messages)->pluck('content')->implode("\n");
+
+            return str_contains($text, 'Escalation type: Refund')
+                && str_contains($text, 'Focus on the refund amount.')
+                && str_contains($text, 'Customer: Saya minta refund order A-100')
+                && str_contains($text, 'Agent: Baik, kami cek dulu');
+        })->andReturn(summaryAnswer());
+    });
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])
+        ->assertOk()
+        ->assertJson(['success' => true] + summaryAnswer() + ['incomplete' => false, 'truncated' => false]);
+});
+
+test('a missing indonesian translation falls back to the english text', function () {
+    fakeSummaryGhl();
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldReceive('json')->once()->andReturn(['reason' => 'Refund needed', 'problem_details' => 'Order A-100']));
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])
+        ->assertOk()
+        ->assertJson(['reason_id' => 'Refund needed', 'problem_details_id' => 'Order A-100']);
+});
+
+test('a summary without a reason or problem details is an error', function () {
+    fakeSummaryGhl();
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldReceive('json')->once()->andReturn(['reason' => 'Refund needed']));
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])
+        ->assertStatus(502)
+        ->assertJson(['success' => false]);
+});
+
+test('an AI that is not configured answers 503 and names the variable, never a key', function () {
+    fakeSummaryGhl();
+    useAiApiKey(null);
+    configureAi(['enabled' => true, 'provider' => 'gemini']);
+
+    $response = $this->actingAs(summaryAgent())->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund']);
+
+    $response->assertStatus(503);
+    expect($response->json('message'))->toContain('AI_API_KEY');
+});
+
+test('a conversation without messages is not sent to the AI', function () {
+    fakeSummaryGhl([['id' => 'm1', 'direction' => 'inbound', 'body' => '', 'dateAdded' => '2026-08-16T09:00:00Z']]);
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldNotReceive('json'));
+
+    $this->actingAs(summaryAgent())
+        ->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])
+        ->assertStatus(422);
+});
+
+test('a disabled or unknown escalation type is not found', function () {
+    fakeSummaryGhl();
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldNotReceive('json'));
+
+    $agent = summaryAgent();
+
+    $this->actingAs($agent)->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'nonaktif'])->assertNotFound();
+    $this->actingAs($agent)->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'tidak-ada'])->assertNotFound();
+    $this->actingAs($agent)->postJson(route('inbox.escalation-summary', 'c1'), [])->assertUnprocessable();
+});
+
+test('only users with the escalation permission may ask for a summary', function () {
+    fakeSummaryGhl();
+
+    $this->mock(AiClientInterface::class, fn (MockInterface $ai) => $ai->shouldNotReceive('json'));
+
+    $user = User::factory()->create()->givePermissionTo('inbox');
+
+    $this->actingAs($user)->postJson(route('inbox.escalation-summary', 'c1'), ['escalation' => 'refund'])->assertForbidden();
+});

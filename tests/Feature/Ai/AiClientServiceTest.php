@@ -62,7 +62,7 @@ test('an enabled AI without an api key in .env reports which variable to set', f
     configureAi(['provider' => AiProvider::Anthropic]);
 
     app(AiClientInterface::class)->chat([['role' => 'user', 'content' => 'Hi']]);
-})->throws(AiNotConfiguredException::class, 'Set ANTHROPIC_API_KEY in the server .env file.');
+})->throws(AiNotConfiguredException::class, 'Set AI_API_KEY in the server .env file.');
 
 test('openai compatible request carries bearer token, filtered payload and the usage', function () {
     Http::fake(['api.openai.com/v1/chat/completions' => Http::response(openAiReply('  Halo  '))]);

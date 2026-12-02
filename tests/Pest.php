@@ -84,9 +84,7 @@ function configureAi(array $overrides = []): void
  */
 function useAiApiKey(?string $key = 'sk-test-key'): void
 {
-    foreach (App\Enums\AiProvider::cases() as $provider) {
-        config(["ai.providers.{$provider->value}.api_key" => $key]);
-    }
+    config(['ai.api_key' => $key]);
 }
 
 /**

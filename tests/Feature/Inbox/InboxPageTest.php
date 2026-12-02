@@ -2054,7 +2054,8 @@ test('the thread header escalation icon opens a modal listing the enabled templa
     $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))
         ->assertOk()
         ->assertSee('id="threadEscalationModal"', false)
-        ->assertSee('class="btn btn-outline-primary" href="'.route('escalations.index', ['type' => 'refund']).'">Refund</a>', false)
+        ->assertSee('data-escalation-key="refund"', false)
+        ->assertSee('data-escalation-url="'.route('escalations.index', ['type' => 'refund']).'"', false)
         ->assertDontSee('Nonaktif')
         ->assertDontSee('Belum ada eskalasi yang dikonfigurasi.');
 });
