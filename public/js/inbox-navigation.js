@@ -98,10 +98,33 @@
         });
     }
 
+    /*
+     * The skeleton follows the order of an opened conversation: contact header, then
+     * date pill, message cards (subject bar + sender row), another day, and the composer.
+     */
+    function skeletonCard(wide) {
+        return '<div class="thread-skeleton-card">'
+            + '<div class="thread-skeleton-bar"><span class="skeleton-line ' + (wide ? 'w-50' : 'w-75') + '"></span></div>'
+            + '<div class="thread-skeleton-row"><span class="skeleton-line thread-skeleton-avatar"></span>'
+            + '<div class="thread-skeleton-who"><span class="skeleton-line w-50"></span><span class="skeleton-line' + (wide ? '' : ' w-75') + '"></span></div>'
+            + '<span class="skeleton-line thread-skeleton-time"></span></div></div>';
+    }
+
     function skeleton() {
-        return '<div class="conversations-panel-body"><div class="skeleton-thread">'
-            + '<div class="skeleton-line w-50"></div><div class="skeleton-line"></div><div class="skeleton-line w-75"></div>'
-            + '<div class="skeleton-line"></div><div class="skeleton-line w-50"></div></div></div>';
+        return '<div class="conversations-panel-header thread-header" aria-hidden="true"><div class="thread-header-row">'
+            + '<span class="skeleton-line thread-skeleton-avatar"></span>'
+            + '<div class="thread-skeleton-who flex-grow-1"><span class="skeleton-line w-50"></span><span class="skeleton-line w-75"></span></div>'
+            + '<span class="skeleton-line thread-skeleton-icon"></span><span class="skeleton-line thread-skeleton-icon"></span><span class="skeleton-line thread-skeleton-icon"></span>'
+            + '</div></div>'
+            + '<div class="conversations-panel-body thread-messages thread-skeleton" role="status" aria-label="Memuat percakapan">'
+            + '<div class="thread-day"><span class="skeleton-line thread-skeleton-pill"></span></div>'
+            + skeletonCard(true) + skeletonCard(false)
+            + '<div class="thread-day"><span class="skeleton-line thread-skeleton-pill"></span></div>'
+            + skeletonCard(false)
+            + '</div>'
+            + '<div class="conversations-panel-footer" aria-hidden="true"><div class="thread-composer">'
+            + '<span class="skeleton-line thread-skeleton-icon"></span><span class="skeleton-line thread-skeleton-input"></span><span class="skeleton-line thread-skeleton-icon"></span>'
+            + '</div></div>';
     }
 
     function showError(message) {
@@ -263,6 +286,26 @@
             openConversation(window.location.href, event.state.conversation, false);
         } else {
             window.location.reload();
+        }
+    });
+
+    // A message card opens and closes its full content; the sandboxed frame is fitted once it is visible.
+    document.addEventListener('click', function (event) {
+        var toggle = event.target.closest('[data-message-toggle]');
+
+        if (!toggle) {
+            return;
+        }
+
+        var bubble = toggle.closest('.message-bubble');
+        var content = bubble.querySelector('.message-bubble-content');
+        var open = content.hasAttribute('hidden');
+
+        content.toggleAttribute('hidden', !open);
+        toggle.setAttribute('aria-expanded', String(open));
+
+        if (open) {
+            fitFrames(content);
         }
     });
 

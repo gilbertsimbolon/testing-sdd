@@ -743,46 +743,119 @@ body {
     gap: .35rem;
 }
 
-/* Thread: message bubbles. */
+/* Thread (centre column), after the GoHighLevel layout in public/img/kolom-tengah-inbox.png. */
 
 .thread-header {
+    flex-direction: row;
     gap: .5rem;
+}
+
+.thread-header-row {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: .5rem;
+    min-width: 0;
+}
+
+.thread-header-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 500;
+}
+
+.thread-status {
+    width: auto;
+    max-width: 9rem;
 }
 
 .thread-messages {
     display: flex;
     flex-direction: column;
     gap: .75rem;
+    background-color: rgba(var(--bs-primary-rgb), .03);
+}
+
+.thread-day {
+    display: flex;
+    justify-content: center;
+}
+
+.thread-day > span {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .2rem .75rem;
+    border: 1px solid var(--app-border-color);
+    border-radius: 1rem;
+    background-color: var(--app-surface);
+    color: var(--app-muted);
+    font-size: .8rem;
 }
 
 .message-bubble {
-    max-width: 92%;
-    padding: .6rem .75rem;
     border: 1px solid var(--app-border-color);
-    border-radius: .75rem;
+    border-radius: .5rem;
     background-color: var(--app-surface);
+    overflow: hidden;
 }
 
-.message-bubble.is-customer {
-    align-self: flex-start;
+.message-bubble-bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .5rem .35rem .85rem;
+    background-color: rgba(var(--bs-secondary-rgb), .12);
 }
 
-.message-bubble.is-agent {
-    align-self: flex-end;
-    background-color: rgba(var(--bs-primary-rgb), .08);
+.message-bubble-subject {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-weight: 500;
+}
+
+.message-bubble-toggle .bx {
+    transition: transform .15s ease;
+}
+
+.message-bubble-toggle[aria-expanded="true"] .bx {
+    transform: rotate(180deg);
 }
 
 .message-bubble-head {
     display: flex;
-    align-items: baseline;
-    gap: .5rem;
-    min-width: 0;
-    margin-bottom: .25rem;
+    align-items: center;
+    gap: .65rem;
+    padding: .65rem .85rem;
 }
 
-.message-bubble-subject {
-    margin-bottom: .25rem;
+.message-bubble-avatar {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.message-bubble-who {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+}
+
+.message-bubble-sender {
     font-weight: 500;
+}
+
+.message-bubble-preview {
+    color: var(--app-muted);
+}
+
+.message-bubble-time {
+    flex-shrink: 0;
+    color: var(--app-muted);
+    font-size: .85rem;
+}
+
+.message-bubble-content {
+    padding: 0 .85rem .75rem;
 }
 
 .message-bubble-text {
@@ -809,6 +882,87 @@ body {
     flex-wrap: wrap;
     gap: .35rem;
     margin-top: .5rem;
+}
+
+.thread-composer {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+.thread-composer-channel {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-right: 1px solid var(--app-border-color);
+    color: var(--bs-primary);
+    font-size: 1.15rem;
+}
+
+.thread-composer .form-control {
+    resize: none;
+}
+
+/* Thread while a conversation loads: the same order as an opened one. */
+
+.thread-skeleton-card {
+    border: 1px solid var(--app-border-color);
+    border-radius: .5rem;
+    background-color: var(--app-surface);
+    overflow: hidden;
+}
+
+.thread-skeleton-bar {
+    padding: .6rem .85rem;
+    background-color: rgba(var(--bs-secondary-rgb), .12);
+}
+
+.thread-skeleton-row {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    padding: .65rem .85rem;
+}
+
+.thread-skeleton-who {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: .45rem;
+    min-width: 0;
+}
+
+.skeleton-line.thread-skeleton-avatar {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+}
+
+.skeleton-line.thread-skeleton-icon {
+    flex-shrink: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+}
+
+.skeleton-line.thread-skeleton-time {
+    flex-shrink: 0;
+    width: 3rem;
+}
+
+.skeleton-line.thread-skeleton-pill {
+    width: 5.5rem;
+    height: 1.5rem;
+    border-radius: 1rem;
+}
+
+.skeleton-line.thread-skeleton-input {
+    flex: 1 1 auto;
+    height: 2.25rem;
 }
 
 .skeleton-thread {

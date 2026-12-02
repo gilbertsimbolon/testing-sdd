@@ -596,3 +596,11 @@ Laporan pemilik: baris baru hilang dari Starred setelah reload, dan ikon bintang
 Bagian kolom daftar di `T6/08` (8.3) disusun ulang menjadi sub-bagian (judul/filter/urutkan, tab, toolbar, baris, aksi massal dan hapus, bintang, nama pada filter lokal) dan dilengkapi: field `is_email`, atribut `#inboxApp` baru, parameter `sort`, halaman tab HTML, aset berversi, polling, 08.12 butir 10–14. `T6/SDD.md`, `T5/03` (endpoint hapus dan parameter pencarian), `T4/02` 02.7, dan `11-rencana` disesuaikan. Rincian dan butir yang masih terbuka: `KEPUTUSAN.md` ("Penyelarasan SDD sampai V37"). Tidak ada perubahan kode.
 
 **Usulan pesan komit:** `docs: menyelaraskan SDD T6 kolom daftar sampai revisi V37`
+
+### T6 — Kolom tengah (V38): thread seperti GHL + skeleton berurutan
+
+Thread dibangun ulang mengikuti `kolom-tengah-inbox.png` (header kontak, pemisah hari, kartu pesan dengan bar subjek/cuplikan/waktu, composer berbentuk baris) dan skeleton thread kini berurutan seperti chat terbuka. Rincian dan yang sengaja tidak dibuat: `KEPUTUSAN.md` V38.
+
+**Berkas diubah:** `thread|message-bubble|composer.blade.php`, `public/js/inbox-navigation.js`, `public/css/app.css`, `InboxPageTest.php` (3 tes baru), `T6/08` 8.3, `T6/SDD.md`, `KEPUTUSAN.md`. **Belum dijalankan/diuji** (PHP tidak ada di lingkungan agen; Blade belum dikompilasi). Perintah pemilik: `php artisan test --filter=Inbox`, `vendor/bin/pint --test`.
+
+**Usulan pesan komit:** `feat: menata ulang thread kolom tengah seperti GHL dan skeleton thread berurutan`

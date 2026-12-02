@@ -446,3 +446,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 ### Langkah 9aa — penyelarasan SDD sampai V37
 - **Prompt (verbatim):** sudah mantap. perbaiki T6 untuk bagian kolom kiri yang kita perbaiki ini. agar kita lanjut ke kolom tengah yaitu percakapan
 - **Keluaran:** "perbaiki T6" ditafsirkan sebagai penyelarasan SDD (seperti Langkah 9p dan 9s); kolom daftar disusun ulang dan dilengkapi. Tidak ada perubahan kode.
+
+### Langkah 9ab — T6 kolom tengah (V38)
+- **Prompt (verbatim):** saya sudah menambahkan gambar kolom tengah GHL. saya ingin layoutnya seperti itu. pastikan skeleton screennya sesuai dengan urutan2 jangan hanya di ats melainkan seperti struktur ketika chatnya dibuka
+- **Keluaran:** thread dan skeleton ditata ulang; keputusan V38. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

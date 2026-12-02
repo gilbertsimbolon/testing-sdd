@@ -1538,3 +1538,41 @@ test('a star that cannot be saved goes back to its state and tells the agent', f
         ->and($css)->toMatch('/\.conversation-item-star:hover,\s*\.conversation-item-star:focus-visible \{[^}]*color: var\(--bs-body-color\);/s')
         ->and($css)->not->toMatch('/\.conversation-item-star:hover[^{]*\{[^}]*--bs-warning/s');
 });
+
+test('an opened conversation follows the GoHighLevel layout: contact header, day separator, message card, composer', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))->assertOk()->getContent();
+
+    expect($content)->toContain('thread-header-name')->toContain('data-status-select')->toContain('data-action="toggle-star"')
+        ->and($content)->toContain('data-thread-day=')->toContain('message-bubble-bar')->toContain('message-bubble-preview')
+        ->toContain('message-bubble-time')->toContain('data-message-toggle')
+        ->and($content)->toContain('thread-composer-send')
+        ->and(strpos($content, 'thread-header-name'))->toBeLessThan(strpos($content, 'data-thread-day='))
+        ->and(strpos($content, 'data-thread-day='))->toBeLessThan(strpos($content, 'message-bubble-bar'))
+        ->and(strpos($content, 'message-bubble-bar'))->toBeLessThan(strpos($content, 'thread-composer-send'));
+});
+
+test('older messages start collapsed and the last one is open', function () {
+    fakeInboxGhl();
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))->getContent();
+
+    expect($content)->toContain('aria-expanded="true"')->toContain('aria-expanded="false"')->toMatch('/message-bubble-content"\s+hidden/');
+});
+
+test('the thread skeleton has the order of an opened conversation and its styles exist', function () {
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+    $skeleton = substr($script, strpos($script, 'function skeleton() {'));
+
+    expect(strpos($skeleton, 'thread-header'))->toBeLessThan(strpos($skeleton, 'thread-day'))
+        ->and(strpos($skeleton, 'thread-day'))->toBeLessThan(strpos($skeleton, 'skeletonCard('))
+        ->and(strpos($skeleton, 'skeletonCard('))->toBeLessThan(strpos($skeleton, 'thread-composer'));
+
+    foreach (['thread-skeleton-card', 'thread-skeleton-bar', 'thread-skeleton-row', 'thread-skeleton-avatar', 'thread-skeleton-pill', 'thread-skeleton-input'] as $class) {
+        expect($css)->toContain('.'.$class);
+    }
+
+    expect($script)->toContain('data-message-toggle')->toContain('fitFrames(content)');
+});
