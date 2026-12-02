@@ -15,6 +15,7 @@
             ['label' => 'Dashboard', 'icon' => 'bx-home-circle', 'route' => 'dashboard', 'active' => 'dashboard', 'role' => 'developer'],
             ['label' => 'Conversations', 'icon' => 'bx-chat', 'route' => 'inbox.index', 'active' => 'inbox.*', 'can' => 'inbox'],
             ['label' => 'Eskalasi', 'icon' => 'bx-error-circle', 'route' => 'escalations.types.index', 'active' => 'escalations.types.*', 'can' => ['manage escalations', 'manage ai center']],
+            ['label' => 'Placeholder', 'icon' => 'bx-code-curly', 'route' => 'escalations.placeholders.index', 'active' => 'escalations.placeholders.*', 'can' => ['manage escalations', 'manage ai center']],
         ],
         'AI Knowledge' => [
             ['label' => 'Knowledge Base', 'icon' => 'bx-book-content', 'route' => 'ai-center.knowledge-bases.index', 'active' => 'ai-center.knowledge-bases.*', 'can' => 'manage ai center'],

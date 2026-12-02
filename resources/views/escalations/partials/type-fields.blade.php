@@ -45,7 +45,7 @@
     </div>
     <p class="text-muted small mb-2">
         Teks siap salin (mis. WhatsApp atau spreadsheet) yang muncul saat eskalasi dan di detail kasus.
-        Kosong = format bawaan. Placeholder: <code>{{ $placeholders }}</code> (boleh juga <code>[reason]</code>). Kelola di <a href="{{ route('escalations.types.placeholders.index') }}">Placeholder</a>.
+        Kosong = format bawaan. Placeholder: <code>{{ $placeholders }}</code> (boleh juga <code>[reason]</code>). Kelola di menu <a href="{{ route('escalations.placeholders.index') }}">Placeholder</a>.
     </p>
     <div class="d-flex flex-column gap-2" data-text-template-list>
         @foreach ($texts as $text)

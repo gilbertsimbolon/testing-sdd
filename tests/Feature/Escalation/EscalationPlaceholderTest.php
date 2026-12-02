@@ -25,15 +25,15 @@ test('the built-in placeholders exist before anything is stored', function () {
 });
 
 test('only the owner with the AI center permission manages placeholders', function () {
-    $this->actingAs(User::factory()->create()->assignRole('agent'))->get(route('escalations.types.placeholders.index'))->assertForbidden();
-    $this->actingAs(placeholderOwner())->get(route('escalations.types.placeholders.index'))->assertOk()->assertSee('{agent_name}')->assertSee('Sistem (bukan AI)');
+    $this->actingAs(User::factory()->create()->assignRole('agent'))->get(route('escalations.placeholders.index'))->assertForbidden();
+    $this->actingAs(placeholderOwner())->get(route('escalations.placeholders.index'))->assertOk()->assertSee('{agent_name}')->assertSee('Sistem (bukan AI)');
 });
 
 test('a system placeholder is not written by the AI and a text placeholder builds a signature from other values', function () {
-    $this->actingAs(placeholderOwner())->post(route('escalations.types.placeholders.store'), [
+    $this->actingAs(placeholderOwner())->post(route('escalations.placeholders.store'), [
         'key' => 'signature', 'label' => 'Signature', 'source' => 'text', 'format' => "Salam hangat,\n{agent_name}\nTim {team}",
     ])->assertRedirect();
-    $this->actingAs(placeholderOwner())->post(route('escalations.types.placeholders.store'), [
+    $this->actingAs(placeholderOwner())->post(route('escalations.placeholders.store'), [
         'key' => 'pic', 'label' => 'PIC', 'source' => 'system', 'system_field' => 'agent_name', 'format' => 'PIC: {value}',
     ])->assertRedirect();
 
@@ -44,7 +44,7 @@ test('a system placeholder is not written by the AI and a text placeholder build
 });
 
 test('a custom AI placeholder is asked from the AI and kept on the case', function () {
-    $this->actingAs(placeholderOwner())->post(route('escalations.types.placeholders.store'), [
+    $this->actingAs(placeholderOwner())->post(route('escalations.placeholders.store'), [
         'key' => 'refund_amount', 'label' => 'Nominal', 'source' => 'ai', 'ai_instruction' => 'The refund amount with currency.',
     ])->assertRedirect();
 
@@ -73,29 +73,29 @@ test('a custom AI placeholder is asked from the AI and kept on the case', functi
 test('built-in placeholders can be edited but not deleted, and keep their source', function () {
     $owner = placeholderOwner();
 
-    $this->actingAs($owner)->put(route('escalations.types.placeholders.update', 'reason'), ['label' => 'Alasan', 'source' => 'text', 'ai_instruction' => 'Short reason.'])->assertRedirect();
+    $this->actingAs($owner)->put(route('escalations.placeholders.update', 'reason'), ['label' => 'Alasan', 'source' => 'text', 'ai_instruction' => 'Short reason.'])->assertRedirect();
 
     $stored = EscalationPlaceholder::where('key', 'reason')->sole();
     expect($stored->source->value)->toBe('ai')->and($stored->ai_instruction)->toBe('Short reason.');
 
-    $this->actingAs($owner)->delete(route('escalations.types.placeholders.destroy', 'reason'))->assertSessionHas('error');
+    $this->actingAs($owner)->delete(route('escalations.placeholders.destroy', 'reason'))->assertSessionHas('error');
     expect(EscalationPlaceholder::where('key', 'reason')->exists())->toBeTrue();
 });
 
 test('a key must be new, well formed and complete for its source', function () {
     $owner = placeholderOwner();
 
-    $this->actingAs($owner)->post(route('escalations.types.placeholders.store'), ['key' => 'reason', 'label' => 'x', 'source' => 'ai', 'ai_instruction' => 'x'])->assertSessionHasErrors('key');
-    $this->actingAs($owner)->post(route('escalations.types.placeholders.store'), ['key' => 'Bad Key', 'label' => 'x', 'source' => 'ai', 'ai_instruction' => 'x'])->assertSessionHasErrors('key');
-    $this->actingAs($owner)->post(route('escalations.types.placeholders.store'), ['key' => 'tanpa_isi', 'label' => 'x', 'source' => 'ai'])->assertSessionHasErrors('ai_instruction');
-    $this->actingAs($owner)->post(route('escalations.types.placeholders.store'), ['key' => 'tanpa_field', 'label' => 'x', 'source' => 'system'])->assertSessionHasErrors('system_field');
+    $this->actingAs($owner)->post(route('escalations.placeholders.store'), ['key' => 'reason', 'label' => 'x', 'source' => 'ai', 'ai_instruction' => 'x'])->assertSessionHasErrors('key');
+    $this->actingAs($owner)->post(route('escalations.placeholders.store'), ['key' => 'Bad Key', 'label' => 'x', 'source' => 'ai', 'ai_instruction' => 'x'])->assertSessionHasErrors('key');
+    $this->actingAs($owner)->post(route('escalations.placeholders.store'), ['key' => 'tanpa_isi', 'label' => 'x', 'source' => 'ai'])->assertSessionHasErrors('ai_instruction');
+    $this->actingAs($owner)->post(route('escalations.placeholders.store'), ['key' => 'tanpa_field', 'label' => 'x', 'source' => 'system'])->assertSessionHasErrors('system_field');
 });
 
 test('a custom placeholder can be deleted', function () {
     $owner = placeholderOwner();
-    $this->actingAs($owner)->post(route('escalations.types.placeholders.store'), ['key' => 'sementara', 'label' => 'x', 'source' => 'text', 'format' => 'x']);
+    $this->actingAs($owner)->post(route('escalations.placeholders.store'), ['key' => 'sementara', 'label' => 'x', 'source' => 'text', 'format' => 'x']);
 
-    $this->actingAs($owner)->delete(route('escalations.types.placeholders.destroy', 'sementara'))->assertSessionHas('success');
+    $this->actingAs($owner)->delete(route('escalations.placeholders.destroy', 'sementara'))->assertSessionHas('success');
 
     expect(EscalationPlaceholder::where('key', 'sementara')->exists())->toBeFalse();
 });

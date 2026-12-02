@@ -62,17 +62,17 @@ Route::middleware('auth')->group(function () {
 
         // Registered before /{escalationCase} so "types" is not read as a case id.
         Route::middleware('permission:manage ai center')->prefix('types')->name('types.')->group(function () {
-            Route::prefix('placeholders')->name('placeholders.')->group(function () {
-                Route::get('/', [EscalationPlaceholderController::class, 'index'])->name('index');
-                Route::post('/', [EscalationPlaceholderController::class, 'store'])->name('store');
-                Route::put('/{key}', [EscalationPlaceholderController::class, 'update'])->name('update');
-                Route::delete('/{key}', [EscalationPlaceholderController::class, 'destroy'])->name('destroy');
-            });
-
             Route::get('/', [EscalationTypeController::class, 'index'])->name('index');
             Route::post('/', [EscalationTypeController::class, 'store'])->name('store');
             Route::put('/{type}', [EscalationTypeController::class, 'update'])->name('update');
             Route::delete('/{type}', [EscalationTypeController::class, 'destroy'])->name('destroy');
+        });
+
+        Route::middleware('permission:manage ai center')->prefix('placeholders')->name('placeholders.')->group(function () {
+            Route::get('/', [EscalationPlaceholderController::class, 'index'])->name('index');
+            Route::post('/', [EscalationPlaceholderController::class, 'store'])->name('store');
+            Route::put('/{key}', [EscalationPlaceholderController::class, 'update'])->name('update');
+            Route::delete('/{key}', [EscalationPlaceholderController::class, 'destroy'])->name('destroy');
         });
 
         Route::get('/{escalationCase}', [EscalationCaseController::class, 'show'])->whereNumber('escalationCase')->name('show');
