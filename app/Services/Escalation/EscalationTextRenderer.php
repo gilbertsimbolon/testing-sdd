@@ -2,6 +2,8 @@
 
 namespace App\Services\Escalation;
 
+use App\Enums\Escalation\EscalationTeam;
+use App\Enums\Escalation\PlaceholderSource;
 use App\Models\Conversation;
 use App\Models\Escalation;
 use App\Models\EscalationCase;
@@ -9,24 +11,21 @@ use App\Models\User;
 
 /**
  * Fills the text and email templates of an escalation type. A template holds placeholders written
- * `{key}` or `[key]`; a value that is missing becomes `-` and an unknown placeholder stays as written.
+ * `{key}` or `[key]`; the placeholders in use are the dynamic ones of EscalationPlaceholderRegistry.
+ * A value that is missing becomes `-` and an unknown placeholder stays as written.
  */
 class EscalationTextRenderer
 {
-    /** @var array<int, string> the placeholders a template may use */
-    public const PLACEHOLDERS = [
-        'type', 'case_name', 'customer_name', 'customer_email', 'product_name', 'reason', 'reason_id',
-        'problem_details', 'problem_details_id', 'team', 'priority', 'agent_name', 'date', 'case_url',
-    ];
+    public function __construct(private EscalationPlaceholderRegistry $registry) {}
 
     /**
-     * @param  array<string, ?string>  $data
+     * @param  array<string, ?string>  $values
      */
-    public function render(string $template, array $data): string
+    public function render(string $template, array $values): string
     {
         $pairs = [];
 
-        foreach ($data as $key => $value) {
+        foreach ($values as $key => $value) {
             $text = filled($value) ? (string) $value : '-';
             $pairs['{'.$key.'}'] = $text;
             $pairs['['.$key.']'] = $text;
@@ -36,28 +35,65 @@ class EscalationTextRenderer
     }
 
     /**
+     * The final value of every placeholder: the raw value (AI or system) wrapped in its format, and the
+     * "Teks / format" ones built from the other values.
+     *
+     * @param  array<string, ?string>  $raw
+     * @return array<string, ?string>
+     */
+    public function values(array $raw): array
+    {
+        $values = [];
+        $texts = [];
+
+        foreach ($this->registry->all() as $key => $placeholder) {
+            if ($placeholder->source === PlaceholderSource::Text) {
+                $texts[$key] = (string) $placeholder->format;
+
+                continue;
+            }
+
+            $value = $raw[$placeholder->source === PlaceholderSource::System && filled($placeholder->system_field) ? $placeholder->system_field : $key] ?? null;
+            $format = (string) $placeholder->format;
+
+            $values[$key] = ! filled($value) || trim($format) === '' || $format === '{value}'
+                ? $value
+                : strtr($format, ['{value}' => (string) $value, '[value]' => (string) $value]);
+        }
+
+        foreach ($texts as $key => $format) {
+            $values[$key] = $this->render($format, $values);
+        }
+
+        return $values;
+    }
+
+    /**
      * Every text template of the type, rendered.
      *
-     * @param  array<string, ?string>  $data
+     * @param  array<string, ?string>  $raw
      * @return array<int, array{name: string, text: string}>
      */
-    public function texts(Escalation $type, array $data): array
+    public function texts(Escalation $type, array $raw): array
     {
+        $values = $this->values($raw);
+
         return array_map(
-            fn (array $item): array => ['name' => $item['name'], 'text' => $this->render($item['template'], $data)],
+            fn (array $item): array => ['name' => $item['name'], 'text' => $this->render($item['template'], $values)],
             $type->textTemplates(),
         );
     }
 
     /**
-     * @param  array<string, ?string>  $data
+     * @param  array<string, ?string>  $raw
      * @return array{subject: string, body: string}
      */
-    public function email(Escalation $type, string $kind, array $data): array
+    public function email(Escalation $type, string $kind, array $raw): array
     {
+        $values = $this->values($raw);
         $template = $type->emailTemplate($kind);
 
-        return ['subject' => $this->render($template['subject'], $data), 'body' => $this->render($template['body'], $data)];
+        return ['subject' => $this->render($template['subject'], $values), 'body' => $this->render($template['body'], $values)];
     }
 
     /**
@@ -67,7 +103,7 @@ class EscalationTextRenderer
     {
         $case->loadMissing(['escalation', 'conversation']);
 
-        return [
+        return array_merge((array) $case->placeholder_values, [
             'type' => $case->escalation?->name ?? 'Eskalasi',
             'case_name' => $case->caseName(),
             'customer_name' => $case->customerName(),
@@ -82,7 +118,7 @@ class EscalationTextRenderer
             'agent_name' => $agent?->name ?? 'Support Agent',
             'date' => $this->now(),
             'case_url' => route('escalations.show', $case),
-        ];
+        ]);
     }
 
     /**
@@ -94,25 +130,24 @@ class EscalationTextRenderer
     public function dataForSummary(Conversation $conversation, Escalation $type, array $summary, ?User $agent): array
     {
         $team = $type->configuredTeam();
-        $teamLabel = $team !== null ? \App\Enums\Escalation\EscalationTeam::tryFrom($team)?->label() : null;
         $customer = $conversation->contact_name ?: $conversation->contact_email;
 
-        return [
+        return array_merge((array) ($summary['extra'] ?? []), [
             'type' => $type->name,
             'case_name' => EscalationCase::composeCaseName($type->name, $customer),
             'customer_name' => $customer,
             'customer_email' => $conversation->contact_email,
-            'product_name' => $summary['product'] ?? null,
+            'product_name' => $summary['product_name'] ?? null,
             'reason' => $summary['reason'] ?? null,
             'reason_id' => $summary['reason_id'] ?? null,
             'problem_details' => $summary['problem_details'] ?? null,
             'problem_details_id' => $summary['problem_details_id'] ?? null,
-            'team' => $teamLabel,
+            'team' => $team !== null ? EscalationTeam::tryFrom($team)?->label() : null,
             'priority' => ucfirst($type->defaultPriority()),
             'agent_name' => $agent?->name ?? 'Support Agent',
             'date' => $this->now(),
             'case_url' => filled($conversation->ghl_conversation_id) ? route('inbox.index', ['conversation' => $conversation->ghl_conversation_id]) : null,
-        ];
+        ]);
     }
 
     private function now(): string

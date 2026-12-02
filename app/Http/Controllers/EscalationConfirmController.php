@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Exceptions\UnfinishedEscalationExists;
 use App\Http\Controllers\Concerns\AuthorizesConversationAccess;
 use App\Models\Escalation;
+use App\Models\EscalationPlaceholder;
 use App\Services\Escalation\EscalationCaseService;
+use App\Services\Escalation\EscalationPlaceholderRegistry;
 use App\Services\Inbox\InboxConversationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -25,6 +27,7 @@ class EscalationConfirmController extends Controller
     public function __construct(
         private InboxConversationService $conversations,
         private EscalationCaseService $cases,
+        private EscalationPlaceholderRegistry $placeholders,
     ) {}
 
     public function __invoke(Request $request, string $conversation): JsonResponse
@@ -36,6 +39,8 @@ class EscalationConfirmController extends Controller
             'problem_details' => ['required', 'string', 'max:10000'],
             'problem_details_id' => ['nullable', 'string', 'max:10000'],
             'product' => ['nullable', 'string', 'max:255'],
+            'placeholder_values' => ['nullable', 'array', 'max:30'],
+            'placeholder_values.*' => ['nullable', 'string', 'max:5000'],
         ]);
 
         $type = Escalation::query()->enabled()->where('key', $data['escalation'])->first();
@@ -43,6 +48,11 @@ class EscalationConfirmController extends Controller
         if ($type === null) {
             return response()->json(['success' => false, 'message' => 'Template eskalasi tidak ditemukan atau nonaktif.'], 404);
         }
+
+        $data['placeholder_values'] = array_intersect_key(
+            (array) ($data['placeholder_values'] ?? []),
+            $this->placeholders->ai()->except(EscalationPlaceholder::CORE_AI_KEYS)->all(),
+        );
 
         try {
             $anchor = $this->conversations->resolveAnchor($conversation);

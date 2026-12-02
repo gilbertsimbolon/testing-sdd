@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EscalationCaseController;
 use App\Http\Controllers\EscalationConfirmController;
+use App\Http\Controllers\EscalationPlaceholderController;
 use App\Http\Controllers\EscalationSummaryController;
 use App\Http\Controllers\EscalationTypeController;
 use App\Http\Controllers\InboxController;
@@ -61,6 +62,13 @@ Route::middleware('auth')->group(function () {
 
         // Registered before /{escalationCase} so "types" is not read as a case id.
         Route::middleware('permission:manage ai center')->prefix('types')->name('types.')->group(function () {
+            Route::prefix('placeholders')->name('placeholders.')->group(function () {
+                Route::get('/', [EscalationPlaceholderController::class, 'index'])->name('index');
+                Route::post('/', [EscalationPlaceholderController::class, 'store'])->name('store');
+                Route::put('/{key}', [EscalationPlaceholderController::class, 'update'])->name('update');
+                Route::delete('/{key}', [EscalationPlaceholderController::class, 'destroy'])->name('destroy');
+            });
+
             Route::get('/', [EscalationTypeController::class, 'index'])->name('index');
             Route::post('/', [EscalationTypeController::class, 'store'])->name('store');
             Route::put('/{type}', [EscalationTypeController::class, 'update'])->name('update');

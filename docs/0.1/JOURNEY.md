@@ -626,3 +626,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** 1. menu eskalasi yang ada pada sidebar itu hanya untuk mengofigurasi template dan penanganannya; 2. daftar kasus itu ada di sidebar conversation di daftar eskalasi. dan itu dinamis, sesuai dengan template configurasi yang sudah di tambahkan jadi dinamis; 3. pada kelola kasus dan template saya mengatur template teksnya, bukan hanya AI Instruction.
 - **Keluaran:** V71. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bl — placeholder dinamis (V72)
+- **Prompt (verbatim):** nah dibagian ini Placeholder ini buatkan menu khusus yang akan digunakan di eskalasi ini jadi dinamis. isinya itu AI Instruction, Deksripsi, baru Format, (saya ga tahu namanya 1 lagi, cth saya ingin membuat signature untuk nama agent yang melakukan eskalasi tapi bukan AI)
+- **Keluaran:** V72. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

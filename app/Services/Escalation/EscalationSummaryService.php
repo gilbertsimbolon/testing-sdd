@@ -7,6 +7,7 @@ use App\Exceptions\EscalationSummaryException;
 use App\Exceptions\GenerateReplyException;
 use App\Models\Conversation;
 use App\Models\Escalation;
+use App\Models\EscalationPlaceholder;
 use App\Services\AI\AiClientInterface;
 use App\Services\AiCenter\Support\ConversationThreadFormatter;
 use App\Services\Inbox\InboxConversationService;
@@ -26,10 +27,11 @@ class EscalationSummaryService
         private InboxConversationService $conversations,
         private ConversationThreadFormatter $formatter,
         private AiClientInterface $ai,
+        private EscalationPlaceholderRegistry $placeholders,
     ) {}
 
     /**
-     * @return array{reason: string, reason_id: string, problem_details: string, problem_details_id: string, incomplete: bool, truncated: bool}
+     * @return array{reason: string, reason_id: string, problem_details: string, problem_details_id: string, product_name: string, extra: array<string, string>, incomplete: bool, truncated: bool}
      *
      * @throws EscalationSummaryException
      */
@@ -58,7 +60,7 @@ class EscalationSummaryService
     }
 
     /**
-     * @return array{reason: string, reason_id: string, problem_details: string, problem_details_id: string}
+     * @return array{reason: string, reason_id: string, problem_details: string, problem_details_id: string, product_name: string, extra: array<string, string>}
      */
     private function ask(Escalation $escalation, string $transcript, bool $truncated): array
     {
@@ -81,11 +83,21 @@ class EscalationSummaryService
             throw new EscalationSummaryException('AI tidak mengembalikan alasan dan detail masalah. Coba lagi.', 502);
         }
 
+        $extra = [];
+
+        foreach ($this->placeholders->ai() as $key => $placeholder) {
+            if (! in_array($key, EscalationPlaceholder::CORE_AI_KEYS, true)) {
+                $extra[$key] = $this->text($decoded[$key] ?? null);
+            }
+        }
+
         return [
             'reason' => $reason,
             'reason_id' => $this->text($decoded['reason_id'] ?? null) ?: $reason,
             'problem_details' => $problemDetails,
             'problem_details_id' => $this->text($decoded['problem_details_id'] ?? null) ?: $problemDetails,
+            'product_name' => $this->text($decoded['product_name'] ?? null),
+            'extra' => $extra,
         ];
     }
 
@@ -103,10 +115,7 @@ class EscalationSummaryService
             'Use only facts stated in the conversation. Never invent names, amounts, dates, order or receipt numbers; leave out what is not stated.',
             '',
             'Return one JSON object with exactly these string fields and nothing else:',
-            '- "reason": one or two sentences in English: why this conversation needs the escalation named below.',
-            '- "problem_details": English, the concrete facts: what the customer asks or reports, the product or order, amounts, dates, identifiers, what the agent already did or promised, and what is still unresolved.',
-            '- "reason_id": the Indonesian translation of "reason".',
-            '- "problem_details_id": the Indonesian translation of "problem_details".',
+            ...$this->fieldLines(),
         ]);
 
         $context = "Escalation type: {$escalation->name}"
@@ -118,6 +127,19 @@ class EscalationSummaryService
             ['role' => 'system', 'content' => $system."\n\n".$context],
             ['role' => 'user', 'content' => "Conversation:\n\n".$transcript],
         ];
+    }
+
+    /**
+     * One line per AI placeholder: its key and what the AI must write for it.
+     *
+     * @return array<int, string>
+     */
+    private function fieldLines(): array
+    {
+        return $this->placeholders->ai()
+            ->map(fn (EscalationPlaceholder $placeholder, string $key): string => '- "'.$key.'": '.trim((string) $placeholder->ai_instruction))
+            ->values()
+            ->all();
     }
 
     private function text(mixed $value): string

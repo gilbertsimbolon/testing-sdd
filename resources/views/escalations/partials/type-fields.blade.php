@@ -1,6 +1,7 @@
 @php
     $suffix = $type?->id ?? 'new';
-    $placeholders = collect(\App\Services\Escalation\EscalationTextRenderer::PLACEHOLDERS)->map(fn (string $key): string => '{'.$key.'}')->implode(' ');
+    $placeholders = app(\App\Services\Escalation\EscalationPlaceholderRegistry::class)->keys();
+    $placeholders = collect($placeholders)->map(fn (string $key): string => '{'.$key.'}')->implode(' ');
     $texts = old('template_bodies') !== null
         ? collect(old('template_bodies'))->map(fn ($body, $i): array => ['name' => old('template_names.'.$i), 'template' => $body])->all()
         : ($type !== null ? collect((array) data_get($type->configuration, 'templates', []))->all() : []);
@@ -44,7 +45,7 @@
     </div>
     <p class="text-muted small mb-2">
         Teks siap salin (mis. WhatsApp atau spreadsheet) yang muncul saat eskalasi dan di detail kasus.
-        Kosong = format bawaan. Placeholder: <code>{{ $placeholders }}</code> (boleh juga ditulis <code>[reason]</code>).
+        Kosong = format bawaan. Placeholder: <code>{{ $placeholders }}</code> (boleh juga <code>[reason]</code>). Kelola di <a href="{{ route('escalations.types.placeholders.index') }}">Placeholder</a>.
     </p>
     <div class="d-flex flex-column gap-2" data-text-template-list>
         @foreach ($texts as $text)

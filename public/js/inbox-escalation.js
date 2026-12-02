@@ -89,7 +89,9 @@
                 reason: result.reason,
                 reason_id: result.reason_id,
                 problem_details: result.problem_details,
-                problem_details_id: result.problem_details_id
+                problem_details_id: result.problem_details_id,
+                product: result.product_name || '',
+                placeholder_values: result.extra || {}
             }),
             credentials: 'same-origin'
         }).then(function (response) {

@@ -9,6 +9,11 @@
 @endphp
 
 @section('content')
+    <ul class="nav nav-pills mb-3">
+        <li class="nav-item"><a class="nav-link active" href="{{ route('escalations.types.index') }}">Template</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ route('escalations.types.placeholders.index') }}">Placeholder</a></li>
+    </ul>
+
     <div class="card shadow-sm mb-3">
         <div class="card-header">Tambah template eskalasi</div>
         <div class="card-body">

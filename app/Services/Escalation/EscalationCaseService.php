@@ -73,6 +73,7 @@ class EscalationCaseService
                 'customer_name' => $this->nullable($data['customer_name'] ?? null) ?? $conversation->contact_name,
                 'customer_email' => $this->nullable($data['customer_email'] ?? null) ?? $conversation->contact_email,
                 'product' => $this->nullable($data['product'] ?? null),
+                'placeholder_values' => (array) ($data['placeholder_values'] ?? []) ?: null,
                 'team' => $team,
                 'reason' => $reason,
                 'reason_id' => $this->nullable($data['reason_id'] ?? null),
