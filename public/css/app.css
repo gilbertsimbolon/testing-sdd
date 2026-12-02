@@ -1585,3 +1585,49 @@ body {
     font-weight: 500;
     color: var(--bs-body-color);
 }
+
+/* Message cards: the whole header folds the card; open cards show "To:" instead of the preview (public/img/buble-message.png). */
+
+.message-bubble-bar,
+.message-bubble-head {
+    cursor: pointer;
+}
+
+.message-bubble-head:hover {
+    background-color: rgba(var(--bs-secondary-rgb), .05);
+}
+
+.message-bubble-to {
+    display: none;
+    color: var(--app-muted);
+    font-size: .85rem;
+}
+
+.message-bubble.is-open .message-bubble-to,
+.message-modal-head .message-bubble-to {
+    display: block;
+}
+
+.message-bubble.is-open .message-bubble-preview,
+.message-modal-head .message-bubble-preview {
+    display: none;
+}
+
+.message-modal-head {
+    padding-left: 0;
+    padding-right: 0;
+    cursor: default;
+}
+
+.message-modal-head:hover {
+    background-color: transparent;
+}
+
+.message-modal-body .message-bubble-content {
+    padding: .5rem 0 0;
+    font-size: 1.05rem;
+}
+
+.message-modal-body .message-bubble-frame {
+    min-height: 60vh;
+}

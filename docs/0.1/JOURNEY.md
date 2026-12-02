@@ -476,3 +476,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** saya masih terhambat ketika membuka thread dari list conversation selalu max error time 30 seconds execution tolong optimalkan dan perbaiki agar tidak terjadi seperti itu.
 - **Keluaran:** profil dipisah dari thread, pesan dibatasi, sinkron baca setelah respons; keputusan V42. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ah — T6 kartu pesan: modal dan klik area (V43)
+- **Prompt (verbatim):** saya sudah menambahkan gambar referensi seperti apa buble-message nya. 1. di subject itu ada fitur icon full screen dan dropdown panah itu, nah yang fullscreen ketika diklik dia akan muncul modal besar menampilkan messagenya lebih besar; 2. bagian chat itu ketika di klik persis seperti gambar referensi, dan jangan hanya di bagian panahnya aja diklik maka dropdownnya turun, tapi di area yang tidak sampai ke nama dll ketika diklik itu tetap dropdown untuk menampilkan pesan.
+- **Keluaran:** modal perbesar, klik seluruh header, baris To:; keputusan V43. Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

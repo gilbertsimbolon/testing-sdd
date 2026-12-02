@@ -624,3 +624,8 @@ Tiga cacat thread diperbaiki dari tinjauan kode (kartu terhimpit, tidak gulir ke
 Profil (kontak + pembayaran) dipindah ke endpoint tersendiri yang dimuat setelah thread tampil, pesan saat dibuka dibatasi 3 halaman terbaru, dan sinkron baca ke GHL dijalankan setelah respons. Berkas: `InboxController`, `InboxConversationService`, `GhlThreadLoader`, `routes/web.php`, `info-panel-loading.blade.php` (baru), `index.blade.php`, `inbox-navigation.js`, `InboxPageTest.php` (5 tes baru, 3 tes lama dialihkan ke endpoint profil), `T6/08`, `KEPUTUSAN.md` V42. **Belum dijalankan/diuji dan kecepatan sebenarnya belum diukur.**
 
 **Usulan pesan komit:** `perf: memuat profil customer terpisah dari thread dan membatasi pesan saat membuka percakapan`
+
+### T6 — Kartu pesan: modal perbesar dan klik seluruh header (V43)
+Ikon perbesar membuka modal besar; seluruh header kartu kini membuka/menutup isi; baris "To:" saat terbuka. Berkas: `message-bubble.blade.php`, `index.blade.php` (modal), `inbox-navigation.js`, `app.css`, `InboxPageTest.php` (2 tes), `T6/08`, `KEPUTUSAN.md` V43. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `feat: menambahkan modal perbesar pesan dan membuka kartu pesan dari seluruh header`

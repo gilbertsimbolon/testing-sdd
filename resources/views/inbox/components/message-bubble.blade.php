@@ -29,13 +29,17 @@
     $previewSource = (string) preg_replace('#<(style|script|head)\b.*?</\1>#is', ' ', $body);
     $preview = trim((string) preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($previewSource), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
     $expanded = (bool) ($isLastMessage ?? false);
+    $recipients = collect((array) ($message->to ?? []))->filter(fn ($address) => is_string($address) && $address !== '')->values();
 @endphp
-<div class="message-bubble {{ $isCustomer ? 'is-customer' : 'is-agent' }}"
+<div class="message-bubble {{ $isCustomer ? 'is-customer' : 'is-agent' }}{{ $expanded ? ' is-open' : '' }}"
      data-message-id="{{ $message->ghl_message_id }}"
      data-sent-at="{{ $message->sent_at?->getTimestamp() }}"
      @if ($isLastMessage ?? false) data-last-message="1" @endif>
     <div class="message-bubble-bar">
         <span class="message-bubble-subject text-truncate">{{ $message->subject ?: ($isCustomer ? 'Pesan dari customer' : 'Balasan agent') }}</span>
+        <button type="button" class="btn btn-icon message-bubble-expand" data-message-expand aria-label="Perbesar pesan" title="Perbesar pesan">
+            <i class="bx bx-fullscreen"></i>
+        </button>
         <button type="button" class="btn btn-icon message-bubble-toggle" data-message-toggle aria-expanded="{{ $expanded ? 'true' : 'false' }}"
                 aria-label="Buka atau tutup isi pesan" title="Buka atau tutup isi pesan">
             <i class="bx bx-chevron-down"></i>
@@ -52,6 +56,9 @@
         <div class="message-bubble-who min-w-0">
             <span class="message-bubble-sender text-truncate">{{ $sender }}</span>
             <span class="message-bubble-preview text-truncate">{{ $preview }}</span>
+            @if ($recipients->isNotEmpty())
+                <span class="message-bubble-to text-truncate">To: {{ $recipients->first() }}{{ $recipients->count() > 1 ? ' (+'.($recipients->count() - 1).')' : '' }}</span>
+            @endif
         </div>
         <time class="message-bubble-time text-nowrap" datetime="{{ $message->sent_at?->toIso8601String() }}"
               title="{{ $message->sent_at?->format('d M Y H:i') }}">{{ $message->sent_at?->format('h:i A') }}</time>

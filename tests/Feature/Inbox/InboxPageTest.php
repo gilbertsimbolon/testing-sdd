@@ -1716,3 +1716,25 @@ test('the thread script loads the profile after the thread and drops an answer f
     expect($script)->toContain('function loadProfile()')->toContain('data-info-url')->toContain('id === activeId()')
         ->and(substr_count($script, 'loadProfile();'))->toBe(2);
 });
+
+test('a message card has an expand icon, shows the recipient when open and keeps its content inside the card', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Halo Ben', 'subject' => 'Memo penting', 'to' => ['support@example.com', 'ben@example.com'], 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]])]);
+
+    $content = $this->actingAs(inboxAgent())->get(route('inbox.index', ['conversation' => 'c1']))->assertOk()->getContent();
+
+    expect($content)->toContain('data-message-expand')->toContain('bx-fullscreen')->toContain('id="messageModal"')->toContain('modal-xl')
+        ->and($content)->toContain('data-message-toggle')->toContain('Memo penting');
+});
+
+test('the message card script folds on the whole header, ignores links and selections, and opens the expand icon in the modal', function () {
+    $script = file_get_contents(public_path('js/inbox-navigation.js'));
+    $css = file_get_contents(public_path('css/app.css'));
+
+    expect($script)->toContain("closest('.message-bubble-bar, .message-bubble-head')")->toContain("closest('[data-message-expand]')")
+        ->toContain('openMessageModal(bubble)')->toContain('toggleMessage(bubble)')->toContain('getSelection()')->toContain("closest('a')")
+        ->toContain("'shown.bs.modal'")->toContain('bootstrap.Modal.getOrCreateInstance')
+        ->and($css)->toMatch('/\.message-bubble-bar,\s*\.message-bubble-head \{\s*cursor: pointer;/')
+        ->and($css)->toMatch('/\.message-bubble\.is-open \.message-bubble-preview,\s*\.message-modal-head \.message-bubble-preview \{\s*display: none;/');
+});

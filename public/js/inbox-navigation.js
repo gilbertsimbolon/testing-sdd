@@ -434,24 +434,70 @@
         });
     });
 
-    // A message card opens and closes its full content; the sandboxed frame is fitted once it is visible.
-    document.addEventListener('click', function (event) {
-        var toggle = event.target.closest('[data-message-toggle]');
-
-        if (!toggle) {
-            return;
-        }
-
-        var bubble = toggle.closest('.message-bubble');
+    /*
+     * A message card opens and closes its full content when its header (subject bar or sender row) is clicked, anywhere
+     * but on a link or a button; the sandboxed frame is fitted once it is visible. The expand icon shows the message
+     * in a large modal instead.
+     */
+    function toggleMessage(bubble) {
         var content = bubble.querySelector('.message-bubble-content');
         var open = content.hasAttribute('hidden');
 
         content.toggleAttribute('hidden', !open);
-        toggle.setAttribute('aria-expanded', String(open));
+        bubble.classList.toggle('is-open', open);
+        bubble.querySelector('[data-message-toggle]').setAttribute('aria-expanded', String(open));
 
         if (open) {
             fitFrames(content);
         }
+    }
+
+    function openMessageModal(bubble) {
+        var modal = document.getElementById('messageModal');
+
+        if (!modal || !window.bootstrap) {
+            return;
+        }
+
+        var body = modal.querySelector('.message-modal-body');
+        var head = bubble.querySelector('.message-bubble-head').cloneNode(true);
+        var content = bubble.querySelector('.message-bubble-content').cloneNode(true);
+
+        modal.querySelector('.modal-title').textContent = bubble.querySelector('.message-bubble-subject').textContent;
+        head.classList.add('message-modal-head');
+        content.removeAttribute('hidden');
+        content.querySelectorAll('iframe').forEach(function (frame) { frame.removeAttribute('loading'); });
+        body.replaceChildren(head, content);
+        window.bootstrap.Modal.getOrCreateInstance(modal).show();
+    }
+
+    document.addEventListener('shown.bs.modal', function (event) {
+        if (event.target.id === 'messageModal') {
+            fitFrames(event.target.querySelector('.message-modal-body'));
+        }
+    });
+
+    document.addEventListener('click', function (event) {
+        var bubble = event.target.closest('.message-bubble');
+
+        if (!bubble) {
+            return;
+        }
+
+        if (event.target.closest('[data-message-expand]')) {
+            openMessageModal(bubble);
+
+            return;
+        }
+
+        var header = event.target.closest('.message-bubble-bar, .message-bubble-head');
+
+        // Selecting text in the header must not fold the card, and a link keeps its own behaviour.
+        if (!header || event.target.closest('a') || String(window.getSelection()).length > 0) {
+            return;
+        }
+
+        toggleMessage(bubble);
     });
 
     document.addEventListener('inbox:messages-appended', function (event) {
