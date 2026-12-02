@@ -501,3 +501,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** saya sudah menambahkan ss referensi yang seperti di ghl. ada beberapa pesan yang tidak terambil sehingga conversationnya tidak lengkap melainkan tidak mirip dengan yang di ghl
 - **Keluaran:** penyebab belum dapat ditentukan tanpa data mentah; ditambahkan alat pemeriksa `ghl:thread-report`; keputusan V47. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9am — perbaikan galat V46 (thread.blade.php)
+- **Prompt (verbatim):** ParseError resources\views\inbox\components\thread.blade.php:55 syntax error, unexpected token "endif", expecting end of file (GET /inbox?conversation=6kPYQuXpAsbZSTssGf2d&filter=unread)
+- **Penyebab:** `@if` ditulis tepat setelah huruf (`GoHighLevel@if ...`); Blade hanya mengenali direktif yang tidak menempel pada kata, sehingga `@if` itu tercetak apa adanya sedangkan `@endif`-nya tetap dikompilasi dan menjadi `endif` tanpa pasangan.
+- **Perbaikan:** teks pemberitahuan dihitung di blok `@php` dan dicetak dengan `{{ }}`. Belum dijalankan/diuji.

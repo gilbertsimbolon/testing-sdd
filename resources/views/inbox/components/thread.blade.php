@@ -37,13 +37,15 @@
         $status = $threadStatus ?? [];
         $incomplete = ($status['failed_page'] ?? false) || ($status['unloaded_emails'] ?? 0) > 0;
         $olderMissing = $status['reached_page_limit'] ?? false;
+        $unloadedEmails = (int) ($status['unloaded_emails'] ?? 0);
+        $incompleteText = 'Sebagian pesan tidak berhasil diambil dari GoHighLevel'.($unloadedEmails > 0 ? " ({$unloadedEmails} email tanpa isi)" : '').'.';
     @endphp
     @if ($incomplete || $olderMissing)
         <div class="alert alert-warning thread-notice d-flex align-items-center gap-2 mb-0" role="alert" data-thread-notice>
             <i class="bx bx-error-circle"></i>
             <span class="flex-grow-1">
                 @if ($incomplete)
-                    Sebagian pesan tidak berhasil diambil dari GoHighLevel@if (($status['unloaded_emails'] ?? 0) > 0) ({{ $status['unloaded_emails'] }} email tanpa isi)@endif.
+                    {{ $incompleteText }}
                 @else
                     Hanya pesan terbaru yang ditampilkan; pesan yang lebih lama tidak dimuat.
                 @endif
