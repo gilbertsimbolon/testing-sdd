@@ -39,7 +39,7 @@ me-resolve dari container. Kontrak: `AiProviderAdapterInterface { chat(array $me
 | `AI_TOP_P`, `AI_REASONING_EFFORT`, `AI_PRESENCE_PENALTY`, `AI_FREQUENCY_PENALTY` | `ai.top_p`, … | kosong | kosong = tidak dikirim |
 | `AI_RESPONSE_FORMAT` | `ai.response_format` | `text` | `text\|json`; nilai lain dianggap `text` |
 
-API key, satu variabel per provider; **hanya key milik provider aktif yang dipakai**:
+**[Direvisi V66, kontrak final di `../T7-konfigurasi-ai/SDD.md`]** API key kini **satu variabel `AI_API_KEY`** untuk provider aktif; tabel per provider di bawah adalah desain lama dan tidak dipakai lagi:
 
 | Provider | Variabel `.env` | Config |
 |---|---|---|
@@ -192,7 +192,7 @@ Saklar `config/ai.php` (semua non-rahasia):
 | `kb.product_match_boost` | `AI_KB_PRODUCT_MATCH_BOOST` | `0.10` |
 
 Key rahasia provider (4.1a) berada di `ai.providers.*.api_key`, bukan di tabel saklar ini.
-Penggunaan saklar ini dijelaskan di dokumen 05.
+Pemakai saklar ini (pipeline) dibatalkan di V66; embedding tidak dibangun lagi di T7.
 
 ---
 

@@ -113,7 +113,7 @@ Dari atas ke bawah di `#threadPanel` (`thread.blade.php`, `message-bubble.blade.
 
 **Kekokohan tampilan (V41):** kartu pesan dan pemisah hari tidak boleh mengecil di area gulir (`flex-shrink: 0`), avatar thread berat 500 (bukan tebal), dan thread tetap di ujung bawah selama ±4 detik saat iframe isi pesan selesai dimuat dan menambah tinggi (berhenti bila agent menggulir).
 
-**Skeleton thread (V38):** saat percakapan dimuat (`skeleton()` di `inbox-navigation.js`) panel tidak lagi berupa beberapa garis di atas, melainkan kerangka dengan **urutan yang sama dengan percakapan terbuka**: header (avatar bulat, dua garis nama, tiga ikon bulat), pil hari, dua kartu pesan (bar subjek + avatar + dua garis + waktu), pil hari kedua, satu kartu, lalu composer (ikon, kolom, tombol). Kilau memakai `skeleton-line`; gerak dimatikan bila pengguna memilih gerak minimal.
+**Skeleton thread (V38):** saat percakapan dimuat (`skeleton()` di `inbox-navigation.js`) panel tidak lagi berupa beberapa garis di atas, melainkan kerangka dengan **urutan yang sama dengan percakapan terbuka**: header (avatar bulat, dua garis nama, ikon bulat; jumlahnya tidak perlu sama dengan header asli karena ikon Eskalasi V65 bergantung izin), pil hari, dua kartu pesan (bar subjek + avatar + dua garis + waktu), pil hari kedua, satu kartu, lalu composer (ikon, kolom, tombol). Kilau memakai `skeleton-line`; gerak dimatikan bila pengguna memilih gerak minimal.
 
 ### Kecepatan membuka thread (V42)
 Membuka percakapan sempat berujung "Maximum execution time of 30 seconds exceeded": satu permintaan menjalankan **berurutan** `GET /conversations/{id}`, `PUT` status baca, seluruh halaman pesan (sampai 50 halaman × 100), kontak, dan riwayat pembayaran (transaksi, pesanan, detail, receipt), sedangkan tiap panggilan GHL bisa memakan sampai `GHL_TIMEOUT` × percobaan ulang. Perubahannya:
@@ -179,11 +179,11 @@ Memuat thread via `fetch` AJAX, mengganti `#threadPanel`/`#aiPanelBody` secara m
 
 ## 8.4 Composer (`inbox-composer.js`, `composer.blade.php`)
 
-> **Tahap 2 (V13):** composer dan toolbar AI (8.4–8.5) dibangun setelah endpoint draf/AI T7 ada. Pada tahap 1 halaman hanya menampilkan kotak balasan nonaktif.
+> **Tahap 2 (V13, direvisi V66):** composer dibangun hanya untuk **balasan manual** (kirim lewat GHL); semua yang memanggil AI di 8.4–8.5 (Generate/Regenerate, draf AI, toolbar AI, `escalate-dynamic`) **dibatalkan** karena T7/T8 lama dihapus. Pada tahap 1 halaman hanya menampilkan kotak balasan nonaktif.
 
 Atribut: `data-generate-url` (`inbox.drafts.generate`), `data-send-url` (`inbox.drafts.send`), `data-draft-update-url-template` (`inbox.drafts.update`, `__ID__`), `data-draft-id`.
 - **Autosave draf** 2500 ms setelah pengetikan (`PUT` draft; hanya bila `draftId` ada; JSON `{saved_at}`).
-- **Generate/Regenerate** memanggil endpoint 05.2; Regenerate menyediakan chip feedback (daftar chip di 05.2) + teks bebas + tombol "versi baru" (`as_new_version`); dapat dibatalkan lewat `AbortController`.
+- **[Dibatalkan V66]** **Generate/Regenerate** memanggil endpoint 05.2; Regenerate menyediakan chip feedback (daftar chip di 05.2) + teks bebas + tombol "versi baru" (`as_new_version`); dapat dibatalkan lewat `AbortController`.
 - **Aturan subjek:** Generate/Regenerate hanya mengubah **body**; subjek yang sudah diedit manual agen tidak ditimpa (`subjectManuallyEdited`, di-reset tiap composer dirender ulang).
 - **Reply-to-message**: klik "Reply" pada kartu pesan menyimpan `messageId/senderName/subject` ke `currentReplyToMessageId` dan mengirimnya sebagai `reply_to_message_id`.
 - Sisipkan emoji dan "merge field" (`data-token` = `[variabel]` dari katalog `TemplateVariable`, dikelompokkan per `group`, default `Lainnya`); modal perluasan composer (`composer-expand-modal`).
@@ -192,14 +192,14 @@ Atribut: `data-generate-url` (`inbox.drafts.generate`), `data-send-url` (`inbox.
 
 ## 8.5 Toolbar AI & panel kanan
 
-- `ai-toolbar.blade.php` (`#ai-toolbar`) menyuplai atribut: `data-summarize-url`, `data-translate-url`, `data-extract-info-url`, `data-sentiment-url` → rute 05.15. Hasil ditampilkan di modal (`ai-tool-modals`) dengan tombol Copy/Download/Print; terjemahan memakai 7 bahasa (`en,id,ja,zh,es,fr,de`, default `en`).
-- **Eskalasi** (`escalate-picker-modal`, `inbox-toolbar.js`): memilih tipe → `POST /inbox/{id}/escalate-dynamic` (hanya teks; 07.2) → menampilkan teks yang dapat disalin → tombol **"Sudah di eskalasi"** → `POST …/escalate-precheck` lalu (setelah konfirmasi agen) `POST …/escalate-confirm` (07.3); URL dibangun di JS sebagai `"/inbox/" + convId + "/escalate-…"`.
+- **[Dibatalkan V66]** `ai-toolbar.blade.php` (`#ai-toolbar`) menyuplai atribut: `data-summarize-url`, `data-translate-url`, `data-extract-info-url`, `data-sentiment-url` → rute 05.15. Hasil ditampilkan di modal (`ai-tool-modals`) dengan tombol Copy/Download/Print; terjemahan memakai 7 bahasa (`en,id,ja,zh,es,fr,de`, default `en`).
+- **[Bagian `escalate-dynamic` dibatalkan V66; eskalasi manual lewat T9]** **Eskalasi** (tahap 2, belum dibangun; `escalate-picker-modal`, `inbox-toolbar.js`; pintu masuknya mengikuti ikon Eskalasi di header thread, V65, yang kini hanya menaut ke `escalations.index?type={key}`): memilih tipe → `POST /inbox/{id}/escalate-dynamic` (hanya teks; 07.2) → menampilkan teks yang dapat disalin → tombol **"Sudah di eskalasi"** → `POST …/escalate-precheck` lalu (setelah konfirmasi agen) `POST …/escalate-confirm` (07.3); URL dibangun di JS sebagai `"/inbox/" + convId + "/escalate-…"`.
 - **Jalur JS mati (diverifikasi `grep` atribut pada view):** `inbox-toolbar.js` memiliki penanganan `detect-intent`, `dynamic-action`, `selectWorkflowUrl`, `confirmStepUrl`, `workflowEditUrlTemplate`, tetapi tidak ada view yang merender atribut `data-detect-intent-url`, `data-dynamic-action-url`, `data-select-workflow-url`, `data-confirm-step-url`, `data-workflow-edit-url-template`; dan rute servernya tidak ada. Kode ini tidak aktif.
 - **Panel AI** (`ai-panel.blade.php`, 1140 baris) menampilkan: detail kontak GHL (`ParsedGhlContactData`), riwayat pembayaran (`paymentHistory` dari 03.7, tanpa tautan receipt), dan **AI Case Summary** (`ai-case-summary.blade.php`) dari `conversation_cases` (tab "AI Case" **dihapus dari panel kanan oleh V64**: kini hanya tab Kontak dan Pembayaran, semua nilai dapat disalin dengan satu klik, dan jumlah memakai simbol mata uang); `inbox.components.ai-case-summary` dirender ulang oleh endpoint generate dan `escalate-confirm`. Komentar kode: workflow stepper dan alert "workflow belum dibuat" telah digantikan AI Case Summary.
 
 ## 8.6 Render email (`EmailBodyRenderer`) — aturan keamanan
 
-Dipakai thread (`message-bubble.blade.php`), `ConversationThreadFormatter`.
+Dipakai thread (`message-bubble.blade.php`) dan `ConversationThreadFormatter` (`app/Services/AiCenter/Support`, sudah ada beserta tesnya): `format(pesan)` menghasilkan satu teks per pesan `"{Customer|Agent}: {isi bersih}"` (isi bersih = bagian utama tanpa riwayat kutipan, HTML diubah ke teks polos), dipisah baris kosong, pesan kosong dibuang. Pemakai AI-nya (prompt) dibatalkan di V66.
 - **`sanitizeHtml(raw, messageId)`**: ambil isi `<body>` bila dokumen penuh (`extractBodyContent`); parse dengan `DOMDocument` dalam akar sintetis; **tag diizinkan** (`ALLOWED_TAGS`): `p, div, span, br, strong, b, em, i, u, s, ul, ol, li, table, thead, tbody, tr, td, th, blockquote, a, img, h1–h6`; **tag dibuang beserta isinya** (`DROPPED_TAGS`): `script, style, iframe, object, embed, applet, form, input, button, select, option, textarea, link, meta, base, title, noscript, svg, math, audio, video, source, track, canvas, frame, frameset, noframes, xml`; tag lain di-*unwrap* menjadi teks; atribut event-handler dan URL `javascript:`/`vbscript:`/`data:` non-gambar dibersihkan; `src` gambar `http(s)` ditulis ulang ke proxy bertanda tangan (8.7). Tidak pernah memodifikasi body asli (kembalikan terpisah).
 - `toIframeSrcdoc` membungkus HTML bersih ke dokumen `srcdoc` iframe (tipografi, link `target` baru); `splitQuotedHistory` memisahkan riwayat kutipan HTML (`blockquote`, `.gmail_quote/.gmail_attr/.gmail_signature`, `#divRplyFwdMsg`, `.yahoo_quoted`, `.moz-cite-prefix`); `splitQuotedPlainText` hanya memotong pada penanda tunggal yang jelas (`-----Original Message-----`, `On … wrote:`) atau gugus ≥2 label header (From/Sent/To/Cc/Subject/Date), bukan satu `From:`; `toPlainText` mengubah HTML ke teks (blok→paragraf, `<br>`→baris, `<a href>`→`teks (href)`, tabel→baris `label: value`), output hanya untuk Blade ber-escape `{{ }}`; `normalizeEmailText` (kolaps spasi, ≥3 newline → 2); `formatPlainTextToHtml`, `formatEmailHtmlForSending`, `linkifyPlainText` (termasuk konversi tautan Markdown `[label](url)` dan bentuk ganda `[[url]](url)` serta `\&`).
 
@@ -227,7 +227,7 @@ Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=
 ## 8.12 Kriteria penerimaan (antarmuka)
 
 1. Memilih percakapan di daftar memuat thread tanpa reload penuh (JSON `thread_html` + `ai_panel_html`) dan tanpa memanggil `conversations/search` GHL.
-2. Dengan tab tersembunyi tidak ada polling; dengan tab terlihat, daftar tiap 7 s dan thread tiap 5 s, tanpa permintaan tumpang-tindih.
+2. Dengan tab tersembunyi tidak ada polling/stream; dengan tab terlihat, pembaruan datang lewat SSE (V58) atau, bila SSE tidak tersedia, polling daftar tiap 7 s dan thread tiap 5 s, tanpa permintaan tumpang-tindih.
 3. Mengetik di composer menyimpan draf otomatis 2,5 s setelah jeda; Generate tidak menimpa subjek yang diedit manual.
 4. Body email berisi `<script>`, `<iframe>`, `onerror=`, `javascript:` tidak mengeksekusi apa pun dan tidak muncul sebagai teks kode.
 5. `GET /inbox/image-proxy?url=http://169.254.169.254/…` (dengan atau tanpa tanda tangan valid) tidak pernah menghasilkan respons dari host internal; tanda tangan salah → PNG 1×1.
@@ -241,3 +241,10 @@ Dua mode: **client** (menyaring baris yang sudah ada; status disalin ke URL `?q=
 14. (V34) Filter lokal (Starred dkk.) menampilkan nama dari data anchor atau kontak GHL, bukan "Tanpa nama", walau respons `GET /conversations/{id}` tidak memuat kontak.
 
 **Lampiran = tombol "Lihat di GHL" disabled (V63):** bila sebuah pesan memiliki lampiran (URL `http(s)`), `message-bubble.blade.php` hanya menampilkan satu `<button type="button" class="btn btn-sm btn-outline-secondary" disabled>` berisi ikon `bx-paperclip` dan teks "Lihat di GHL" di dalam `.message-bubble-attachments`. Tidak ada gambar, nama berkas, tautan, atau unduhan. Rute `inbox.image-proxy` dan `/inbox/attachment` tetap ada tetapi tidak dipakai bubble.
+
+**Kriteria penerimaan tambahan (V42–V65):**
+15. (V42, V57) Membuka percakapan hanya memuat 8 entri terbaru dan placeholder profil; profil diambil terpisah lewat `GET /inbox/{id}/profile`; pesan lama dimuat saat menggulir ke atas dengan skeleton dan posisi gulir terjaga; tidak ada galat batas waktu 30 detik.
+16. (V58) `GET /inbox/stream` mengirim event `list`/`messages`/`reconnect`; tanpa `EventSource`, `data-stream-url`, atau setelah 3 kegagalan beruntun, polling lama berjalan; di `cli-server` atribut stream tidak dikeluarkan.
+17. (V63) Pesan berlampiran hanya menampilkan satu tombol `Lihat di GHL` yang `disabled`; tidak ada gambar, nama berkas, tautan, atau unduhan di thread.
+18. (V64) Panel kanan hanya berisi tab Kontak dan Pembayaran; setiap nilai (`.copyable[data-copy]`) menyalin teksnya saat diklik (`inbox-copy.js`); jumlah memakai simbol mata uang (`$49`, `Rp`, dst.).
+19. (V65) Header thread menampilkan ikon Eskalasi hanya bagi pengguna ber-izin `manage escalations`; klik membuka modal `#threadEscalationModal` berisi satu tombol per template `Escalation` yang `enabled` (menaut ke `escalations.index?type={key}`), atau "Belum ada eskalasi yang dikonfigurasi." bila kosong; tidak ada dropdown; template nonaktif tidak tampil.

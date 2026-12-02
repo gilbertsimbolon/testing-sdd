@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Tugas** | T9 |
-| **Prasyarat (harus selesai dulu)** | T3, T7 (`ActionExecutor::recordHumanEscalation`) |
+| **Prasyarat (harus selesai dulu)** | T3 (V66: T7 lama dibatalkan; eskalasi hanya dibuat manual oleh agen, tanpa rekomendasi AI) |
 | **Spesifikasi di folder ini** | `07-escalation.md` |
 | **Rujukan silang (bagian di folder lain)** | 08.10 (UI Escalations, di folder T6), 03.7 (receipt), 09.3 (otorisasi kasus) |
 | **Cacat terkait (lihat KEPUTUSAN.md)** | D3 (dua UI edit), D4 (DELETE kasus oleh agent), D8 (tanpa indeks unik), D15 (prefiks REC) |
@@ -24,6 +24,6 @@ kriteria 07.6 lolos, termasuk uji konkurensi dua konfirmasi bersamaan pada MySQL
 - Kasus dibuat hanya lewat tombol "Sudah di eskalasi"; AI tidak pernah menandai `escalated`.
 
 ## Aturan
-- Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
+- Salin teks/regex/seeder dari sumbernya (`database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
 - SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan `../REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
 - Di luar lingkup fitur ini: jangan diubah.

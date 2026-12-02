@@ -12,7 +12,7 @@
 1. **PHP 8.3 + Composer + Node 20/22 harus terpasang.** Lingkungan audit tidak punya PHP, sehingga tes tidak pernah dijalankan. Tanpa PHP, TDD dan verifikasi di bawah tidak bisa berjalan. Cek: `php -v && composer -V && node -v`.
 2. **Repo kosong/terpisah untuk hasil bangun ulang.** Jangan membangun di atas `main` produksi. Buat repo atau cabang baru (mis. `rebuild/sdd-0.1`) dan salin hanya `docs/0.1/` ke dalamnya.
 3. **Front-end: Bootstrap saja, tanpa template.** Tidak ada aset yang perlu disiapkan: Bootstrap 5.3, Boxicons, Chart.js, dan SweetAlert2 dimuat dari CDN, dan kelas pengganti Sneat ditulis sendiri di `public/css/app.css` (002.2 (T4)). Jangan menyalin template Sneat ke repo bangun ulang.
-4. **Bahan data:** salin file seeder yang dirujuk di 06.10 (teks KB tidak diulang di SDD).
+4. **Bahan data:** seeder KB/AI Center tidak dibangun lagi (V66); salin hanya seeder yang masih dipakai.
 5. **Putuskan cacat D1–D19 lebih dulu** (`00-pendahuluan.md` 0.4): per cacat tulis "reproduksi" atau "perbaiki". Simpan keputusan di `docs/0.1/KEPUTUSAN.md`. Skill tidak boleh memutuskannya sendiri.
 6. **Rahasia:** jangan masukkan `GHL_API_KEY`, kunci AI, atau `APP_KEY` produksi ke repo/percakapan. Jangan `key:generate` pada database berisi data.
 
@@ -79,8 +79,8 @@ Untuk setiap butir **Kriteria penerimaan** di bagian terkait:
 2. Jalankan, pastikan gagal karena alasan yang benar.
 3. Implementasi minimum sampai lulus. 4. Refaktor. 5. `vendor/bin/pint`.
 
-Contoh tes yang **harus** ada (dari SDD): `receipt_display="REC67342"` untuk transaksi `succeeded` (03.9 #6); transaksi `pending` tidak tampil (03.9 #6); prompt LLM #1 memuat urutan bagian 05.5; `NO_CUSTOMER_MESSAGE` tanpa panggilan LLM (05.17 #1); `escalate-dynamic` tidak membuat `escalation_cases` (07.6 #1); konfirmasi kedua ke tim sama → 409 (07.6 #3); agent 403 di `/ai-center/*` (09.6 #1).
-Untuk teks prompt dan regex: **salin dari lampiran 05a**, lalu buat tes snapshot yang membandingkan keluaran pabrik prompt dengan lampiran.
+Contoh tes yang **harus** ada (dari SDD): `receipt_display="REC67342"` untuk transaksi `succeeded` (03.9 #6); transaksi `pending` tidak tampil (03.9 #6); `escalate-dynamic` tidak membuat `escalation_cases` (07.6 #1); konfirmasi kedua ke tim sama → 409 (07.6 #3); `ai:check` tidak pernah mencetak key (T7).
+Teks prompt dan regex pipeline AI dibatalkan (V66); tidak ada lampiran 05a.
 
 ### Fase F — Bila ada kegagalan (`systematic-debugging`)
 Jangan menebak perbaikan. Perintah:
@@ -109,7 +109,7 @@ Gunakan skill finishing-a-development-branch. Semua tugas T0–T12 lolos verifik
 
 ## 12.4 Aturan keras selama eksekusi
 
-1. **SDD adalah sumber kebenaran; bila berbeda dari kode asli, kode asli pada commit `d109a14` menang** (lampiran 05a khususnya). Subagen melapor perbedaan, bukan memutuskan.
+1. **SDD adalah sumber kebenaran; bila berbeda dari kode asli, kode asli pada commit `d109a14` menang**. Subagen melapor perbedaan, bukan memutuskan.
 2. Jangan menambah fitur, "perbaikan", atau refaktor di luar SDD. Cacat D1–D19 hanya diubah sesuai `KEPUTUSAN.md`.
 3. Satu tugas = satu komit (atau satu PR kecil); pesan komit berbahasa Inggris; UI berbahasa Indonesia.
 4. Jangan menyentuh `Dockerfile`, `entrypoint.sh`, `CLAUDE.md`, `.github/workflows/ci.yml` tanpa konfirmasi eksplisit (dilindungi CODEOWNERS).
@@ -146,7 +146,7 @@ Dipakai bila Anda ingin agen menjalankan seluruh alur sendiri, fitur demi fitur.
 Baca docs/0.1/ATURAN-EKSEKUSI.md (menang atas semua yang lain), lalu docs/0.1/cara-menjalankan-sdd-0.1.md sebagai acuan alur. Spesifikasi sistem dipecah per fitur: tiap folder docs/0.1/T0-… sampai T10-… berisi SDD.md (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Aturan global ada di docs/0.1/11-rencana-implementasi.md dan keputusan cacat di docs/0.1/KEPUTUSAN.md.
 Jalankan seluruh alur secara otomatis, satu fitur demi satu, tanpa menunggu saya:
 1. Lakukan Prompt 1 (13.1), lalu Prompt 2 (13.2) — anggap persetujuan desain sudah saya berikan.
-2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T8, T9, T10: lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
+2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T9, T10 (T8 dibatalkan, V66): lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
 3. Setelah T10, kerjakan tahap T11 (deployment & CI; ada di docs/0.1/T0-fondasi-deployment/SDD.md), lalu verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
 Semua aturan di bagian I (12.4, 12.5) dan 13.3 tetap berlaku: TDD, verifikasi dengan bukti keluaran, tinjauan kode, satu fitur satu komit (atau lebih kecil).
 Berhenti dan lapor kepada saya HANYA bila: PHP/Composer/Node tidak memenuhi syarat; KEPUTUSAN.md kosong; SDD ambigu/bertentangan dan tidak bisa diputuskan dari KEPUTUSAN.md (catat di "Celah SDD" lalu lanjutkan fitur lain yang tidak bergantung padanya, bila ada); tes gagal setelah systematic-debugging; atau perlu menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml.
@@ -166,7 +166,6 @@ mkdir ~/email-support-ai-rebuild && cd ~/email-support-ai-rebuild && git init
 mkdir -p docs database/seeders
 cp -r <path-repo-asli>/docs/0.1 docs/0.1
 cp <path-repo-asli>/database/seeders/*.php database/seeders/
-cp <path-repo-asli>/database/migrations/2026_08_18_000001_rework_refund_review_escalation_logic.php /tmp/   # teks instruksi refund; salin isinya saat T8
 
 # 3. Pastikan PHP/Composer/Node ada
 php -v && composer -V && node -v
@@ -216,7 +215,7 @@ Berhenti setelah rencana jadi dan tunjukkan ringkasannya.
 
 ## 13.3 Prompt 3 — Eksekusi bertahap (tempel setelah rencana Anda setujui)
 
-Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T9 → T10, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
+Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T9 → T10, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
 
 ```
 Aturan: docs/0.1/ATURAN-EKSEKUSI.md menang (hanya tulis kode+tes; jangan menjalankan tes/composer/artisan/pint; akhiri dengan laporan di LAPORAN.md lalu berhenti).
@@ -227,7 +226,7 @@ Mulai dengan membaca docs/0.1/<FITUR>/SDD.md, lalu berkas spesifikasi di folder 
 Aturan untuk setiap subagen:
 - Baca hanya folder fitur ini dan rujukan silangnya. Jangan membaca atau meniru kode lain.
 - Pakai superpowers:test-driven-development: tulis tes Pest dari bagian "Tes yang harus ada" di SDD.md dan "Kriteria penerimaan" spesifikasinya, lihat gagal, implementasi minimum, lulus, lalu vendor/bin/pint.
-- Teks prompt dan pola regex: SALIN dari docs/0.1/T7-pipeline-generate-reply/05a-lampiran-teks-prompt-dan-pola.md; buat tes snapshot yang membandingkan keluarannya dengan lampiran.
+- Konfigurasi AI: ikuti docs/0.1/T7-konfigurasi-ai/SDD.md; jangan menulis API key asli ke berkas mana pun.
 - Teks seeder: SALIN dari database/seeders; jangan menulis ulang dari ingatan.
 - Perilaku yang tercantum di register cacat D1–D19 mengikuti docs/0.1/KEPUTUSAN.md (cacat terkait fitur ada di tabel SDD.md).
 - Jaringan di tes selalu di-fake (Http::fake / fake client). Jangan memakai kunci API nyata.

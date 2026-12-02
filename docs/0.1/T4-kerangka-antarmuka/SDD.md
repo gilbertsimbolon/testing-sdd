@@ -34,6 +34,6 @@ kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
 - Perilaku JS (panel geser, Esc, lipat) diperiksa manual di peramban pada 1280/1024/375/320 px (dicatat di `LAPORAN.md`); Pest tidak menguji JS.
 
 ## Aturan
-- Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
+- Salin teks/regex/seeder dari sumbernya (`database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
 - SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (aturan 3.10).
 - Di luar lingkup fitur ini: jangan diubah. Halaman isi Inbox, Escalations, AI Center, Reports, dan Dashboard final bukan bagian T4.

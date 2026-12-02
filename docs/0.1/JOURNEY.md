@@ -586,3 +586,13 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** revisi sedikit pada tahap T6. buatkan tombol atau ikon eskalasi pada header kolom tengah yang ketika di klik akan muncul modal yang menampilkan button2 eskalasi yang sudah dikonfigurasi jadi jika belum ada eskalasi yang dikonfigurasi maka akan "Belum ada eskalasi yang dikonfigurasi." bukan dropdown. sekalian revisi untuk sdd T6 nya
 - **Keluaran:** V65. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bd — T6 SDD disempurnakan sampai V65
+- **Prompt (verbatim):** oke silahkan sempurnakan sdd T6 sampai tahap ini.
+- **Keluaran:** `SDD.md` (daftar yang dibangun, selesai bila, tes) dan `08` (kriteria 15–19, butir 2 memuat SSE, skeleton, butir toolbar Eskalasi ditandai tahap 2) diselaraskan dengan V42–V65. Tidak ada kode, tidak ada commit.
+- **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9be — T7 dan T8 diganti konfigurasi AI (V66)
+- **Prompt (verbatim):** sepertinya T7 dan T8 ini tidak perlu. mungkin T8 itu diganti menjadi konfigurasi AI seperti ghl yaitu menghubungkan AI contohnya di .env seperti ini [blok `.env` AI; nilai key sengaja tidak disalin] . silahkan dihapus saja T7 dan T8 menjadi T7 dengan revisi tersebut
+- **Keluaran:** V66. Hanya dokumen; tidak ada kode, tidak ada commit.
+- **Pengujian lokal / review manual:** (diisi pemilik)

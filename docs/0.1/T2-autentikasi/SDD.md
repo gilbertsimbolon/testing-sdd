@@ -30,6 +30,6 @@ kriteria 09.6 lolos.
 - `GET /` tamu → login; teks per role + tombol Logout; seeder hanya dua akun (password `password`); judul kartu dari `APP_NAME`; throttle login 5/menit; token reset >60 menit ditolak (#7–#8, #5).
 
 ## Aturan
-- Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
+- Salin teks/regex/seeder dari sumbernya (`database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
 - SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan `../REVISI.md`, jangan menebak dan jangan mengubah berkas spesifikasi.
 - Di luar lingkup fitur ini: jangan diubah.

@@ -33,7 +33,7 @@
 
 ### T3 — Lapisan provider AI
 - `AiProvider`, DTO, `AiProviderFactory`, 3 keluarga adapter, `AiConfigurationService` (lantai 2048 token, sumber `config/ai.php` = `.env`), `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `OpenAiEmbeddingClient`, `AiCostEstimator` (04).
-- **Seluruh konfigurasi AI hanya di `.env`** (provider, model, parameter, dan key per provider: `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`; 04.1a). Tidak ada tabel `ai_models`/`ai_settings` dan **tidak ada halaman *Settings → AI Configuration*** (04.7; G25–G26).
+- **Seluruh konfigurasi AI hanya di `.env`** (provider, model, parameter, dan satu `AI_API_KEY`; kontrak final di T7, V66). Tidak ada tabel `ai_models`/`ai_settings` dan **tidak ada halaman *Settings → AI Configuration*** (04.7; G25–G26).
 - **Selesai bila:** kriteria 04.10 lolos (uji dengan `Http::fake`).
 
 ### T4 — Kerangka antarmuka (layout, sidebar, navbar, responsif)
@@ -48,20 +48,15 @@
 ### T6 — Inbox (kontroler + UI inti)
 - `InboxController` (menggantikan kerangka T4; halaman tiga kolom Conversations: daftar customer, percakapan, detail profil; daftar GHL + filter lokal + kontrak AJAX), `AuthorizesConversationAccess`, `PreventJsonResponseCaching`, `EmailBodyRenderer` + image proxy, `ConversationThreadFormatter` (08.3, 08.6–08.7, 05.4).
 - Layout, sidebar, navbar, dan CSS **sudah dibangun di T4**; Inbox hanya mengisi `@section('content')` dengan kelas `lockViewport`.
-- **Tahap 1 (dibangun):** daftar GHL, thread, panel profil, polling, star/read/status, `EmailBodyRenderer` + image proxy. **Tahap 2 (setelah T7):** composer, toolbar AI, eskalasi, tab AI Case, `table-filter` (V13).
+- **Tahap 1 (dibangun):** daftar GHL, thread, panel profil, polling, star/read/status, `EmailBodyRenderer` + image proxy. **Tahap 2:** composer balasan manual, `table-filter` (V13); toolbar AI, Generate, dan tab AI Case dibatalkan (V66).
 - View + JS: `inbox/index` dan komponen, `GhlInboxListService` (daftar, filter, urutan), `inbox-navigation.js`, `inbox-polling.js` (7 s/5 s, single-flight), `inbox-selection.js`, `inbox-row-star.js`, `inbox-tabs.js`, `inbox-time.js`, `inbox-composer.js`, `inbox-toolbar.js` (tanpa jalur mati D17 bila diputuskan), `table-filter.js` (08).
 - **Selesai bila:** kriteria 08.12 butir 1–6 lolos.
 
-### T7 — Pipeline Generate Reply
-- `ConversationCase`, `CaseContextBuilder`/`ContextResolver`, `CaseAnalyzer` (flag off), `KnowledgeRetriever` (+ embedding, flag off), `CasePromptFactory` (**salin teks dari lampiran 05a**), `CaseDecisionParser`, `ActionRegistry`, `ActionExecutor`, `FinalReplyGenerator`, `ReplyValidator` (+ pola regex lampiran 05a), `CaseReplyGenerator`, `DecisionExecutor`, `CaseStateService`, `DraftService`, `AiGenerationService`, `DraftController` (generate/send/approve/reject/update + guard klaim), `ReplySubjectFormatter`, `AiReplyBodySanitizer` (05).
-- AI tools manual (05.15) dan `InboxToolsService::extractInformation` (05.10).
-- **Keputusan sebelum membangun:** D2, D5, D6, D14, D15 — reproduksi atau perbaiki.
-- **Selesai bila:** kriteria 05.17 lolos (uji dengan `FakeEmbeddingClient`/`Http::fake`, tanpa panggilan jaringan nyata).
+### T7 — Konfigurasi AI (menggantikan T7 Pipeline dan T8 AI Center lama, V66)
+- Hubungkan AI lewat `.env` seperti GHL: `AI_PROVIDER`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS` (+ `AI_ENABLED`, `AI_TIMEOUT`) → `config/ai.php`; satu key untuk provider aktif; `php artisan ai:check` untuk memeriksa koneksi tanpa menampilkan key. Tidak ada pipeline balasan, AI Center, atau halaman pengaturan.
+- **Selesai bila:** kriteria di `T7-konfigurasi-ai/SDD.md` lolos (uji dengan `Http::fake`).
 
-### T8 — AI Center
-- Controller + view KB, Reply Template, AI Instruction, Forbidden Action, Template Variable, Category, AI Logs (+ `SecretRedactor`), Workflow Builder + validasi + `workflow-editor.js` (06).
-- Seeder sesuai 06.10 (**salin isi dari berkas seeder**).
-- **Selesai bila:** kriteria 06.11 lolos.
+### T8 — (dihapus, V66; nomor dilewati agar T9–T12 tidak berubah)
 
 ### T9 — Eskalasi
 - Menu sidebar **Eskalasi** (Kasus Eskalasi, Template Eskalasi) sudah ada sebagai kerangka dari T4; T9 menggantikan `EscalationCaseController` dan `EscalationTypeController` dengan isi sebenarnya (V11).
@@ -79,9 +74,9 @@
 
 ### T12 — Verifikasi akhir (menyeluruh)
 1. `php artisan test` hijau (sqlite); `vendor/bin/pint --test` bersih; `npm run build` sukses.
-2. `migrate:fresh` + `db:seed` menghasilkan data bawaan 06.10 (catat D13: `AiCenterSeeder` tidak ikut kecuali dipanggil).
-3. Uji ujung-ke-ujung dengan akun developer dan agent: login → Conversations → Generate → edit → Send → Escalate (teks → konfirmasi) → kelola kasus → email ke customer.
-4. Cocokkan **semua Kriteria penerimaan** di bagian 02, 03, 04, 05, 06, 07, 08, 09, 10.
+2. `migrate:fresh` + `db:seed` berhasil (seeder AI Center dibatalkan, V66).
+3. Uji ujung-ke-ujung dengan akun developer dan agent: login → Conversations → balas manual → Escalate (konfirmasi) → kelola kasus → email ke customer; `php artisan ai:check` OK.
+4. Cocokkan **semua Kriteria penerimaan** di bagian 02, 03, 04, T7, 07, 08, 09, 10.
 5. Periksa batasan global 1–8 satu per satu.
 
 ## Peta dependensi
@@ -90,6 +85,6 @@
 T0 ─ T1 ─┬─ T2 ─────────────────────────────┐
          ├─ T3 ─┐                            │
          ├─ T4 ─┤                            │
-         └─ T5 ─┴─ T6 ─ T7 ─ T8 ─ T9 ─ T10 ─ T11 ─ T12
+         └─ T5 ─┴─ T6 ─ T7 ─ T9 ─ T10 ─ T11 ─ T12
 ```
-T3, T4, T5 dapat dikerjakan paralel (T4 hanya membutuhkan T0 dan T2; T3 dan T5 membutuhkan T1). T6 membutuhkan T2, T3, T4, T5. T7 membutuhkan T3, T5, dan T6. T9 membutuhkan T7 (`ActionExecutor::recordHumanEscalation`) dan T3.
+T3, T4, T5 dapat dikerjakan paralel (T4 hanya membutuhkan T0 dan T2; T3 dan T5 membutuhkan T1). T6 membutuhkan T2, T3, T4, T5. T7 hanya membutuhkan T0 dan T3 (dapat dikerjakan kapan saja setelahnya). T9 membutuhkan T3 (eskalasi dibuat manual oleh agen; tanpa pipeline AI, V66).

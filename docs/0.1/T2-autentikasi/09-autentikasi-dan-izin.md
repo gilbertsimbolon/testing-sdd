@@ -78,7 +78,7 @@ Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureU
 | `GHL_API_KEY` | `.env` saja | hanya di header `Authorization`; log hanya fingerprint 12 hex + panjang; `redactSensitive()` pada log payload/respons |
 | `APP_KEY` | `.env` | **jangan regenerate pada database berisi data** (semua nilai `encrypted` tak terbaca); juga dasar HMAC image proxy |
 
-AI Logs menampilkan `prompt/response` dengan `SecretRedactor` (06.9); prompt memuat data pelanggan (bukan kredensial).
+AI Logs dan `SecretRedactor` dibatalkan bersama AI Center (V66); API key AI hanya di `.env` (T7) dan tidak pernah dirender/dilog.
 
 ## 9.6 Kriteria penerimaan (autentikasi & izin)
 

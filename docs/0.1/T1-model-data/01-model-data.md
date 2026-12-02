@@ -25,13 +25,13 @@ Tabel `gmail_accounts` dan `gmail_settings` **tidak ada** (revisi V9: sistem tid
 **`conversations`** (hasil akhir; anchor percakapan GHL): `ghl_conversation_id` (string nullable **unique**), `ghl_location_id` (nullable), `contact_id`, `contact_name`, `contact_email`, `contact_phone`, `channel` (**string nullable**; asalnya enum email/whatsapp, dilebarkan untuk kanal GHL), `subject`, `status` (enum `pending_review|replied|closed`, default `pending_review`), `is_read` (bool false), `is_starred` (bool false), `metadata` (json null), `last_message_at`, `synced_at`, ts.
 Indeks: `status`, `last_message_at`, `contact_email`, `contact_phone`, `synced_at`, `is_read`, `is_starred`; unik `ghl_conversation_id`.
 Relasi: `messages`, `latestMessage` (`latestOfMany sent_at`), `analysis` (hasOne), `case` (hasOne `ConversationCase`), `drafts`, `escalations` (`EscalationCase`), `aiLogs`, `workflowExecution` (hasOne; tabel tidak terisi — 06). `activeEscalation()` = kasus `active()` terbaru menurut `escalated_at`. `channelValue()` = nilai string kanal.
-Route binding khusus (`resolveRouteBinding`): lihat 05.2.
+Route binding khusus (`resolveRouteBinding`): nilai numerik → cari `id` lokal, bila tak ada → `ghl_conversation_id`, bila tak ada → null (404).
 
 **`messages`** (pesan GHL **tidak disimpan**, `Message` GHL hanya objek memori; **tabel ini tidak punya penulis sejak Gmail dihapus, V9 — lihat G28**): `conversation_id` FK (cascade), `ghl_message_id` (nullable **unique**), `message_id_header` (null), `sender_type` (enum `customer|agent|system`), `message_type` (enum `email|whatsapp`), `body` (longText), `attachments` (json), `label_ids` (json), `sent_at`, ts; indeks `conversation_id`, `sent_at`. `conversations.channel` dan `drafts.type` bertipe `varchar(255)` nullable; `conversations.status` dan `drafts.status` tetap `enum`.
 Properti memori saja (di `fillable` tetapi **bukan kolom**): `sender_name, sender_email, subject, to, cc, bcc, thread_id, email_message_id`. Enum `MessageType` bernilai `email`, `whatsapp` (lihat 1.9).
 
 **`drafts`**: `conversation_id` FK (cascade), `type` (string nullable; asalnya enum), `provider` (default `openai`), `ai_log_id` FK→ai_logs (null), `content` (longText; di-cast array JSON: `{subject, body, tone, confidence, quoted?}`), `original_content` (longText null; baseline AI), `version` (uint 1), `status` (enum `active|regenerated|approved|sent|discarded`, default `active`), ts; indeks `conversation_id`, `type`, `status`.
-Model: `wasEditedByAgent()`, `editSimilarityPercent()` (lihat 05.13).
+Model: `wasEditedByAgent()`, `editSimilarityPercent()` (dipakai draf balasan; fitur AI dibatalkan, V66).
 
 **`analyses`** (1:1 percakapan, diselaraskan oleh `CaseStateService`): `conversation_id` FK (cascade, **unique**), `language`, `summary` (text), `customer_intent`, `intent_id` FK→intents (null), `sentiment` (enum `positive|neutral|negative`, default `neutral`), `customer_status` (enum `new_customer|existing_customer|unknown`), `priority` (enum `low|medium|high`, default `medium`), `last_customer_request`, `recommended_action`, `refund_requested` (bool), `escalation_required` (bool), `confidence_score` (decimal 5,2 null), `raw_json`, ts.
 
@@ -92,7 +92,7 @@ Konfigurasi: ai_instructions ; knowledge_bases ; reply_templates ; template_vari
 | `Priority` | `low`, `medium`, `high` |
 | `CustomerStatus` | `new_customer`, `existing_customer`, `unknown` |
 | `AiProvider`, `AiConnectionStatus` | lihat 04 |
-| `CaseStage`, `CaseNextAction`, `CaseEscalationStatus`, `FrustrationLevel`, `RecommendedActionStatus`, `RecommendedActionType` | lihat 05.13 / 05.11 |
+| `CaseStage`, `CaseNextAction`, `CaseEscalationStatus`, `FrustrationLevel`, `RecommendedActionStatus`, `RecommendedActionType` | enum fitur pipeline AI yang dibatalkan (V66); tidak dibangun |
 | `Escalation\{EscalationStatus,EscalationTeam,EscalationPriority,RefundStage,EscalationEventType}` | lihat 07.5 |
 | `AiCenter\KnowledgeBaseType` | `faq, policy, refund_policy, company_policy, billing_policy, account_policy, sop, terms, product_documentation, technical, troubleshooting, internal_guide, product, business_rule, general, escalation, template, procedure, communication, pricing, documentation` |
 | `AiCenter\AiInstructionType` | `general, reply, template_usage, tone, escalation, refund, safety` |

@@ -22,7 +22,7 @@ Agen **hanya menghasilkan kode dan berkas** berdasarkan SDD. Pengujian, instalas
 2. Tulis kode produksi **dan** berkas tes Pest (daftar "Tes yang harus ada" di `SDD.md` + "Kriteria penerimaan" spesifikasi) sebagai berkas biasa. Pemilik yang akan menjalankannya. Tes memakai `Http::fake`/fake client; tidak ada jaringan nyata.
 3. Karena `pint` tidak dijalankan, tulis kode mengikuti preset `laravel` (PSR-12, impor terurut, trailing comma di array multibaris, `declare` dan namespace benar) agar `pint --test` minim temuan.
 4. Dependensi: bila fitur butuh paket baru, **ubah `composer.json`/`package.json` secara teks** dan catat di laporan agar pemilik menjalankan `composer update`/`npm install`. Jangan membuat/mengubah `composer.lock`.
-5. Migrasi, seeder, dan konfigurasi ditulis sebagai berkas; jangan dijalankan. Teks prompt, regex, dan seeder **disalin** dari sumbernya (`05a`, `database/seeders`), tidak ditulis dari ingatan.
+5. Migrasi, seeder, dan konfigurasi ditulis sebagai berkas; jangan dijalankan. Teks prompt, regex, dan seeder **disalin** dari sumbernya (`database/seeders`), tidak ditulis dari ingatan.
 6. Cacat D1–D19 mengikuti `KEPUTUSAN.md`. Bila SDD ambigu atau bertentangan: **berhenti pada butir itu**, jangan menebak diam-diam: catat di `KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (lihat butir 10).
 7. Jangan menambah fitur, refaktor, atau "perbaikan" di luar SDD.
 8. **Cabang kerja adalah `main`.** Jangan membuat cabang baru (termasuk `rebuild/sdd-0.1`) maupun worktree baru; semua pekerjaan dilakukan langsung di `main`.

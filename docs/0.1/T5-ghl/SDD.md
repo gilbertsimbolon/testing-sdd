@@ -26,7 +26,7 @@ kriteria 03.9 lolos, terutama: transaksi `pending` tersembunyi; `failed` tanpa p
 - Retry (500 ya; 400/401/403/404/422 dan koneksi tidak; 429 menunggu `Retry-After` 1–10 s), kanal pengiriman (aktivitas jatuh ke kanal tersimpan; kanal tak dikenal tanpa provider id gagal jelas), dan anchor tidak menimpa status kerja agen.
 
 ## Aturan
-- Salin teks/regex/seeder dari sumbernya (lampiran 05a, `database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
+- Salin teks/regex/seeder dari sumbernya (`database/seeders`); jangan menulis ulang dari ingatan. Jaringan di tes selalu di-fake.
 - SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (aturan 3.10); jangan menebak.
 - Di luar lingkup fitur ini: jangan diubah.
 

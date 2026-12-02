@@ -18,7 +18,7 @@ Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun u
 ## 0.2 Prinsip penulisan
 
 1. **Hanya fakta dari kode.** Setiap aturan berasal dari file yang dibaca; yang tidak dapat dipastikan ditandai **[TIDAK TERVERIFIKASI]**. Klaim yang diragukan diverifikasi dengan `grep`/dump SQL sebelum ditulis, dan beberapa klaim awal koreksi selama audit (mis. status enum, bahasa instruksi, validasi lupa-password).
-2. **Teks prompt dan pola regex disalin otomatis dari source** (lampiran 05a), bukan diketik ulang.
+2. **Seeder dan teks dari source disalin**, bukan diketik ulang (lampiran 05a dan pipeline AI dibatalkan, V66).
 3. **Perilaku yang tampak keliru dicatat apa adanya**, bukan diperbaiki diam-diam (register cacat 0.4). Keputusan memperbaiki atau mereproduksi ada pada pemilik SDD.
 4. UI berbahasa Indonesia; identifier, komentar, dan commit berbahasa Inggris.
 
@@ -38,8 +38,7 @@ Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun u
 | `T4-kerangka-antarmuka/` | `SDD.md` + `02-kerangka-antarmuka.md` — layout, sidebar, navbar, CSS, responsif | `resources/views/layouts`, `partials`, `public/css` |
 | `T5-ghl/` | `SDD.md` + `03-ghl-integration.md` — API GHL, thread, kontak, pembayaran & receipt | `app/Services/Ghl`, `config/ghl.php` |
 | `T6-inbox-antarmuka/` | `SDD.md` + `08-antarmuka-dan-operasional.md` — inbox, composer, polling, render email, image proxy, tabel | `resources/views`, `public/js`, `EmailBodyRenderer` |
-| `T7-pipeline-generate-reply/` | `SDD.md` + `05-pipeline-generate-reply.md` + `05a-lampiran-teks-prompt-dan-pola.md` — pipeline dua-LLM, validator, draf, AI tools; prompt & regex verbatim | `app/Services/Case`, `DraftController`, `CasePromptFactory` |
-| `T8-ai-center/` | `SDD.md` + `06-ai-center.md` — KB, instruksi, template, workflow builder, AI logs, seeder | `app/Http/Controllers/AiCenter`, seeders |
+| `T7-konfigurasi-ai/` | `SDD.md` — hubungkan AI lewat `.env` (`AI_*`, satu `AI_API_KEY`), `ai:check`; menggantikan T7 Pipeline dan T8 AI Center lama (V66; T8 dilewati) | `config/ai.php`, `AiCheckCommand` |
 | `T9-eskalasi/` | `SDD.md` + `07-escalation.md` — tipe, konfirmasi, kasus, linimasa, email ke customer | `app/Services/Escalation` |
 | `T10-dashboard-reports/` | `SDD.md` + `08-dashboard-reports.md` (bagian 8.8 yang dipisah dari 08) | `DashboardStatsService`, `ReportsController` |
 | `cara-menjalankan-sdd-0.1.md` | panduan + prompt eksekusi (acuan alur, bukan spesifikasi) | — |
@@ -88,10 +87,10 @@ Agar "sama" tidak diklaim berlebihan:
 - **Tidak ada eksekusi.** Tes tidak dijalankan; perilaku diturunkan dari pembacaan kode.
 - **Antarmuka pada tingkat kontrak**, bukan markup/CSS/JS baris-per-baris (Blade 10.053 baris; JS 6.442 baris; CSS 1.306 baris). **Front-end dibangun dengan Bootstrap saja (tanpa template Sneat)**, mengikuti kontrak T4 (02.2); tampilan visual boleh berbeda selama struktur, kelas, atribut `data-*`, endpoint, dan perilaku sama.
 - **Tidak dibaca rinci:** isi `EmailBodyRenderer` selain API dan aturan keamanan (1136 baris; algoritme pemisahan kutipan/ke-teks hanya diringkas), `public/js/*` selain kontrak endpoint/interval, komponen mati di D17 (diaudit hanya keterhubungannya), isi uji (hanya daftar), dan kode WorkflowEngine/PromptBuilder/IntentDetectionEngine.
-- **Data bawaan** (seeder KB ±45 + 12 artikel Help Center, instruksi AI, template) dirujuk per judul dan harus dibangkitkan dari berkas seeder; teksnya tidak diulang (06.10). Teks instruksi/templat refund pada migrasi `2026_08_18_000001_rework_refund_review_escalation_logic` juga berada di migrasi itu.
+- **Data bawaan** (seeder KB, instruksi AI, template) tidak dibangun lagi karena AI Center dibatalkan (V66); hanya seeder peran/izin dan tipe eskalasi yang tetap. Teks instruksi/templat refund pada migrasi `2026_08_18_000001_rework_refund_review_escalation_logic` juga berada di migrasi itu.
 - **Perilaku API eksternal** (GHL, penyedia LLM, endpoint internal `backend.leadconnectorhq.com/payments/receipts/preview`) bergantung pada pihak ketiga yang dapat berubah; SDD merekam kontrak yang dipakai kode.
 - **Non-determinisme LLM:** teks balasan yang dihasilkan tidak dapat identik; yang dijamin adalah prompt, alur, validasi, dan persistensi.
 
 ## 0.7 Cara memakai SDD ini untuk membangun ulang
 
-Ikuti `11-rencana-implementasi.md` (urutan) dan kerjakan satu folder fitur `T0…T10` per tahap, mulai dari `SDD.md` di folder itu. Untuk setiap tugas: baca bagian rujukannya, bangun, lalu cocokkan **Kriteria penerimaan** di akhir bagian itu. Di mana SDD dan kode berbeda, **kode pada commit yang diaudit yang menang** (lampiran 05a secara khusus).
+Ikuti `11-rencana-implementasi.md` (urutan) dan kerjakan satu folder fitur `T0…T10 (tanpa T8, V66)` per tahap, mulai dari `SDD.md` di folder itu. Untuk setiap tugas: baca bagian rujukannya, bangun, lalu cocokkan **Kriteria penerimaan** di akhir bagian itu. Di mana SDD dan kode berbeda, **kode pada commit yang diaudit yang menang** (lampiran 05a secara khusus).
