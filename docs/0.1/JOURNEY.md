@@ -481,3 +481,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** saya sudah menambahkan gambar referensi seperti apa buble-message nya. 1. di subject itu ada fitur icon full screen dan dropdown panah itu, nah yang fullscreen ketika diklik dia akan muncul modal besar menampilkan messagenya lebih besar; 2. bagian chat itu ketika di klik persis seperti gambar referensi, dan jangan hanya di bagian panahnya aja diklik maka dropdownnya turun, tapi di area yang tidak sampai ke nama dll ketika diklik itu tetap dropdown untuk menampilkan pesan.
 - **Keluaran:** modal perbesar, klik seluruh header, baris To:; keputusan V43. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9ai — T6 nama thread dan kelengkapan (V44)
+- **Prompt (verbatim):** 1. kolom tengah ketika berhasil memuat dari list conversation, namanya kadang menjadi Tanpa Nama; 2. pada bagian thread juga nama customer menjadi email; 3. pastikan threadnya itu muncul. karena ketika saya cek di ghl berbeda dengan yang ada di sistem yang kita bangun
+- **Keluaran:** nama diisi dari kontak, pengirim customer, pemuatan email paralel; butir 3 sebagian (lihat V44). Belum dijalankan/diuji.
+- **Pengujian lokal / review manual:** (diisi pemilik)

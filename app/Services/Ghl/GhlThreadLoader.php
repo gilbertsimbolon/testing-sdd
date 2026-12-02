@@ -59,7 +59,14 @@ class GhlThreadLoader
                 break;
             }
 
-            foreach ($this->extractMessages($response) as $entry) {
+            $entries = $this->extractMessages($response);
+
+            // Opening a thread needs the content of many emails: fetch them together, not one request after another.
+            if ($since === null) {
+                $this->preloadEmailContent($entries);
+            }
+
+            foreach ($entries as $entry) {
                 $entryId = is_array($entry) ? ($entry['id'] ?? null) : null;
 
                 if (is_string($entryId) && isset($seenEntries[$entryId])) {
@@ -107,6 +114,30 @@ class GhlThreadLoader
         }
 
         return $this->sorted($messages);
+    }
+
+    /**
+     * @param  array<int, mixed>  $entries
+     */
+    private function preloadEmailContent(array $entries): void
+    {
+        $emailIds = [];
+
+        foreach ($entries as $entry) {
+            if (is_array($entry)) {
+                array_push($emailIds, ...$this->parser->emailIdsToHydrate($entry));
+            }
+        }
+
+        $emailIds = array_values(array_unique($emailIds));
+
+        if ($emailIds !== []) {
+            try {
+                $this->parser->preloadEmails($emailIds);
+            } catch (Throwable $e) {
+                Log::warning('GHL emails could not be preloaded; they are fetched one by one', ['message' => $e->getMessage()]);
+            }
+        }
     }
 
     /**

@@ -19,7 +19,9 @@
         $mainText = $mainText !== '' ? $mainText : trim($body);
     }
 
-    $sender = $message->sender_name ?: ($message->sender_email ?: ($isCustomer ? 'Customer' : 'Agent'));
+    $contactName = isset($conversation) ? trim((string) $conversation->contact_name) : '';
+    $sender = $message->sender_name
+        ?: ($isCustomer && $contactName !== '' ? $contactName : ($message->sender_email ?: ($isCustomer ? 'Customer' : 'Agent')));
     $attachments = collect($message->attachments ?? [])
         ->filter(fn ($file) => is_array($file) && preg_match('#^https?://#i', (string) ($file['url'] ?? '')) === 1)
         ->values();

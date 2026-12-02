@@ -29,7 +29,7 @@ class InboxController extends Controller
     private const LOAD_ERROR = 'Percakapan tidak dapat dimuat dari GoHighLevel. Server sedang sibuk atau data belum tersedia.';
 
     /** Pages of 100 messages read when a thread opens; older ones are not fetched (each page is a GHL call). */
-    private const OPEN_MAX_PAGES = 3;
+    private const OPEN_MAX_PAGES = 5;
 
     public function __construct(
         private GhlInboxListService $list,
@@ -133,7 +133,7 @@ class InboxController extends Controller
             'success' => true,
             'messages' => $messages->map(fn (Message $message): array => [
                 'id' => $message->ghl_message_id,
-                'html' => view('inbox.components.message-bubble', ['message' => $message, 'isLastMessage' => true])->render(),
+                'html' => view('inbox.components.message-bubble', ['message' => $message, 'isLastMessage' => true, 'conversation' => $anchor])->render(),
             ])->values(),
         ]);
     }
@@ -297,6 +297,11 @@ class InboxController extends Controller
         }
 
         $this->authorizeConversation($anchor);
+
+        // GHL's single-conversation answer has no contact name: take it once from the contact (it is stored on the anchor).
+        if (blank($anchor->contact_name) && filled($anchor->contact_id)) {
+            $this->conversations->contactDetails($anchor);
+        }
 
         if (! $anchor->is_read) {
             $anchor->update(['is_read' => true]);

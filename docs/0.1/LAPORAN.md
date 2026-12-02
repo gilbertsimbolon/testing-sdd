@@ -629,3 +629,8 @@ Profil (kontak + pembayaran) dipindah ke endpoint tersendiri yang dimuat setelah
 Ikon perbesar membuka modal besar; seluruh header kartu kini membuka/menutup isi; baris "To:" saat terbuka. Berkas: `message-bubble.blade.php`, `index.blade.php` (modal), `inbox-navigation.js`, `app.css`, `InboxPageTest.php` (2 tes), `T6/08`, `KEPUTUSAN.md` V43. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `feat: menambahkan modal perbesar pesan dan membuka kartu pesan dari seluruh header`
+
+### T6 — Nama thread dan kelengkapan thread (V44)
+Nama kontak diisi lagi saat membuka (regresi V42), pengirim customer memakai nama kontak, email satu halaman diambil bersamaan, batas dibuka 5 halaman. Kesamaan penuh dengan GHL **belum terjamin**; kandidat penyebab sisa ada di `KEPUTUSAN.md` V44. Berkas: `InboxController`, `GhlParserService`, `GhlThreadLoader`, `message-bubble.blade.php`, `InboxPageTest.php` (3 tes), `T6/08`, `KEPUTUSAN.md`. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `fix: mengisi nama kontak saat membuka thread, memakai nama kontak untuk pengirim customer, dan memuat email secara paralel`

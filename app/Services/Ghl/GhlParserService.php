@@ -76,15 +76,9 @@ class GhlParserService
             }
         }
 
-        $emailIds = array_values(array_filter(
-            Arr::wrap(data_get($raw, 'meta.email.messageIds')),
-            fn (mixed $emailId): bool => is_string($emailId) && $emailId !== '',
-        ));
+        $emailIds = $this->emailIdsToHydrate($raw);
 
-        $rootBodyEmpty = blank($raw['body'] ?? null) && blank($raw['html'] ?? null) && blank($raw['text'] ?? null);
-        $mustHydrate = count($emailIds) > 1 || ($rootBodyEmpty && count($emailIds) >= 1);
-
-        if (! $mustHydrate) {
+        if ($emailIds === []) {
             return [$this->messageFromRawEntry($raw, $id)];
         }
 
@@ -103,6 +97,26 @@ class GhlParserService
         }
 
         return $messages;
+    }
+
+    /**
+     * Ids of the emails whose full content must be fetched for one entry of the
+     * messages list: several emails in one entry, or one email while the entry
+     * itself has no body. Empty when the entry already carries its content.
+     *
+     * @param  array<string, mixed>  $raw
+     * @return array<int, string>
+     */
+    public function emailIdsToHydrate(array $raw): array
+    {
+        $emailIds = array_values(array_filter(
+            Arr::wrap(data_get($raw, 'meta.email.messageIds')),
+            fn (mixed $emailId): bool => is_string($emailId) && $emailId !== '',
+        ));
+
+        $rootBodyEmpty = blank($raw['body'] ?? null) && blank($raw['html'] ?? null) && blank($raw['text'] ?? null);
+
+        return count($emailIds) > 1 || ($rootBodyEmpty && count($emailIds) >= 1) ? $emailIds : [];
     }
 
     /**

@@ -1738,3 +1738,38 @@ test('the message card script folds on the whole header, ignores links and selec
         ->and($css)->toMatch('/\.message-bubble-bar,\s*\.message-bubble-head \{\s*cursor: pointer;/')
         ->and($css)->toMatch('/\.message-bubble\.is-open \.message-bubble-preview,\s*\.message-modal-head \.message-bubble-preview \{\s*display: none;/');
 });
+
+test('a conversation GHL returns without a contact name gets it from the contact, so the thread header never says "Tanpa nama"', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1' => Http::response(ghlRow('c1', ['contactId' => 'ct_1', 'contactName' => null, 'email' => null, 'phone' => null]))]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('thread-header-name')->toContain('Budi Santoso')->not->toContain('Tanpa nama')
+        ->and(Conversation::where('ghl_conversation_id', 'c1')->sole()->contact_name)->toBe('Budi Santoso');
+});
+
+test('a customer message that only carries an email address is shown under the contact name, not the email', function () {
+    fakeInboxGhl(extra: ['ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+        ['id' => 'm1', 'direction' => 'inbound', 'body' => 'Halo tim', 'from' => 'budi@example.com', 'dateAdded' => '2026-08-16T09:00:00Z'],
+    ]]])]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('message-bubble-sender text-truncate">Budi Santoso')->not->toContain('budi@example.com');
+});
+
+test('opening a thread fetches the emails of the page together and shows every one of them', function () {
+    fakeInboxGhl(extra: [
+        'ghl.test/conversations/c1/messages*' => Http::response(['messages' => ['lastMessageId' => null, 'nextPage' => false, 'messages' => [
+            ['id' => 'x1', 'direction' => 'inbound', 'body' => '', 'meta' => ['email' => ['messageIds' => ['e1']]], 'dateAdded' => '2026-08-16T09:00:00Z'],
+            ['id' => 'x2', 'direction' => 'inbound', 'body' => '', 'meta' => ['email' => ['messageIds' => ['e2']]], 'dateAdded' => '2026-08-16T09:10:00Z'],
+        ]]]),
+        'ghl.test/conversations/messages/email/e1' => Http::response(['emailMessage' => ['body' => 'Isi email satu', 'from' => 'Budi <budi@example.com>', 'direction' => 'inbound', 'subject' => 'Satu']]),
+        'ghl.test/conversations/messages/email/e2' => Http::response(['emailMessage' => ['body' => 'Isi email dua', 'from' => 'Budi <budi@example.com>', 'direction' => 'inbound', 'subject' => 'Dua']]),
+    ]);
+
+    $thread = inboxJson(route('inbox.index', ['conversation' => 'c1']))->assertOk()->json('thread_html');
+
+    expect($thread)->toContain('Isi email satu')->toContain('Isi email dua');
+    expect(Http::recorded(fn (Request $request) => str_contains($request->url(), '/conversations/messages/email/'))->count())->toBe(2);
+});
