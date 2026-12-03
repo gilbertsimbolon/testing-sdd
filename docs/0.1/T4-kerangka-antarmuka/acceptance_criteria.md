@@ -4,7 +4,7 @@
 
 ## A. Selesai bila
 
-kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
+kriteria 02.9 lolos.
 
 
 ## B. Kriteria rinci
@@ -13,9 +13,9 @@ kriteria 02.9 lolos; `grep -rni sneat resources public` kosong.
 1. Halaman setelah login memakai `layouts.app` dengan `<meta name="viewport">` dan struktur 2.3 (sidebar, navbar, `main`, overlay, flash).
 2. Menu sidebar menampilkan hanya grup/item yang diizinkan; **Conversations adalah menu tanpa judul grup** dan membuka halaman tiga kolom (daftar customer, percakapan, detail profil); developer melihat grup administrasi, agent tidak; grup kosong tidak dirender; item dengan rute yang belum ada dilewati tanpa galat; tanpa izin → 403 (butir 8 lama di 08.12).
 3. Navbar menampilkan nama pengguna dan label peran (`Admin`/`Agent`), tautan Profil, dan Logout yang berfungsi (POST + CSRF) untuk kedua role.
-4. `public/css/app.css` mendefinisikan semua kelas tabel 2.2 dan media query pada `1199.98px` dan `767.98px`; ada aturan `prefers-reduced-motion`.
+4. Semua kelas tabel 2.2 tersedia, dari template sistem lama atau `public/css/app.css` bila template tidak menyediakannya; media query pada `1199.98px` dan `767.98px` berlaku; ada aturan `prefers-reduced-motion`.
 5. **Responsif:** pada 1280 px sidebar tetap dan dapat dilipat (tersimpan, pulih tanpa berkedip); pada 1024 px dan 375 px sidebar tersembunyi dan terbuka sebagai panel geser yang menutup lewat latar/Esc/klik menu; pada 320 px tidak ada scroll horizontal halaman; tabel Pengguna menggulir di dalam wadahnya.
-6. `grep -rni sneat resources public` kosong; tidak ada folder `public/sneat`; tidak ada galat konsol karena `bootstrap`/`Swal` tidak terdefinisi.
+6. Halaman memakai template yang sama dengan sistem lama (aset dimuat dari lokasi aslinya, tidak ada salinan ganda); tidak ada galat konsol karena `bootstrap`/`Swal` tidak terdefinisi.
 7. Logo bulat `logo-profil.jpg` tampil di panel sidebar. Halaman Conversations (kerangka) memuat tiga panel dan tertutup untuk pengguna tanpa izin `inbox`.
 8. Halaman Pengguna dan Profil dapat dipakai dengan kerangka ini (CRUD pengguna dan ganti password berfungsi seperti kriteria 09.6).
 9. (V71) Menu **Eskalasi** adalah satu tautan tanpa dropdown ke konfigurasi template (`escalations.types.index`), tersembunyi bagi agent; menu aktif di halaman itu; daftar kasus dibuka dari Daftar Eskalasi di sidebar Conversations.

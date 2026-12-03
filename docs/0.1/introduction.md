@@ -65,7 +65,7 @@ Kerjakan dari atas ke bawah; mulai tahap berikutnya hanya bila "Bukti selesai" t
 | T1 | `T1-model-data/` | T0 | Migrasi, model, enum. Skema akhir yang dinilai. |
 | T2 | `T2-autentikasi/` | T1 | Login, peran, izin, pengguna. D1 reproduksi, D9 dan D10 diperbaiki. |
 | T3 | `T3-ai-provider/` | T1 | Lapisan provider AI; enam `AI_*`, satu `AI_API_KEY`. |
-| T4 | `T4-kerangka-antarmuka/` | T0, T2 | Layout, sidebar, navbar, responsif; Bootstrap CDN. |
+| T4 | `T4-kerangka-antarmuka/` | T0, T2 | Layout, sidebar, navbar, responsif; memakai template sistem lama. |
 | T5 | `T5-ghl/` | T1 | Integrasi GHL, live, tanpa cermin DB. |
 | T6 | `T6-inbox-antarmuka/` | T2–T5 | Halaman Conversations tahap 1; tahap 2 hanya atas permintaan pemilik. |
 | T7 | `T7-konfigurasi-ai/` | T0, T3 | AI via `.env`, `ai:check`, ringkasan eskalasi. |
@@ -87,4 +87,15 @@ T3, T4, T5 tidak berbagi state dan boleh dikerjakan paralel setelah T1. Tidak ad
 | `superpowers:requesting-code-review` / `superpowers:receiving-code-review` | tinjauan terhadap `spec.md` |
 | `superpowers:finishing-a-development-branch` | penutupan seluruh rangkaian |
 
-Cara pakai lengkap: buka `exec_superpowers.md`, salin prompt sesuai urutan, tempel ke agen.
+Cara pakai: buka `exec_superpowers.md`. Ada dua pilihan: satu prompt tunggal untuk semua tahap (bagian 0), atau prompt bertahap A, A2, B yang ditempel satu per satu.
+
+## 6. Adaptasi ke sistem lama (bila docs dimasukkan ke repo yang sudah berjalan)
+
+Docs ini boleh dimasukkan ke repo yang sudah ada. Tujuannya: **sistem lama mengikuti docs**, dengan menambah yang belum ada dan menyesuaikan yang berbeda, bukan membangun ulang.
+
+1. **Docs menang** atas struktur, perilaku, nama rute/elemen, dan isi halaman: navbar, sidebar, kolom Inbox (halaman Conversations), eskalasi, pengguna, dan seterusnya. Kode lama diadaptasi ke docs.
+2. **Template mengikuti sistem lama.** Tampilan memakai template yang sudah dipakai repo (menurut dokumen asli: Sneat; konfirmasi saat pemetaan). Jangan menyalin template kedua, jangan membangun kelas pengganti bila template sudah menyediakannya. Bagian docs yang menyebut "tanpa template / Bootstrap CDN / `app.css` pengganti" hanya berlaku bila repo tidak punya template; selain itu kelas di docs dipetakan ke padanannya di template.
+3. **Pemetaan dulu, ubah kemudian.** Sebelum tahap T0, jalankan prompt A2 di `exec_superpowers.md`. Hasilnya (ada dan sesuai / ada tetapi berbeda / belum ada / ada tetapi tak ada di docs) menggantikan tabel "Keadaan awal" di tiap `implementation_plan.md`; tabel itu semula menggambarkan repo contoh dan **tidak boleh dipercaya** pada repo lain.
+4. **Data aman.** Perubahan skema hanya berupa migrasi tambahan; jangan `migrate:fresh`, jangan menghapus kolom atau tabel, jangan menjalankan seeder pada DB berisi data.
+5. **Kode yang tidak ada di docs tidak dihapus** tanpa persetujuan pemilik; catat di tabel "Celah dan asumsi" pada `spec.md` tahap terkait.
+6. **Perbedaan yang tidak jelas arahnya** (mis. nama rute lama berbeda dari docs, namespace model, tipe kolom) dicatat dan ditanyakan; jangan diputuskan diam-diam.

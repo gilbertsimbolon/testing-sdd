@@ -31,8 +31,8 @@
 >
 > **Batas dokumen ini (jujur):** SDD menetapkan **kontrak antarmuka** — rute, data yang dirender, atribut `data-*`, endpoint yang dipanggil JS, interval polling, aturan keamanan render.
 > Ia **tidak** mereproduksi markup/CSS piksel-per-piksel dari 10 ribu baris Blade; file view, `public/js/*`, dan `public/css/app.css` diperlakukan sebagai artefak sumber yang harus dibangkitkan dari kontrak ini dan dapat berbeda secara visual.
-> **Keputusan front-end (revisi):** sistem hasil bangun ulang **tidak memakai template Sneat**. Yang dipakai hanya **Bootstrap 5.3.x** (CSS + JS bundle) ditambah beberapa pustaka CDN dan satu berkas CSS kustom kecil (02.2, T4).
-> Kode asli memang bergantung pada Sneat, tetapi hanya untuk beberapa kelas CSS dan satu skrip sidebar; seluruhnya didaftar dan diganti di T4 (`../T4-kerangka-antarmuka/spec.md` 02.2), sehingga **tidak ada folder `public/sneat` dan tidak ada aset pihak ketiga yang perlu disediakan di luar CDN**.
+> **Keputusan front-end (revisi, adaptasi ke sistem lama):** tampilan halaman Inbox dan semua halaman lain mengikuti struktur dan perilaku dokumen ini, dengan **template yang dipakai sistem lama** (lihat `../T4-kerangka-antarmuka/spec.md` keputusan front-end). Bagian di bawah yang menyebut "tanpa Sneat/kelas pengganti" hanya berlaku bila repo tidak punya template.
+> Kelas template yang dibutuhkan (shell layout, menu sidebar, `bg-label-*`, `avatar*`, `btn-icon`, `app-brand*`, skrip sidebar) dipetakan ke template sistem lama di T4.
 
 
 ---

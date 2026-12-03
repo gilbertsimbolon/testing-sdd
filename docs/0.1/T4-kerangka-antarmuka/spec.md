@@ -21,7 +21,7 @@
 > SDD 0.1 · Bagian ini **menggantikan** spesifikasi integrasi Gmail yang dulu menjadi T4 (revisi pemilik V9: sistem tidak menghubungkan Gmail; percakapan diambil langsung dari API GHL, lihat 03). Isinya dipindahkan dari `T6-inbox-antarmuka/08` (8.1, 8.1a, sidebar di 8.2) dan dilengkapi kontrak layout, navbar, sidebar, dan **responsif**.
 >
 > **Batas dokumen ini:** SDD menetapkan kontrak struktur dan perilaku kerangka halaman, bukan piksel. Warna, jarak, dan font boleh berbeda selama kelas, atribut, perilaku, dan aturan responsif 2.6 terpenuhi. Halaman isi (Inbox, Escalations, AI Center, Reports, Dashboard final) dibangun di tugas lain dan hanya **memakai** kerangka ini.
-> **Keputusan front-end:** tanpa template Sneat. Hanya Bootstrap 5.3.x (CSS + JS bundle) + Boxicons + Chart.js + SweetAlert2 dari CDN + satu `public/css/app.css` kustom (2.2).
+> **Keputusan front-end (revisi, adaptasi ke sistem lama):** seluruh struktur, perilaku, id/data-atribut, dan isi halaman mengikuti dokumen ini, tetapi **tampilannya memakai template yang sudah dipakai sistem lama** (menurut dokumen asli: Sneat; konfirmasi saat pemetaan A2), bukan kelas pengganti. Bagian 2.2 di bawah (Bootstrap CDN + `public/css/app.css` kelas pengganti) hanya berlaku bila repo tidak punya template; pada sistem lama, tiap kelas di 2.2 dipetakan ke padanannya di template, dan `app.css` hanya berisi tambahan yang tidak disediakan template.
 
 ## 2.1 Stack front-end yang sebenarnya (koreksi terhadap CLAUDE.md)
 
@@ -33,7 +33,7 @@ CLAUDE.md menyebut "Blade + Tailwind 4 + Vite". **Fakta dari kode:**
 - Teks UI berbahasa **Indonesia** (label, placeholder, validasi, flash), identifier kode dan komentar berbahasa Inggris.
 - **Ketergantungan nyata pada Sneat (diverifikasi `grep` pada `resources/views` dan `public/js`):** hanya (a) kelas CSS shell layout dan menu sidebar, `bg-label-*`, `avatar*`, `btn-icon`, `app-brand*`; (b) ikon Boxicons (88 ikon `bx-*` berbeda dipakai); (c) skrip `menu.js` untuk perilaku sidebar. **Tidak bergantung** pada: jQuery (JS aplikasi tidak memakainya), ApexCharts (dimuat tetapi tidak dipakai; grafik dashboard memakai **Chart.js 4** dari CDN pada `<canvas id="emailAnalyticsChart">`), perfect-scrollbar, `main.js`, `dashboards-analytics.js`. JS aplikasi memakai API Bootstrap (`bootstrap.Modal` 12×, `bootstrap.Tooltip` 11×, `bootstrap.Dropdown` 2×, `bootstrap.Tab` 1×, plus `data-bs-toggle` untuk offcanvas/collapse) dan `Swal.fire` (SweetAlert2, 25×).
 
-## 2.2 Kontrak front-end tanpa template (yang HARUS dibangun)
+## 2.2 Kontrak front-end tanpa template (hanya bila repo tidak punya template; pada sistem lama pakai template yang ada)
 
 **Pustaka (semua dari CDN, tanpa build front-end):**
 

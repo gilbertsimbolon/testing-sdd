@@ -1,13 +1,13 @@
 # T4 — Daftar Tugas (tasks)
 
-> Prasyarat: T0 dan T2. UI berbahasa Indonesia; Bootstrap CDN saja.
+> Prasyarat: T0 dan T2. UI berbahasa Indonesia; tampilan memakai template sistem lama (hasil pemetaan A2).
 
 - [ ] **1. Layout** `layouts/app`: viewport, struktur sidebar/navbar/`main`/overlay/flash. (B1)
 - [ ] **2. Sidebar** dari satu array menu: izin + `Route::has`, grup kosong tidak dirender, Conversations tanpa judul grup, menu Eskalasi satu tautan, logo bulat. (B2, B7, B9, B11)
 - [ ] **3. Navbar**: nama + label peran, Profil, Logout (POST+CSRF), jam lokal, tombol tema. (B3, B10)
 - [ ] **4. CSS dan responsif** `public/css/app.css` + `app-shell.js`: lipat sidebar (tersimpan), panel geser < 1200 px (Esc/latar/klik menu), tanpa scroll horizontal 320 px, `prefers-reduced-motion`. (B4, B5)
 - [ ] **5. Halaman** Pengguna, Profil, `errors/*` memakai kerangka. (B8)
-- [ ] **6. Bersih Sneat**: `grep -rni sneat resources public` kosong; tanpa galat konsol `bootstrap`/`Swal`. (B6)
+- [ ] **6. Template**: halaman memakai template sistem lama; kelas pengganti di `app.css` hanya untuk yang tidak disediakan template; tanpa galat konsol `bootstrap`/`Swal`. (B6)
 - [ ] **7. Tes** sesuai `acceptance_criteria.md` bagian C; **8. Laporan** dan berhenti.
 
 ## Laporan tahap (diisi agen setelah selesai)

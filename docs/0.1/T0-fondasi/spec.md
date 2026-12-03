@@ -14,7 +14,7 @@
 2. `bootstrap/app.php`: rute web/api/console, health `/up`, alias middleware, `trustProxies(at: '*')`, dan `shouldRenderJsonWhen`.
 3. Dua middleware: `App\Http\Middleware\EnsureUserIsAdmin` (alias `admin`) dan `App\Http\Middleware\PreventJsonResponseCaching` (alias `nostore.json`). Alias `role` dan `permission` memakai kelas Spatie.
 4. `config/ghl.php` dan `config/ai.php` (kontrak variabel di bagian 3). `.env.example`.
-5. `public/css/app.css` berstruktur (isinya dibangun di T4 dan T6); UI memakai Bootstrap 5.3 dari CDN, tanpa template Sneat.
+5. `public/css/app.css` berstruktur (isinya dibangun di T4 dan T6); tampilan UI memakai template sistem lama (bila repo tidak punya template: Bootstrap 5.3 dari CDN).
 6. Skrip Composer dan tes dasar (`tests/Feature/FoundationTest.php`) dan pengaman jaringan di `tests/TestCase.php`.
 
 **Bukan T0**

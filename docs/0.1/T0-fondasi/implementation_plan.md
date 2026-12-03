@@ -24,7 +24,7 @@ Repo `main` sudah memuat sebagian besar T0. Jadi T0 di repo ini adalah **audit l
 3. **Bootstrap dan middleware** (tugas 4). Cocokkan `bootstrap/app.php` dan dua middleware dengan R2–R6.
 4. **Keamanan tes** (tugas 5). Pastikan `tests/TestCase.php` memenuhi R7 dan `phpunit.xml` memenuhi R8.
 5. **Tes yang kurang** (tugas 6), ditulis dengan TDD: tulis tes, minta pemilik melihatnya gagal bila perlu, lalu perbaiki kodenya. Tiga tes baru: alias middleware, pengaman jaringan, kunci config.
-6. **Kebersihan** (tugas 7): `.gitignore`, tidak ada rahasia, `grep sneat` kosong.
+6. **Kebersihan** (tugas 7): `.gitignore`, tidak ada rahasia, tidak ada salinan template ganda.
 7. **Laporan** (tugas 8): bagian "Laporan tahap" di `tasks.md`, lalu berhenti.
 
 ## Keputusan desain

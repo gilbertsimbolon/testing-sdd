@@ -34,7 +34,7 @@
   - Ikuti gaya tes yang sudah ada (fungsi `test()` Pest). Tanpa jaringan nyata.
 
 - [ ] **7. Kebersihan**
-  - `.gitignore` memuat `.env`, `.env.backup`, `/vendor`, `/node_modules`, `/public/build`. Tidak ada rahasia di berkas yang dilacak. `grep -rni sneat resources public` kosong.
+  - `.gitignore` memuat `.env`, `.env.backup`, `/vendor`, `/node_modules`, `/public/build`. Tidak ada rahasia di berkas yang dilacak. Tidak ada salinan template ganda.
   - Kriteria: A9, A10.
 
 - [ ] **8. Laporan dan berhenti**

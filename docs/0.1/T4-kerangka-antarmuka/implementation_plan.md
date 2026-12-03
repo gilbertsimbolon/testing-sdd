@@ -8,12 +8,12 @@
 | Partial | `resources/views/partials/{navbar,sidebar}.blade.php` | ada |
 | Halaman | `dashboard`, `users/*`, `profile/*`, `errors/*`, `inbox/index` (kerangka, kini diisi T6) | ada |
 | JS kerangka | `public/js/{app-shell,app-clock,app-theme,confirm-forms}.js` | ada |
-| CSS | `public/css/app.css` (kelas pengganti Sneat, media query 1199.98/767.98 px, `prefers-reduced-motion`) | ada |
+| CSS | `public/css/app.css` (kelas pengganti; pada sistem lama diganti pemakaian template) | ada |
 | Tes | `tests/Feature/Layout/{AppLayoutTest,AppPagesTest,HomeRedirectTest}.php` | ada |
 
 ## Keputusan yang mengikat (dari eksekusi)
 
-- **Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2 dari CDN; tanpa Sneat, tanpa Vite/Tailwind untuk UI** (V9; kelas ditulis sendiri di `app.css`).
+- **Template**: sistem lama memakai template-nya sendiri (menurut docs asli: Sneat); halaman baru mengikuti struktur docs dengan template itu. Kelas pengganti di `app.css` dan CDN Bootstrap hanya dipakai bila repo tidak punya template.
 - Tidak ada Gmail; Conversations adalah menu tanpa judul grup (V9, V10).
 - Sidebar dibangun dari satu array menu; item muncul hanya bila izin terpenuhi **dan** `Route::has(nama)` (G27). Nama rute yang dipakai tugas lain: `inbox.index`, `escalations.index`, dst. (G30).
 - Menu **Eskalasi** satu tautan ke konfigurasi template, tersembunyi bagi agent; daftar kasus dari rail Conversations (V71). Menu **Placeholder** terpisah (V72).
@@ -31,6 +31,6 @@
 
 | Risiko | Mitigasi |
 |---|---|
-| Sisa kelas/aset Sneat | `grep -rni sneat resources public` kosong (B6) |
+| Aset template ganda atau kelas yang tidak ada di template | dipetakan di tugas 1; jangan menyalin template baru ke repo |
 | Item sidebar mengacu rute yang belum ada | dilewati lewat `Route::has` |
 | JS tak teruji Pest | daftar periksa manual 1280/1024/375/320 px oleh pemilik |
