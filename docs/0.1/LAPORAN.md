@@ -729,3 +729,8 @@ Gambar tetap besar; klik mengunduh lewat `inbox.attachment?download=1`; penampil
 Folder T10 dihapus; 00, 11, ATURAN-EKSEKUSI, cara-menjalankan, T6 dan T7 SDD disesuaikan. Hanya dokumen yang berubah.
 
 **Usulan pesan komit:** `docs: hapus T10 dashboard dan reports dari SDD v0.1`
+
+### SDD — Format T0 dan berkas eksekusi Superpowers (V77)
+Dibuat `execution_with_superpowers.md`; T0 kini `spec.md`, `implementation_plan.md`, `tasks.md`, `acceptance_criteria.md` (SDD.md T0 dihapus). Hanya dokumen. Tiga tes baru untuk T0 belum ditulis (ada di `tasks.md` tugas 6). **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `docs: add Superpowers execution file and restructure T0 into spec/plan/tasks/acceptance`

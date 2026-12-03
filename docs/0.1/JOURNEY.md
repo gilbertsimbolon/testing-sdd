@@ -641,3 +641,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** bagian untuk sdd v0.1 ini hanya sampai t10. silahkan hapus t10 nya, karena fokusnya adalah menghubungkan GHL dan AI didalam satu sistem agar AI bisa mengelola conversation atau melakukan summarize pada conversation yang ada
 - **Keluaran:** V76. Hanya dokumen.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bo — berkas eksekusi Superpowers dan format SDD untuk T0 (V77)
+- **Prompt (verbatim):** saya ingin menyempurnakan seluruh file tahapan dan menggabungkan seluru file .md yang diluar folder T karena kan itu adalah hasil dari penyempurnaan atau revisi ketika folder tersebut dijalankan. tetapi membuatkan 1 file .md yang berfungsi cara mengeksekusi setiap folder T menggunakan Superpowers beserta dengan prompt nya langsung, jadi ketika ingin dieksekusi jalankan file itu saja di ai agent. dengan prompt "Silahkan baca dan eksekusi perintah yang ada di file execution_with_superpowers." nanti dia akan langsung mengesekusi tahap per tahap. nah pada setiap folder T masih sangat polos belum seperti aturan Spec-Driven-Development yang ada file (requirement/spec, implementation_plan, tasks, dan acceptance_criteria). silahkan dirubah ke format tersebut dan sempurnakan untuk T0 saja terlebih dahulu
+- **Keluaran:** V77. Hanya dokumen.
+- **Pengujian lokal / review manual:** (diisi pemilik)
