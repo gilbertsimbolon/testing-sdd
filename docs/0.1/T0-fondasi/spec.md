@@ -5,7 +5,7 @@
 | **Tugas** | T0 — kerangka aplikasi dan infrastruktur dasar |
 | **Tujuan sistem** | Menghubungkan GoHighLevel (GHL) dan AI dalam satu sistem: agen membaca percakapan GHL langsung dari API, lalu AI membantu mengelola dan **meringkas** percakapan itu (T5, T7, T8). T0 hanya menyiapkan landasan yang dipakai semua tugas lain. |
 | **Prasyarat** | tidak ada. Kerangka Laravel sudah dibuat pemilik; T0 melanjutkan dari kerangka itu. |
-| **Dibaca bersama** | `acceptance_criteria.md`, `implementation_plan.md`, `tasks.md` (folder ini); `../execution_with_superpowers.md` (aturan eksekusi). |
+| **Dibaca bersama** | `acceptance_criteria.md`, `implementation_plan.md`, `tasks.md` (folder ini); `../introduction.md` (aturan eksekusi). |
 
 ## 1. Lingkup
 

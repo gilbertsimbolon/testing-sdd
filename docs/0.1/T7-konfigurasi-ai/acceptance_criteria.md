@@ -1,6 +1,6 @@
 # T7 — Kriteria Penerimaan (acceptance_criteria)
 
-> Dijalankan **pemilik**. Agen hanya menulis kode dan tes dan melapor "ditulis, belum dijalankan" (lihat `../execution_with_superpowers.md`). Tahap selesai bila semua butir lolos.
+> Dijalankan **pemilik**. Agen hanya menulis kode dan tes dan melapor "ditulis, belum dijalankan" (lihat `../introduction.md`). Tahap selesai bila semua butir lolos.
 
 ## A. Selesai bila
 

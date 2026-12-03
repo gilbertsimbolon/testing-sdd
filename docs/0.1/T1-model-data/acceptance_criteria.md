@@ -1,6 +1,6 @@
 # T1 — Kriteria Penerimaan (acceptance_criteria)
 
-> Dijalankan **pemilik**. Agen hanya menulis kode dan tes (lihat `../execution_with_superpowers.md`).
+> Dijalankan **pemilik**. Agen hanya menulis kode dan tes (lihat `../introduction.md`).
 
 | # | Kriteria | Cara cek | Tes Pest |
 |---|---|---|---|

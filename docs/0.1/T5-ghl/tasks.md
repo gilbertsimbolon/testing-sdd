@@ -22,4 +22,4 @@
 | Status | Belum dijalankan/diuji. |
 | Usulan pesan komit (Inggris, satu tahap satu komit) | |
 
-Setelah laporan: **jangan commit**, berhenti dan tunggu pemilik (`../execution_with_superpowers.md` bagian 4, langkah 10).
+Setelah laporan: **jangan commit**, berhenti dan tunggu pemilik (`../exec_superpowers.md`, prompt T-4).

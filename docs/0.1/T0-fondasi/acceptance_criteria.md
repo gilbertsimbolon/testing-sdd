@@ -1,6 +1,6 @@
 # T0 — Kriteria Penerimaan (acceptance_criteria)
 
-> T0 dianggap selesai bila **semua** butir lolos. Kolom "Cara cek" dijalankan **pemilik** (agen hanya menulis kode dan tes, lihat `../execution_with_superpowers.md`). Agen tidak boleh menyatakan "lolos"; ia hanya melapor "kode dan tes ditulis, belum dijalankan".
+> T0 dianggap selesai bila **semua** butir lolos. Kolom "Cara cek" dijalankan **pemilik** (agen hanya menulis kode dan tes, lihat `../introduction.md`). Agen tidak boleh menyatakan "lolos"; ia hanya melapor "kode dan tes ditulis, belum dijalankan".
 
 | # | Kriteria (dari `spec.md`) | Cara cek | Tes Pest |
 |---|---|---|---|
