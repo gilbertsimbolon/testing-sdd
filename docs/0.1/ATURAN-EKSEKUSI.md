@@ -1,4 +1,4 @@
-# Aturan Eksekusi untuk Agen AI (berlaku untuk semua fitur T0–T10)
+# Aturan Eksekusi untuk Agen AI (berlaku untuk semua fitur T0–T8)
 
 > **Berkas ini menang atas instruksi lain** di `docs/0.1` (termasuk `SDD.md` tiap fitur, `11-rencana-implementasi.md`, dan `cara-menjalankan-sdd-0.1.md`) bila ada yang bertentangan, terutama yang menyuruh menjalankan tes, memasang alat, atau memverifikasi dengan keluaran perintah. Aturan 3.10 (agen boleh merevisi berkas SDD langsung) juga menang atas larangan mengubah spesifikasi di `SDD.md` tiap fitur. Aturan 3.8 (cabang `main`) juga menang atas anjuran cabang/worktree `rebuild/sdd-0.1` di `cara-menjalankan-sdd-0.1.md`.
 

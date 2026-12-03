@@ -85,7 +85,7 @@ AI_MAX_TOKENS=2048
 ## Dampak pembatalan T7/T8 lama (rinci di KEPUTUSAN V66)
 - Tidak ada: Generate Reply, `CaseAnalyzer`/`ReplyValidator`/`DraftService`, AI tools lain (terjemah/sentimen/ekstrak), AI Center (KB, instruksi, template, workflow, AI Logs), rekomendasi eskalasi oleh AI.
 - T6 tahap 2: composer hanya balasan manual; toolbar AI dan tombol Generate tidak dibuat.
-- T8 hanya bergantung pada T3; eskalasi dibuat manual oleh agen (hasil ringkasan ini kelak dapat mengisi `reason`/`problem_details` kasus). T10 tidak bergantung pada T7/T8.
+- T8 hanya bergantung pada T3; eskalasi dibuat manual oleh agen (hasil ringkasan ini kelak dapat mengisi `reason`/`problem_details` kasus).
 - Tabel/model T1 yang melayani fitur yang dibatalkan (`conversation_cases`, `drafts`, KB, `ai_logs`, dst.) tidak diubah di sini; dipangkas lewat keputusan terpisah.
 
 ## Aturan

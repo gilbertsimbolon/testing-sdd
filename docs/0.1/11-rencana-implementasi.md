@@ -1,6 +1,6 @@
 # 11 — Rencana Implementasi (membangun ulang dari SDD 0.1)
 
-> Urutan tugas agar sistem dapat dibangun ulang secara bertahap dan setiap tahap dapat diverifikasi. **Tiap tugas T0–T10 punya folder sendiri** (`T<n>-<fitur>/`) berisi `SDD.md` (lingkup, prasyarat, tes, selesai bila) dan spesifikasinya; berkas ini menyimpan batasan global, urutan, dan T12. Tiap tugas merujuk bagian SDD dan menyebut **bukti selesai**.
+> Urutan tugas agar sistem dapat dibangun ulang secara bertahap dan setiap tahap dapat diverifikasi. **Tiap tugas T0–T8 punya folder sendiri** (`T<n>-<fitur>/`) berisi `SDD.md` (lingkup, prasyarat, tes, selesai bila) dan spesifikasinya; berkas ini menyimpan batasan global, urutan, dan T12. Tiap tugas merujuk bagian SDD dan menyebut **bukti selesai**.
 > Aturan global: ikuti konvensi Laravel + Pint (`laravel` preset); UI berbahasa Indonesia; identifier/komentar/commit berbahasa Inggris; tes Pest, `tests/Feature` memakai `RefreshDatabase`, sqlite in-memory (tanpa SQL khusus MySQL pada jalur yang diuji).
 
 ## Batasan global (tidak boleh dilanggar)
@@ -62,10 +62,6 @@
 - **Keputusan sebelum membangun:** D3, D4, D8.
 - **Selesai bila:** kriteria 07.6 lolos, termasuk uji konkurensi dua konfirmasi bersamaan pada MySQL.
 
-### T10 — Dashboard dan Reports
-- `DashboardStatsService`, `ResponseTimeCalculator`, `ReportsController` + view (08.8). `UserController` dibangun di T2 (09.3).
-- **Selesai bila:** kriteria 08.12 butir 7 lolos (butir 8 sidebar ada di T6; 09.6 di T2).
-
 ### T11 — Deployment dan CI
 - `docker-compose.prod.yml` (app/queue/scheduler), vhost nginx, `DEPLOY.md`, `.github/workflows/ci.yml`, `CODEOWNERS` (10).
 - **Selesai bila:** kriteria 10.8 lolos.
@@ -83,6 +79,6 @@
 T0 ─ T1 ─┬─ T2 ─────────────────────────────┐
          ├─ T3 ─┐                            │
          ├─ T4 ─┤                            │
-         └─ T5 ─┴─ T6 ─ T7 ─ T8 ─ T10 ─ T11 ─ T12
+         └─ T5 ─┴─ T6 ─ T7 ─ T8 ─ T11 ─ T12
 ```
 T3, T4, T5 dapat dikerjakan paralel (T4 hanya membutuhkan T0 dan T2; T3 dan T5 membutuhkan T1). T6 membutuhkan T2, T3, T4, T5. T7 hanya membutuhkan T0 dan T3 (dapat dikerjakan kapan saja setelahnya). T8 membutuhkan T3 (eskalasi dibuat manual oleh agen; tanpa pipeline AI, V66).

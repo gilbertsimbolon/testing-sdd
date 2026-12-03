@@ -636,3 +636,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** pada halaman placeholder itu buatkan bentuk tabel dan tambah data menggunakan modal. jadi tidak ada halaman lain lagi. tabelnya yang ditampilkan itu kunci, nama, aksi (edit, view, delete) semuanya modal.
 - **Keluaran:** V73. Belum dijalankan/diuji.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bn — hapus T10 dari SDD v0.1 (V76)
+- **Prompt (verbatim):** bagian untuk sdd v0.1 ini hanya sampai t10. silahkan hapus t10 nya, karena fokusnya adalah menghubungkan GHL dan AI didalam satu sistem agar AI bisa mengelola conversation atau melakukan summarize pada conversation yang ada
+- **Keluaran:** V76. Hanya dokumen.
+- **Pengujian lokal / review manual:** (diisi pemilik)

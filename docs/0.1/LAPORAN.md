@@ -724,3 +724,8 @@ Gambar tetap besar; klik mengunduh lewat `inbox.attachment?download=1`; penampil
 `withExtension` dan pengenalan `octet-stream` pada `/inbox/attachment`; tes ditambah. **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `fix: unduhan lampiran diberi ekstensi sesuai tipe aslinya agar dikenali sebagai gambar`
+
+### SDD — T10 (Dashboard dan Reports) dihapus (V76)
+Folder T10 dihapus; 00, 11, ATURAN-EKSEKUSI, cara-menjalankan, T6 dan T7 SDD disesuaikan. Hanya dokumen yang berubah.
+
+**Usulan pesan komit:** `docs: hapus T10 dashboard dan reports dari SDD v0.1`

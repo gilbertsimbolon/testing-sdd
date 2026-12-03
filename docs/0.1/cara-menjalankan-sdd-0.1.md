@@ -1,7 +1,7 @@
 # Cara Menjalankan SDD 0.1 (panduan + prompt siap tempel)
 
 > **Bukan bagian SDD.** Berkas ini acuan alur kerja untuk membangun ulang sistem dari `docs/0.1`. Bagian I menjelaskan fase dan alasannya (skill Superpowers); Bagian II berisi prompt: 13.A satu prompt otomatis, atau 13.1–13.4 ditempel manual bertahap. Berkas ini ikut disalin ke folder bangun ulang supaya agen bisa membacanya; jangan dianggap spesifikasi perilaku sistem.
-> Spesifikasi dipecah per fitur: folder `T0-…` sampai `T10-…` di `docs/0.1/`, masing-masing berisi `SDD.md` (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Urutan tugas, batasan global, dan T12 ada di `docs/0.1/11-rencana-implementasi.md`.
+> Spesifikasi dipecah per fitur: folder `T0-…` sampai `T8-…` di `docs/0.1/`, masing-masing berisi `SDD.md` (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Urutan tugas, batasan global, dan T12 ada di `docs/0.1/11-rencana-implementasi.md`.
 >
 > **Mode eksekusi saat ini: agen hanya menulis kode; pengujian dan peninjauan dilakukan pemilik secara manual di lokal. Aturannya ada di `docs/0.1/ATURAN-EKSEKUSI.md` dan menang atas semua instruksi menjalankan tes/instalasi di berkas ini (mis. `php -v`, `php artisan test`, `pint`, `composer create-project`, "verification dengan bukti keluaran").**
 
@@ -71,7 +71,7 @@ Kerjakan berurutan T0 → T12. Setiap subagen WAJIB: (1) membaca hanya bagian SD
 (4) berhenti dan melapor bila SDD ambigu/bertentangan dengan kode yang ada, alih-alih menebak.
 Jangan lanjut ke tugas berikutnya sebelum tugas ini lolos verification-before-completion.
 ```
-Opsional (`dispatching-parallel-agents`): setelah T1 selesai, T3, T4, dan T5 tidak berbagi state → boleh paralel (11, peta dependensi). T6–T10 berurutan.
+Opsional (`dispatching-parallel-agents`): setelah T1 selesai, T3, T4, dan T5 tidak berbagi state → boleh paralel (11, peta dependensi). T6–T8 berurutan.
 
 ### Fase E — Pola TDD per tugas (`test-driven-development`)
 Untuk setiap butir **Kriteria penerimaan** di bagian terkait:
@@ -143,11 +143,11 @@ Sama seperti `00-pendahuluan.md` 0.6: UI hanya setingkat kontrak (hasil visual d
 Dipakai bila Anda ingin agen menjalankan seluruh alur sendiri, fitur demi fitur. Syarat: persiapan 13.0 sudah selesai (termasuk `KEPUTUSAN.md` terisi dan berkas ini ikut tersalin di `docs/0.1/`). Tempel ini sekali di folder Laravel baru:
 
 ```
-Baca docs/0.1/ATURAN-EKSEKUSI.md (menang atas semua yang lain), lalu docs/0.1/cara-menjalankan-sdd-0.1.md sebagai acuan alur. Spesifikasi sistem dipecah per fitur: tiap folder docs/0.1/T0-… sampai T10-… berisi SDD.md (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Aturan global ada di docs/0.1/11-rencana-implementasi.md dan keputusan cacat di docs/0.1/KEPUTUSAN.md.
+Baca docs/0.1/ATURAN-EKSEKUSI.md (menang atas semua yang lain), lalu docs/0.1/cara-menjalankan-sdd-0.1.md sebagai acuan alur. Spesifikasi sistem dipecah per fitur: tiap folder docs/0.1/T0-… sampai T8-… berisi SDD.md (lingkup, prasyarat, tes, kriteria selesai) dan berkas spesifikasinya. Aturan global ada di docs/0.1/11-rencana-implementasi.md dan keputusan cacat di docs/0.1/KEPUTUSAN.md.
 Jalankan seluruh alur secara otomatis, satu fitur demi satu, tanpa menunggu saya:
 1. Lakukan Prompt 1 (13.1), lalu Prompt 2 (13.2) — anggap persetujuan desain sudah saya berikan.
-2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T8, T10 (T8 lama dibatalkan di V66; nomor T8 kini dipakai eskalasi, V69): lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
-3. Setelah T10, kerjakan tahap T11 (deployment & CI; ada di docs/0.1/T0-fondasi-deployment/SDD.md), lalu verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
+2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T8 (T8 lama dibatalkan di V66; nomor T8 kini dipakai eskalasi, V69): lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
+3. Setelah T8, kerjakan tahap T11 (deployment & CI; ada di docs/0.1/T0-fondasi-deployment/SDD.md), lalu verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
 Semua aturan di bagian I (12.4, 12.5) dan 13.3 tetap berlaku: TDD, verifikasi dengan bukti keluaran, tinjauan kode, satu fitur satu komit (atau lebih kecil).
 Berhenti dan lapor kepada saya HANYA bila: PHP/Composer/Node tidak memenuhi syarat; KEPUTUSAN.md kosong; SDD ambigu/bertentangan dan tidak bisa diputuskan dari KEPUTUSAN.md (catat di "Celah SDD" lalu lanjutkan fitur lain yang tidak bergantung padanya, bila ada); tes gagal setelah systematic-debugging; atau perlu menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml.
 Revisi spesifikasi: JANGAN ubah berkas spesifikasi di folder fitur. Semua temuan (celah, kesalahan, perbedaan SDD vs hasil) dicatat di docs/0.1/KEPUTUSAN.md bagian "Celah SDD" dan di docs/0.1/REVISI.md (folder fitur, bagian SDD, temuan, usulan teks koreksi). Saya yang akan memindahkan revisi final ke docs.
@@ -187,7 +187,7 @@ Ini folder baru; tidak ada kode aplikasi lama di sini.
 Sebelum apa pun, lakukan pemeriksaan (tanpa menulis kode produk):
 1. Periksa isi folder kerja ini (hanya baca berkas, tanpa menjalankan perintah PHP/Composer/Node): pastikan kerangka Laravel sudah ada (artisan, composer.json, app/, routes/, bootstrap/app.php) dan catat versi laravel/framework di composer.json. Jika kerangka belum ada, berhenti dan beri tahu saya.
 2. Baca docs/0.1/00-pendahuluan.md dan docs/0.1/11-rencana-implementasi.md, lalu cek apakah berkas ini ada:
-   folder docs/0.1/T0-… s.d. T10-… (tiap folder berisi SDD.md + spesifikasi), docs/0.1/KEPUTUSAN.md, database/seeders/*.php. Laporkan yang tidak ada.
+   folder docs/0.1/T0-… s.d. T8-… (tiap folder berisi SDD.md + spesifikasi), docs/0.1/KEPUTUSAN.md, database/seeders/*.php. Laporkan yang tidak ada.
 3. Baca docs/0.1/KEPUTUSAN.md dan pastikan setiap cacat D1–D19 punya pilihan "reproduksi" atau "perbaiki".
    Laporkan yang masih kosong.
 4. Rangkum dalam maksimal 15 baris: ruang lingkup, 5 risiko terbesar, dan apa saja yang belum jelas.
@@ -198,7 +198,7 @@ Jangan membuat proyek Laravel, jangan install apa pun, jangan menulis kode produ
 
 ```
 Gunakan skill superpowers:brainstorming dalam mode penegasan, bukan perancangan ulang.
-Desain sistem sudah final dan tertulis di docs/0.1/ (00, 11, dan folder T0 sampai T10 beserta SDD.md-nya) plus docs/0.1/KEPUTUSAN.md.
+Desain sistem sudah final dan tertulis di docs/0.1/ (00, 11, dan folder T0 sampai T8 beserta SDD.md-nya) plus docs/0.1/KEPUTUSAN.md.
 Jangan mengusulkan arsitektur, framework, atau pendekatan baru. Tugasmu hanya: menegaskan pemahamanmu,
 menyebut celah/ambiguitas yang kamu temukan di SDD (kutip bagiannya), lalu meminta persetujuan saya.
 Aturan yang berlaku: frontend memakai Bootstrap 5.3 CDN saja tanpa template (docs/0.1/T4-kerangka-antarmuka/02-kerangka-antarmuka.md, bagian 02.2);
@@ -215,7 +215,7 @@ Berhenti setelah rencana jadi dan tunjukkan ringkasannya.
 
 ## 13.3 Prompt 3 — Eksekusi bertahap (tempel setelah rencana Anda setujui)
 
-Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 → T10, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
+Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
 
 ```
 Aturan: docs/0.1/ATURAN-EKSEKUSI.md menang (hanya tulis kode+tes; jangan menjalankan tes/composer/artisan/pint; akhiri dengan laporan di LAPORAN.md lalu berhenti).
