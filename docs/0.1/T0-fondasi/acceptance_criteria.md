@@ -14,13 +14,12 @@
 | A8 | `config('ghl')` dan `config('ai')` memiliki semua kunci dan default di `spec.md` bagian 3 (R9, kontrak konfigurasi). | `php artisan config:show ghl` dan `config:show ai` (pemilik) | **tambahkan** `ghl and ai config expose the documented keys` (tugas 6) |
 | A9 | `.env.example` memuat semua variabel di bagian 3, tanpa nilai rahasia (R9). | tinjau berkas; `grep -n "API_KEY=" .env.example` harus kosong nilainya | tidak ada |
 | A10 | `grep -rni sneat resources public` kosong; UI tidak memakai template Sneat. | perintah grep (pemilik) | tidak ada |
-| A11 | `docker compose config` valid untuk `docker-compose.yml` dev; `docker compose up` menghasilkan `app` dan `mysql` (healthcheck `mysqladmin ping`). | perintah docker (pemilik; memerlukan `Dockerfile` dari T11, jadi **ditunda ke T11**) | tidak ada |
-| A12 | `composer test` hijau pada kerangka (sqlite in-memory, tanpa MySQL). | `composer test` | seluruh suite T0 |
-| A13 | `vendor/bin/pint --test` bersih untuk berkas yang diubah T0. | `vendor/bin/pint --test` | tidak ada |
+| A11 | `composer test` hijau pada kerangka (sqlite in-memory, tanpa MySQL). | `composer test` | seluruh suite T0 |
+| A12 | `vendor/bin/pint --test` bersih untuk berkas yang diubah T0. | `vendor/bin/pint --test` | tidak ada |
 
 ## Bukti selesai (diisi pemilik)
 
 | Butir | Hasil | Tanggal |
 |---|---|---|
-| A1–A8, A12 | (diisi pemilik) | |
-| A9–A11, A13 | (diisi pemilik) | |
+| A1–A8, A11 | (diisi pemilik) | |
+| A9, A10, A12 | (diisi pemilik) | |

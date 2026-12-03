@@ -734,3 +734,8 @@ Folder T10 dihapus; 00, 11, ATURAN-EKSEKUSI, cara-menjalankan, T6 dan T7 SDD dis
 Dibuat `execution_with_superpowers.md`; T0 kini `spec.md`, `implementation_plan.md`, `tasks.md`, `acceptance_criteria.md` (SDD.md T0 dihapus). Hanya dokumen. Tiga tes baru untuk T0 belum ditulis (ada di `tasks.md` tugas 6). **Belum dijalankan/diuji.**
 
 **Usulan pesan komit:** `docs: add Superpowers execution file and restructure T0 into spec/plan/tasks/acceptance`
+
+### SDD — Topik deployment dihapus (V78)
+`10-konfigurasi-dan-deployment.md` dihapus setelah isinya dipindah ke `T0-fondasi/spec.md`; folder T0 menjadi `T0-fondasi`; tahap T11 dan semua rujukan Docker/nginx/CI/`deploy` dihapus dari dokumen aktif. Hanya dokumen. **Belum dijalankan/diuji.**
+
+**Usulan pesan komit:** `docs: drop deployment topics and fold env/test config into T0 spec`

@@ -68,7 +68,7 @@ Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureU
 ## 9.4 Akun bawaan (seeder) — catatan keamanan
 
 `UserSeeder` hanya membuat **dua akun** dan hanya bila belum ada (`firstOrCreate` per email; keputusan D9: diperbaiki, password akun yang sudah ada tidak pernah di-reset): `administrator@katalis.app` (nama `Administrator`, role `developer`, `is_admin=true`) dan `agent@katalis.app` (nama `Agent`, role `agent`), **password keduanya `password`** (revisi pemilik; menggantikan `batordev@katalis.app`/`batordev` dan `agentdemo` pada kode asli). `DatabaseSeeder` memanggil `RolePermissionSeeder` lalu `UserSeeder`.
-> Catatan keamanan: password `password` hanya layak untuk dev/lokal. `DEPLOY.md` melarang seeding pada database produksi (lihat 10).
+> Catatan keamanan: password `password` hanya layak untuk dev/lokal. Jangan menjalankan seeder pada database berisi data.
 
 ## 9.5 Rahasia dan data sensitif
 

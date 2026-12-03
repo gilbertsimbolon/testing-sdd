@@ -646,3 +646,8 @@ Kumpulkan di sini setelah beberapa fitur: prompt mana yang bekerja, mana yang pe
 - **Prompt (verbatim):** saya ingin menyempurnakan seluruh file tahapan dan menggabungkan seluru file .md yang diluar folder T karena kan itu adalah hasil dari penyempurnaan atau revisi ketika folder tersebut dijalankan. tetapi membuatkan 1 file .md yang berfungsi cara mengeksekusi setiap folder T menggunakan Superpowers beserta dengan prompt nya langsung, jadi ketika ingin dieksekusi jalankan file itu saja di ai agent. dengan prompt "Silahkan baca dan eksekusi perintah yang ada di file execution_with_superpowers." nanti dia akan langsung mengesekusi tahap per tahap. nah pada setiap folder T masih sangat polos belum seperti aturan Spec-Driven-Development yang ada file (requirement/spec, implementation_plan, tasks, dan acceptance_criteria). silahkan dirubah ke format tersebut dan sempurnakan untuk T0 saja terlebih dahulu
 - **Keluaran:** V77. Hanya dokumen.
 - **Pengujian lokal / review manual:** (diisi pemilik)
+
+### Langkah 9bp — hapus topik deployment dari SDD (V78)
+- **Prompt (verbatim):** saya membaca ada topik yang tentang Dockerfile dkk. ini tidak ada di tahap pengembangan ini hanya ada di tahap deploy jadi hapus seluruh mengenai topik tersebut. 1; tidak ada lagi file 10-konfigurasi-dan-deployment, ini dihapus saja tapi ini adalah acuan karena ini hasil dari pengeksekusian, maka sebagai acuan dalam membuat file spec/tasks dll. jika sudah disempurnakan maka file tersebut dihapus.
+- **Keluaran:** V78. Hanya dokumen.
+- **Pengujian lokal / review manual:** (diisi pemilik)

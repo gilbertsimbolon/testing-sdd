@@ -11,7 +11,7 @@
 | **Tugas** | T7 |
 | **Prasyarat (harus selesai dulu)** | T0, T2 (izin), T3 (lapisan provider AI), T5 (membaca percakapan GHL), T6 (modal eskalasi di header thread) |
 | **Spesifikasi di folder ini** | berkas ini; lapisan provider/adapter/galat/biaya di `../T3-ai-provider/04-ai-provider-layer.md`; modal di `../T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` (kolom tengah, butir 1) |
-| **Rujukan silang** | 03.2 (pola `config/ghl.php`), 03.4 (`GhlThreadLoader`), 10.5 (`.env.example`), 09.3 (otorisasi percakapan), T8 (kasus eskalasi tempat hasil kelak disimpan) |
+| **Rujukan silang** | 03.2 (pola `config/ghl.php`), 03.4 (`GhlThreadLoader`), `T0-fondasi/spec.md` bagian 3 (`.env.example`), 09.3 (otorisasi percakapan), T8 (kasus eskalasi tempat hasil kelak disimpan) |
 | **Cacat terkait** | D19 tidak berlaku (tidak ada jalur tulis konfigurasi) |
 
 ## Kontrak konfigurasi

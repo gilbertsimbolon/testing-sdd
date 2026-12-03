@@ -6,7 +6,6 @@
 | **Tujuan sistem** | Menghubungkan GoHighLevel (GHL) dan AI dalam satu sistem: agen membaca percakapan GHL langsung dari API, lalu AI membantu mengelola dan **meringkas** percakapan itu (T5, T7, T8). T0 hanya menyiapkan landasan yang dipakai semua tugas lain. |
 | **Prasyarat** | tidak ada. Kerangka Laravel sudah dibuat pemilik; T0 melanjutkan dari kerangka itu. |
 | **Dibaca bersama** | `acceptance_criteria.md`, `implementation_plan.md`, `tasks.md` (folder ini); `../execution_with_superpowers.md` (aturan eksekusi). |
-| **Referensi (belum dimigrasi ke format baru)** | `10-konfigurasi-dan-deployment.md`: 10.5 (daftar variabel env), 10.7 (tes dan CI). Bagian deployment lainnya milik T11. |
 
 ## 1. Lingkup
 
@@ -16,11 +15,10 @@
 3. Dua middleware: `App\Http\Middleware\EnsureUserIsAdmin` (alias `admin`) dan `App\Http\Middleware\PreventJsonResponseCaching` (alias `nostore.json`). Alias `role` dan `permission` memakai kelas Spatie.
 4. `config/ghl.php` dan `config/ai.php` (kontrak variabel di bagian 3). `.env.example`.
 5. `public/css/app.css` berstruktur (isinya dibangun di T4 dan T6); UI memakai Bootstrap 5.3 dari CDN, tanpa template Sneat.
-6. `docker-compose.yml` untuk pengembangan lokal (app + mysql:8.0).
-7. Tes dasar (`tests/Feature/FoundationTest.php`) dan pengaman jaringan di `tests/TestCase.php`.
+6. Skrip Composer dan tes dasar (`tests/Feature/FoundationTest.php`) dan pengaman jaringan di `tests/TestCase.php`.
 
 **Bukan T0**
-- `Dockerfile`, `entrypoint.sh`, `docker-compose.prod.yml`, vhost nginx, `DEPLOY.md`, CI, `CODEOWNERS` → **T11** (keputusan pemilik G1).
+- Semua hal tentang container, server, dan penerapan (deploy) berada di luar tahap pengembangan ini dan tidak ditulis di SDD v0.1.
 - Migrasi dan model → T1. Autentikasi dan izin → T2. Klien AI → T3 dan T7. Integrasi GHL → T5.
 - `config/ai_pricing.php`: sisa dari fitur biaya AI yang gugur (V66, V76). **Tidak dibangun ulang**; bila masih ada di repo, dirapikan bersama T3/T7.
 
@@ -65,7 +63,7 @@ Hanya `.env` → `config/*.php`. **Tidak ada tabel atau halaman pengaturan** unt
 | `base_url`, `model` | `AI_BASE_URL`, `AI_MODEL` |
 | `temperature`, `max_tokens` | `AI_TEMPERATURE` (0.3), `AI_MAX_TOKENS` (2048) |
 
-**`.env.example`** memuat: grup App, DB (`DB_CONNECTION=mysql`, `MYSQL_ATTR_SSL_CA`), Session/Cache/Queue (`database`), Mail (`log`), GHL, AI, dan `INBOX_STREAM`. `LOG_CHANNEL=stderr` hanya diberi catatan karena wajib untuk produksi saja (T11).
+**`.env.example`** memuat: grup App, DB (`DB_CONNECTION=mysql`), Session/Cache/Queue (`database`), Mail (`log`), GHL, AI, dan `INBOX_STREAM`.
 
 ## 4. Batasan yang mengikat T0 (dari batasan global)
 
@@ -73,16 +71,25 @@ Hanya `.env` → `config/*.php`. **Tidak ada tabel atau halaman pengaturan** unt
 2. Konfigurasi AI hanya di `.env` (V8, V66).
 3. `trustProxies(at: '*')` tidak boleh dihapus.
 4. Cadangan `.env` bernama `.env.backup` (`.env.bak` tidak di-gitignore).
-5. Jangan menyentuh `CLAUDE.md`, `Dockerfile`, `entrypoint.sh`, `.github/workflows/ci.yml` tanpa izin pemilik.
+5. Jangan menyentuh `CLAUDE.md` tanpa izin pemilik.
 
 ## 5. Keputusan dan celah yang sudah ada (ringkas; rincian di `../KEPUTUSAN.md`)
 
 | Rujukan | Isi |
 |---|---|
-| G1 | Dockerfile/entrypoint/compose prod/nginx ditunda ke T11. |
 | G2 | Namespace middleware: `App\Http\Middleware\EnsureUserIsAdmin` dan `App\Http\Middleware\PreventJsonResponseCaching`. |
 | G4 | `ExampleTest` bawaan diganti: `/` dialihkan ke login bagi tamu. |
 | G5 | `.env.example` memakai `DB_CONNECTION=mysql`; tes memakai sqlite lewat `phpunit.xml`. |
-| G6 / D11 / D12 | Tanpa `ATTR_SSL_VERIFY_SERVER_CERT`; default versi conversations disamakan dengan `.env.example`. |
+| D12 | Default versi conversations disamakan dengan `.env.example` (`2021-04-15`). |
 | G45 | `tests/TestCase.php` mengunci jaringan dan kredensial GHL. |
 | V66, V76 | Konfigurasi AI lewat `.env`; Dashboard/Reports (T10) dihapus, jadi `ai_pricing` tidak dibangun. |
+
+## 6. Skrip Composer dan konfigurasi tes
+
+**Skrip (`composer.json`)**: `setup` (install, salin `.env`, `key:generate`, `migrate --force`, `npm install --ignore-scripts`, `npm run build`; **jangan pada DB berisi data**), `dev` (`php artisan serve`, `queue:listen --tries=1`, `npm run dev` lewat `concurrently`), `test` (`config:clear` lalu `php artisan test`). Format: `vendor/bin/pint` dengan preset `laravel`.
+
+**`phpunit.xml`**: `APP_ENV=testing`, `BCRYPT_ROUNDS=4`, `CACHE_STORE=array`, `DB_CONNECTION=sqlite`, `DB_DATABASE=:memory:`, `MAIL_MAILER=array`, `QUEUE_CONNECTION=sync`, `SESSION_DRIVER=array`. `tests/Pest.php` memakai `RefreshDatabase` untuk `tests/Feature`.
+
+**Antrean dan cache**: `QUEUE_CONNECTION=database` dan `CACHE_STORE=database` (tabel `jobs`, `job_batches`, `failed_jobs`, `cache`, `cache_locks` dibuat di T1). Belum ada job aplikasi dan tidak ada jadwal; `routes/console.php` hanya berisi perintah `inspire` bawaan.
+
+**Dependensi utama**: `php ^8.3`, `laravel/framework ^13`, `laravel/tinker ^3.0`, `spatie/laravel-permission ^6.0`.

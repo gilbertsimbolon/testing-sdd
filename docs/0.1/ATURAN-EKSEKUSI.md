@@ -8,13 +8,12 @@ Agen **hanya menghasilkan kode dan berkas** berdasarkan SDD. Pengujian, instalas
 
 ## 2. Yang TIDAK boleh dilakukan agen
 
-- Memasang atau memeriksa PHP, Composer, Node, npm, MySQL, Docker, atau alat lain. **Jangan** menjalankan `php -v`, `composer -V`, `node -v`, dan sejenisnya, dan jangan berhenti karena alat itu tidak ada.
-- Menjalankan `composer install/require/update`, `npm install/run`, `php artisan …` (termasuk `migrate`, `test`, `key:generate`, `db:seed`), `vendor/bin/pest`, `vendor/bin/pint`, `docker …`.
+- Memasang atau memeriksa PHP, Composer, Node, npm, MySQL atau alat lain. **Jangan** menjalankan `php -v`, `composer -V`, `node -v`, dan sejenisnya, dan jangan berhenti karena alat itu tidak ada.
+- Menjalankan `composer install/require/update`, `npm install/run`, `php artisan …` (termasuk `migrate`, `test`, `key:generate`, `db:seed`), `vendor/bin/pest`, `vendor/bin/pint`.
 - Membuat proyek Laravel (`composer create-project`). **Kerangka Laravel sudah dibuat pemilik** di folder kerja; agen melanjutkan dari kerangka itu.
 - Menyatakan "tes lolos", "sudah terverifikasi", atau "selesai dan teruji". Yang boleh dinyatakan hanya: "kode dan tes ditulis, **belum dijalankan**".
 - Melakukan panggilan jaringan nyata atau memakai kunci API/rahasia apa pun.
-- Commit, push, merge, atau menyentuh cabang `deploy` (commit dan push hanya dilakukan pemilik; lihat 3.9).
-- Menyentuh `Dockerfile`, `entrypoint.sh`, `CLAUDE.md`, `.github/workflows/ci.yml` tanpa izin eksplisit (tahap T0/T11 yang memang membuatnya tetap perlu konfirmasi pemilik).
+- Commit, push, merge, (commit dan push hanya dilakukan pemilik; lihat 3.9).
 
 ## 3. Yang HARUS dilakukan agen
 

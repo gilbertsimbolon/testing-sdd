@@ -8,7 +8,6 @@
 1. Jangan `php artisan key:generate` pada lingkungan berisi data (nilai `encrypted` jadi tak terbaca). `GHL_API_KEY` dan kunci provider AI tidak pernah di Blade/log/respons.
 2. Konfigurasi AI (provider, model, parameter, dan API key) hanya di `.env` → `config/ai.php`; tidak ada tabel atau halaman pengaturan AI (V8).
 3. `bootstrap/app.php` `trustProxies(at: '*')` tidak boleh dihapus.
-4. `Dockerfile`/`entrypoint.sh` identik di `main` dan `deploy`; promosi hanya `main` → `deploy`.
 5. Cadangan `.env` bernama `.env.backup`.
 6. Tidak ada jalur AI yang membuat `EscalationCase` atau menandai `escalation_status='escalated'`.
 7. GHL tidak pernah dicerminkan ke database (kecuali anchor percakapan).
@@ -19,7 +18,7 @@
 ### T0 — Kerangka dan infrastruktur
 - Proyek Laravel 13 / PHP 8.3; paket: `spatie/laravel-permission ^6`, `pestphp/pest ^4.7`, `pest-plugin-laravel ^4.1`, `laravel/pint`, `laravel/tinker`, `barryvdh/laravel-dompdf`, `maatwebsite/excel` (dua terakhir opsional — tanpa pemakai).
 - `bootstrap/app.php` (10.3, 08.11): rute web/api/console/health `/up`; alias middleware `admin`, `role`, `permission`, `nostore.json`; `trustProxies('*')`; `shouldRenderJsonWhen`.
-- `Dockerfile`, `entrypoint.sh`, compose dev/prod, nginx (10). `config/{ghl,ai,ai_pricing}.php` (03.2, 04.8, 04.9). `.env.example` (10.5). Front-end: **Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2 dari CDN, tanpa Sneat, tanpa Vite/Tailwind untuk UI** (T4, 02.2); tulis `public/css/app.css` dengan kelas pengganti Sneat.
+- `config/{ghl,ai,ai_pricing}.php` (03.2, 04.8, 04.9). `.env.example` (10.5). Front-end: **Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2 dari CDN, tanpa Sneat, tanpa Vite/Tailwind untuk UI** (T4, 02.2); tulis `public/css/app.css` dengan kelas pengganti Sneat.
 - **Selesai bila:** `composer test` hijau pada kerangka kosong; container `app` healthy di `/up`.
 
 ### T1 — Model data
@@ -62,10 +61,6 @@
 - **Keputusan sebelum membangun:** D3, D4, D8.
 - **Selesai bila:** kriteria 07.6 lolos, termasuk uji konkurensi dua konfirmasi bersamaan pada MySQL.
 
-### T11 — Deployment dan CI
-- `docker-compose.prod.yml` (app/queue/scheduler), vhost nginx, `DEPLOY.md`, `.github/workflows/ci.yml`, `CODEOWNERS` (10).
-- **Selesai bila:** kriteria 10.8 lolos.
-
 ### T12 — Verifikasi akhir (menyeluruh)
 1. `php artisan test` hijau (sqlite); `vendor/bin/pint --test` bersih; `npm run build` sukses.
 2. `migrate:fresh` + `db:seed` berhasil (seeder AI Center dibatalkan, V66).
@@ -79,6 +74,6 @@
 T0 ─ T1 ─┬─ T2 ─────────────────────────────┐
          ├─ T3 ─┐                            │
          ├─ T4 ─┤                            │
-         └─ T5 ─┴─ T6 ─ T7 ─ T8 ─ T11 ─ T12
+         └─ T5 ─┴─ T6 ─ T7 ─ T8 ─ T12
 ```
 T3, T4, T5 dapat dikerjakan paralel (T4 hanya membutuhkan T0 dan T2; T3 dan T5 membutuhkan T1). T6 membutuhkan T2, T3, T4, T5. T7 hanya membutuhkan T0 dan T3 (dapat dikerjakan kapan saja setelahnya). T8 membutuhkan T3 (eskalasi dibuat manual oleh agen; tanpa pipeline AI, V66).

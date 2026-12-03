@@ -13,15 +13,15 @@ Menghubungkan **GoHighLevel (GHL)** dan **AI** dalam satu sistem: agen membaca p
 
 | Pengaturan | Nilai sekarang | Arti |
 |---|---|---|
-| `MODE` | `tulis-kode-saja` | Agen hanya menulis kode dan tes. **Dilarang** menjalankan `php`, `composer`, `node`, `npm`, `artisan`, `pest`, `pint`, `docker` dan menyatakan tes lolos. Pemilik yang menjalankan. Ganti ke `jalankan-tes` bila lingkungan agen punya PHP; maka agen boleh menjalankan tes dan wajib menempel keluarannya. |
+| `MODE` | `tulis-kode-saja` | Agen hanya menulis kode dan tes. **Dilarang** menjalankan `php`, `composer`, `node`, `npm`, `artisan`, `pest`, `pint` dan menyatakan tes lolos. Pemilik yang menjalankan. Ganti ke `jalankan-tes` bila lingkungan agen punya PHP; maka agen boleh menjalankan tes dan wajib menempel keluarannya. |
 | `TITIK_HENTI` | `tiap-tahap` | Setelah satu tahap selesai agen berhenti dan menunggu pemilik berkata "lanjut". Ganti ke `tanpa-henti` agar agen langsung ke tahap berikutnya. |
 | `CABANG` | `main` | Semua kerja di `main`; tanpa cabang atau worktree baru. |
 
 ## 2. Aturan yang berlaku di semua tahap
 
 **Larangan**
-1. Jangan commit, push, merge, atau menyentuh cabang `deploy`. Agen hanya mengubah working tree dan **mengusulkan** pesan komit berbahasa Inggris (satu tahap = satu komit), diakhiri baris `Co-Authored-By` yang diberikan harness.
-2. Jangan menyentuh `CLAUDE.md`, `Dockerfile`, `entrypoint.sh`, `.github/workflows/ci.yml` tanpa izin eksplisit pemilik.
+1. Jangan commit, push, merge. Agen hanya mengubah working tree dan **mengusulkan** pesan komit berbahasa Inggris (satu tahap = satu komit), diakhiri baris `Co-Authored-By` yang diberikan harness.
+2. Jangan menyentuh `CLAUDE.md` tanpa izin eksplisit pemilik.
 3. Jangan menambah atau mengubah dependensi tanpa persetujuan; bila tahap membutuhkannya, ubah `composer.json`/`package.json` sebagai teks, **jangan** menyentuh `composer.lock`, dan minta pemilik menjalankan `composer update`.
 4. Jangan menambah fitur, refaktor, atau "perbaikan" di luar spesifikasi tahap. Jangan jaringan nyata dan jangan kunci API nyata di tes (`Http::fake`).
 5. Jangan menyatakan "selesai dan teruji" tanpa bukti. Pada `MODE=tulis-kode-saja` yang boleh dinyatakan hanya: **"kode dan tes ditulis, belum dijalankan."**
@@ -33,8 +33,7 @@ Menghubungkan **GoHighLevel (GHL)** dan **AI** dalam satu sistem: agen membaca p
 3. GHL tidak pernah dicerminkan ke database (kecuali anchor percakapan).
 4. Tidak ada jalur AI yang membuat `EscalationCase` atau menandai `escalation_status='escalated'`; eskalasi dibuat manual oleh agen manusia (AI hanya meringkas).
 5. Cadangan `.env` bernama `.env.backup`.
-6. `Dockerfile`/`entrypoint.sh` identik di `main` dan `deploy`; promosi hanya `main` → `deploy` (relevan di T11).
-7. Perubahan perilaku pada register cacat (`KEPUTUSAN.md`, D1–D19) adalah keputusan terpisah; jangan diperbaiki diam-diam.
+6. Perubahan perilaku pada register cacat (`KEPUTUSAN.md`, D1–D19) adalah keputusan terpisah; jangan diperbaiki diam-diam.
 
 **Konvensi**
 - UI berbahasa Indonesia; identifier, komentar, dan pesan komit berbahasa Inggris.
@@ -78,7 +77,7 @@ Kerjakan dari atas ke bawah; mulai tahap berikutnya hanya bila "Bukti selesai" t
 
 | Tahap | Folder | Format | Prasyarat | Catatan |
 |---|---|---|---|---|
-| T0 | `T0-fondasi-deployment/` | ✅ 4 berkas | — | Kerangka dan konfigurasi dasar; deployment ada di T11. |
+| T0 | `T0-fondasi/` | ✅ 4 berkas | — | Kerangka dan konfigurasi dasar. |
 | T1 | `T1-model-data/` | lama | T0 | Migrasi, model, enum. |
 | T2 | `T2-autentikasi/` | lama | T1 | Login, peran, izin, pengguna. |
 | T3 | `T3-ai-provider/` | lama | T1 | Lapisan provider AI. |
@@ -87,10 +86,9 @@ Kerjakan dari atas ke bawah; mulai tahap berikutnya hanya bila "Bukti selesai" t
 | T6 | `T6-inbox-antarmuka/` | lama | T2–T5 | Halaman Conversations. Tahap 2 (composer) menunggu T7. |
 | T7 | `T7-konfigurasi-ai/` | lama | T0, T3 | AI via `.env`, `ai:check`, ringkasan percakapan. |
 | T8 | `T8-eskalasi/` | lama | T3 | Kasus eskalasi; AI hanya meringkas. |
-| T11 | `T0-fondasi-deployment/10-konfigurasi-dan-deployment.md` | lama | T1–T8 | Dockerfile, compose prod, nginx, CI. Perlu izin pemilik untuk berkas terlindungi. |
-| T12 | (bagian 6 di bawah) | — | T11 | Verifikasi akhir. |
+| Akhir | (bagian 6 di bawah) | — | T8 | Verifikasi akhir. |
 
-T3, T4, T5 tidak berbagi state dan boleh paralel setelah T1 (`superpowers:dispatching-parallel-agents`). T10 dan T9 tidak ada (dihapus, V76; V69).
+T3, T4, T5 tidak berbagi state dan boleh paralel setelah T1 (`superpowers:dispatching-parallel-agents`). T9 dan T10 tidak ada (dihapus, V76; V69).
 
 ### Prompt tiap tahap
 
@@ -99,9 +97,9 @@ Setiap prompt di bawah berarti: jalankan prosedur bagian 4 untuk folder itu, den
 **T0**
 ```
 Kerjakan tahap T0 sesuai docs/0.1/execution_with_superpowers.md bagian 4.
-Folder: docs/0.1/T0-fondasi-deployment/ (spec.md, implementation_plan.md, tasks.md, acceptance_criteria.md).
+Folder: docs/0.1/T0-fondasi/ (spec.md, implementation_plan.md, tasks.md, acceptance_criteria.md).
 Proyek Laravel sudah ada; audit lalu tutup celahnya, jangan buat ulang. Kerjakan tasks.md 1–8 berurutan.
-Dockerfile, entrypoint, compose prod, nginx, dan CI BUKAN bagian T0 (itu T11).
+Topik container, server, dan penerapan tidak ada di tahap pengembangan ini.
 Berhenti setelah laporan dan tunggu pemilik.
 ```
 
@@ -162,14 +160,7 @@ Prasyarat: T3 (dan T7 bila memakai ringkasan AI). Kasus dibuat manual oleh agen;
 Konfirmasi dua kasus bersamaan ke tim yang sama harus ditolak (uji). Berhenti setelah laporan.
 ```
 
-**T11 — Deployment dan CI**
-```
-Kerjakan tahap T11 sesuai bagian 4. Spesifikasi: docs/0.1/T0-fondasi-deployment/10-konfigurasi-dan-deployment.md (10.1–10.8).
-Prasyarat: T1–T8 terisi bukti selesai. Dockerfile, entrypoint.sh, ci.yml dan CODEOWNERS berkas terlindungi: MINTA IZIN pemilik sebelum membuat atau mengubahnya.
-Berhenti setelah laporan.
-```
-
-## 6. T12 — Verifikasi akhir
+## 6. Verifikasi akhir
 
 Pemilik menjalankan; agen menyusun daftar centang dan tabel lulus/gagal dari semua `acceptance_criteria.md` dan `SDD.md`:
 1. `php artisan test` hijau (sqlite), `vendor/bin/pint --test` bersih, `npm run build` sukses.

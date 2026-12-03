@@ -31,7 +31,7 @@ Tujuannya: bila dokumen ini dipakai sebagai satu-satunya acuan untuk membangun u
 | `ATURAN-EKSEKUSI.md` | **aturan untuk agen**: hanya menulis kode, tanpa instalasi/tes; pemilik menguji manual; format laporan | — |
 | `JOURNEY.md` | catatan manual pemilik: prompt yang dipakai tiap langkah, hasil uji lokal, review, revisi (agen menambah blok per fitur; pengujian lokal & review diisi pemilik) | — |
 | `KEPUTUSAN.md` | keputusan pemilik atas D1–D19 + celah SDD (diisi sebelum eksekusi; templatnya di `cara-menjalankan-sdd-0.1.md`, bagian 13.5) | — |
-| `T0-fondasi-deployment/` | `SDD.md` + `10-konfigurasi-dan-deployment.md` — kerangka, Docker, nginx, env, CI (T0 dan T11) | `Dockerfile`, `docker-compose*.yml`, `DEPLOY.md` |
+| `T0-fondasi/` | `spec.md`, `implementation_plan.md`, `tasks.md`, `acceptance_criteria.md` — kerangka, konfigurasi, tes dasar | `bootstrap/app.php`, `config/ghl.php`, `config/ai.php` |
 | `T1-model-data/` | `SDD.md` + `01-model-data.md` — skema 76 migrasi, enum, relasi | `database/migrations`, `app/Models`, `app/Enums`, dump SQL |
 | `T2-autentikasi/` | `SDD.md` + `09-autentikasi-dan-izin.md` — login, peran, izin, pengguna, rahasia | `routes/web.php`, seeders |
 | `T3-ai-provider/` | `SDD.md` + `04-ai-provider-layer.md` — 5 provider, adapter, konfigurasi, embedding, biaya | `app/Services/AI`, `config/ai*.php` |
@@ -62,7 +62,7 @@ Dicatat apa adanya; tidak diubah oleh SDD ini. Referensi ke bagian yang membahas
 | D8 | Keunikan satu kasus belum selesai per (percakapan, tim) hanya dijaga `lockForUpdate` + cek ulang; **tidak ada indeks unik** DB; pada sqlite (tes) `lockForUpdate` tak berefek | jaminan konkurensi bergantung pada MySQL | 07.4 |
 | D9 | `UserSeeder` (dipanggil `DatabaseSeeder`) menegaskan ulang password dev tiap dijalankan (`batordev`, `agentdemo`) | `db:seed` pada DB berisi data mereset dua akun ke password diketahui | 09.4 |
 | D10 | Tidak ada rate limiting/throttle pada login; token reset tidak memeriksa umur | brute-force login tak dibatasi; token reset tak kedaluwarsa | 09.1 |
-| D11 | `DEPLOY.md` menyatakan `ATTR_SSL_VERIFY_SERVER_CERT=false` di `config/database.php`; kode tidak memuatnya | dokumentasi tidak sesuai kode | 10.3 |
+| D11 | (dihapus, V78: topik deployment di luar tahap pengembangan) | — | — |
 | D12 | `.env.example` mengisi `GHL_CONVERSATIONS_API_VERSION=2021-04-15`, default kode `2021-07-28` | lingkungan tanpa env memakai versi yang (menurut komentar) ditolak GHL. **Diperbaiki (V12):** default kode kini `2021-04-15`, sama dengan `.env.example` | 03.2 |
 | D13 | `AiCenterSeeder` dan `AiCenterEscalationSeeder` tidak dipanggil `DatabaseSeeder` | setelah `migrate:fresh --seed`, tabel `escalations` kosong (picker tak punya tipe) | 06.10 |
 | D14 | Regenerate tanpa `as_new_version` memperbarui (menimpa) draf aktif yang sama | tidak ada versi baru kecuali flag dikirim | 05.13 |

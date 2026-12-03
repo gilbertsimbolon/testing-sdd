@@ -11,7 +11,7 @@
 - [ ] **2. Paket Composer** (R: lingkup 1)
   - Pastikan `require` memuat `php ^8.3`, `laravel/framework ^13`, `laravel/tinker`, `spatie/laravel-permission ^6.0`; `require-dev` memuat `pestphp/pest ^4.7`, `pestphp/pest-plugin-laravel ^4.1`, `laravel/pint`.
   - Tidak ada dompdf/excel. Jangan membuat atau mengubah `composer.lock`; bila paket berubah, tulis di laporan agar pemilik menjalankan `composer update`.
-  - Kriteria: A12.
+  - Kriteria: A11.
 
 - [ ] **3. Konfigurasi dan `.env.example`** (R9, bagian 3 spec)
   - Cocokkan `config/ghl.php` dan `config/ai.php` dengan tabel kunci/env/default di `spec.md` bagian 3.
@@ -25,7 +25,7 @@
 
 - [ ] **5. Pengaman tes** (R7, R8)
   - `tests/TestCase.php`: `Http::preventStrayRequests()` dan kosongkan `ghl.api_key`/`ghl.location_id`. `phpunit.xml`: sqlite `:memory:`, `CACHE_STORE=array`, `QUEUE_CONNECTION=sync`, `SESSION_DRIVER=array`, `MAIL_MAILER=array`, `BCRYPT_ROUNDS=4`. `tests/Pest.php`: `RefreshDatabase` untuk `Feature`.
-  - Kriteria: A7, A12.
+  - Kriteria: A7, A11.
 
 - [ ] **6. Tes yang kurang** (TDD; tambahkan ke `tests/Feature/FoundationTest.php`)
   - `middleware aliases are registered`: ambil alias dari `app('router')->getMiddleware()`; empat alias ada dan kelasnya `class_exists`. (A6)

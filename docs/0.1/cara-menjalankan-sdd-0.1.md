@@ -104,7 +104,7 @@ Jalankan seluruh daftar T12 di `11-rencana-implementasi.md`. Tambahkan uji perba
 ### Fase I — Penutupan (`finishing-a-development-branch`)
 ```
 Gunakan skill finishing-a-development-branch. Semua tugas T0–T12 lolos verifikasi. Sajikan opsi
-(merge/PR/tahan) dan jangan merge sendiri. Cabang deploy tidak boleh disentuh; promosi hanya main → deploy.
+(merge/PR/tahan) dan jangan merge sendiri.
 ```
 
 ## 12.4 Aturan keras selama eksekusi
@@ -112,7 +112,6 @@ Gunakan skill finishing-a-development-branch. Semua tugas T0–T12 lolos verifik
 1. **SDD adalah sumber kebenaran; bila berbeda dari kode asli, kode asli pada commit `d109a14` menang**. Subagen melapor perbedaan, bukan memutuskan.
 2. Jangan menambah fitur, "perbaikan", atau refaktor di luar SDD. Cacat D1–D19 hanya diubah sesuai `KEPUTUSAN.md`.
 3. Satu tugas = satu komit (atau satu PR kecil); pesan komit berbahasa Inggris; UI berbahasa Indonesia.
-4. Jangan menyentuh `Dockerfile`, `entrypoint.sh`, `CLAUDE.md`, `.github/workflows/ci.yml` tanpa konfirmasi eksplisit (dilindungi CODEOWNERS).
 5. Jangan jalankan `db:seed` pada database berisi data (mereset password dev — D9). Jangan `key:generate` pada database berisi data.
 6. Tidak ada panggilan jaringan nyata di tes (GHL, LLM) — semuanya `Http::fake`/fake client.
 7. Teks yang berasal dari seeder/lampiran disalin, tidak ditulis ulang dari ingatan.
@@ -147,7 +146,7 @@ Baca docs/0.1/ATURAN-EKSEKUSI.md (menang atas semua yang lain), lalu docs/0.1/ca
 Jalankan seluruh alur secara otomatis, satu fitur demi satu, tanpa menunggu saya:
 1. Lakukan Prompt 1 (13.1), lalu Prompt 2 (13.2) — anggap persetujuan desain sudah saya berikan.
 2. Untuk tiap folder berurutan T0, T1, T2, T3, T4, T5, T6, T7, T8 (T8 lama dibatalkan di V66; nomor T8 kini dipakai eskalasi, V69): lakukan Prompt 3 (13.3) dengan <FITUR> = folder itu. Hanya mulai fitur bila prasyarat di SDD.md-nya sudah lolos verifikasi. Proyek Laravel sudah dibuat di folder ini; jangan buat ulang.
-3. Setelah T8, kerjakan tahap T11 (deployment & CI; ada di docs/0.1/T0-fondasi-deployment/10-konfigurasi-dan-deployment.md), lalu verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
+3. Setelah T8, lakukan verifikasi menyeluruh (13.4), lalu berhenti sebelum penutupan: jangan merge, jangan push; sajikan opsi merge/PR/tahan.
 Semua aturan di bagian I (12.4, 12.5) dan 13.3 tetap berlaku: TDD, verifikasi dengan bukti keluaran, tinjauan kode, satu fitur satu komit (atau lebih kecil).
 Berhenti dan lapor kepada saya HANYA bila: PHP/Composer/Node tidak memenuhi syarat; KEPUTUSAN.md kosong; SDD ambigu/bertentangan dan tidak bisa diputuskan dari KEPUTUSAN.md (catat di "Celah SDD" lalu lanjutkan fitur lain yang tidak bergantung padanya, bila ada); tes gagal setelah systematic-debugging; atau perlu menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml.
 Revisi spesifikasi: JANGAN ubah berkas spesifikasi di folder fitur. Semua temuan (celah, kesalahan, perbedaan SDD vs hasil) dicatat di docs/0.1/KEPUTUSAN.md bagian "Celah SDD" dan di docs/0.1/REVISI.md (folder fitur, bagian SDD, temuan, usulan teks koreksi). Saya yang akan memindahkan revisi final ke docs.
@@ -215,7 +214,7 @@ Berhenti setelah rencana jadi dan tunjukkan ringkasannya.
 
 ## 13.3 Prompt 3 — Eksekusi bertahap (tempel setelah rencana Anda setujui)
 
-Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8, lalu tahap T11 (di folder T0) dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
+Kerjakan **satu fitur (satu folder) per tempel**, lalu cek hasilnya sebelum lanjut. Urutan folder: T0 → T1 → T2 → T3 → T4 → T5 → T6 → T7 → T8 dan verifikasi akhir. T3, T4, T5 boleh paralel setelah T1.
 
 ```
 Aturan: docs/0.1/ATURAN-EKSEKUSI.md menang (hanya tulis kode+tes; jangan menjalankan tes/composer/artisan/pint; akhiri dengan laporan di LAPORAN.md lalu berhenti).
@@ -230,7 +229,7 @@ Aturan untuk setiap subagen:
 - Teks seeder: SALIN dari database/seeders; jangan menulis ulang dari ingatan.
 - Perilaku yang tercantum di register cacat D1–D19 mengikuti docs/0.1/KEPUTUSAN.md (cacat terkait fitur ada di tabel SDD.md).
 - Jaringan di tes selalu di-fake (Http::fake / fake client). Jangan memakai kunci API nyata.
-- Jangan menambah fitur atau refaktor di luar SDD. Jangan menyentuh Dockerfile, entrypoint.sh, CLAUDE.md, .github/workflows/ci.yml tanpa izin saya.
+- Jangan menambah fitur atau refaktor di luar SDD. Jangan menyentuh CLAUDE.md tanpa izin saya.
 - Jangan menjalankan db:seed pada database berisi data, jangan key:generate pada database berisi data.
 - Jika SDD ambigu, kosong, atau bertentangan: BERHENTI dan laporkan (kutip bagiannya). Jangan menebak.
 

@@ -14,7 +14,6 @@ Repo `main` sudah memuat sebagian besar T0. Jadi T0 di repo ini adalah **audit l
 | Config | `config/ghl.php`, `config/ai.php`, `config/inbox.php` | ada |
 | HTTPS di proxy | `URL::forceScheme('https')` di `AppServiceProvider` | ada |
 | Tes | `tests/Feature/FoundationTest.php` (4 tes), `ExampleTest.php`, `tests/TestCase.php` (pengaman jaringan) | ada; 3 tes baru ditambahkan di tugas 6 |
-| Compose dev | `docker-compose.yml` (app + mysql) | ada; membutuhkan `Dockerfile` dari T11 |
 | CSS | `public/css/app.css` | ada |
 | Sisa | `config/ai_pricing.php` | sisa fitur biaya AI (V66, V76); **tidak** bagian T0 |
 
@@ -32,7 +31,7 @@ Repo `main` sudah memuat sebagian besar T0. Jadi T0 di repo ini adalah **audit l
 
 - **Tidak ada pengaturan di database.** GHL dan AI dibaca dari `.env` lewat `config()`; ini menyederhanakan penerapan dan mencegah kunci tersimpan di DB (V8, V66).
 - **Jaringan terkunci di tes secara global**, bukan per tes, agar tes baru otomatis aman (G45).
-- **T0 tidak menyentuh Docker produksi.** Pemisahan T0/T11 mengikuti G1; `docker-compose.yml` dev tetap di T0 meski baru bisa dijalankan setelah `Dockerfile` ada.
+- **Tidak ada topik container atau penerapan di T0.** Itu berada di luar tahap pengembangan ini.
 
 ## Risiko
 
@@ -43,6 +42,3 @@ Repo `main` sudah memuat sebagian besar T0. Jadi T0 di repo ini adalah **audit l
 | Nilai `GHL_CONVERSATIONS_API_VERSION` salah membuat GHL menolak permintaan | default `2021-04-15` di `config/ghl.php` dan `.env.example` (D12) |
 | `key:generate` di DB berisi data membuat nilai terenkripsi tak terbaca | larangan di spec bagian 4; catatan di `.env.example` |
 
-## Diluar rencana ini
-
-Dockerfile, entrypoint, compose prod, nginx, `DEPLOY.md`, CI, dan `CODEOWNERS` dikerjakan di T11 setelah T8.
