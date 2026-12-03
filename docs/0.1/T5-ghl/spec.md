@@ -1,4 +1,23 @@
-# 03 — Integrasi GoHighLevel (GHL)
+# T5 — Integrasi GHL: Spesifikasi (spec)
+
+| | |
+|---|---|
+| **Tugas** | T5 |
+| **Prasyarat (harus selesai dulu)** | T0, T1 |
+| **Rujukan silang (bagian di folder lain)** | 01.3 (percakapan/anchor), 08.7 (image proxy memakai host `ghl.base_url`) |
+| **Cacat terkait ** | D12 (versi API), D15 (prefiks REC) |
+
+## Lingkup (yang dibangun)
+`config/ghl.php` disamakan dengan `.env.example` (V12), `GoHighLevelApiService` (header, versi per keluarga, retry, pool), `GhlParserService`, DTO (`ParsedGhlConversationData`, `ParsedGhlMessageData`, `ParsedGhlContactData`, `GhlConversationListItem`), `GhlThreadLoader` (paginasi `lastMessageId`, batas 50×100), `GhlConversationAnchorService`, `GhlSendService` (per kanal), `GhlPaymentService` + rantai receipt (03.7). `ReplySubjectFormatter` versi minimal (dipakai subjek email; T7 boleh memperluas). GHL tidak dicerminkan ke DB kecuali anchor percakapan.
+
+
+## Revisi sesudah T6 (V50–V55)
+Spesifikasi 03 disesuaikan dengan apa yang terbukti saat T6 dipakai ke GHL sungguhan: parameter urutan pencarian selalu dikirim; kursor memakai `lastMessageDate`; waktu daftar = `lastMessageDate`; `starred` dan `lastMessageDirection` dibaca; status baca ditentukan GHL (dibalas = terbaca) dan anchor disinkronkan dari GHL; lampiran berupa objek terbaca; pool email per 10 id dengan pengambilan ulang tunggal; email gagal menjadi placeholder di inbox; `PUT /conversations/{id}` juga membawa `starred` (belum diuji). Tes terkait ada di `GhlParserServiceTest` dan `InboxPageTest`.
+
+## Spesifikasi rinci
+
+> Bagian di bawah adalah isi spesifikasi bernomor yang sudah direvisi selama eksekusi. Nomor bagian dipertahankan karena dirujuk berkas lain.
+
 
 > SDD 0.1 · Dokumen ini diaudit langsung dari kode. Setiap aturan di bawah ini
 > ditemukan di file yang disebut di setiap bagian. Hal yang tidak dapat
@@ -395,22 +414,17 @@ Satu-satunya pemanggil `GoHighLevelApiService::sendMessage()`.
 
 ---
 
-## 3.9 Kriteria penerimaan (GHL)
 
-1. Dengan `GHL_API_KEY` dan `GHL_LOCATION_ID` terisi, `/inbox` menampilkan percakapan dari
-   `GET /conversations/search` (limit 20) tanpa membuat baris `conversations` baru.
-2. Membuka percakapan membuat/menyegarkan tepat satu anchor per `ghl_conversation_id`
-   dan tidak mengubah `status/is_read/is_starred` yang ada.
-3. Thread dengan >100 pesan dimuat penuh via `lastMessageId`; >5.000 pesan terpotong dengan log `warning`.
-4. Entri `TYPE_EMAIL` dengan beberapa `meta.email.messageIds` menghasilkan satu pesan per id
-   (id asli), dengan satu panggilan pool.
-5. Arah pesan tidak dikenali → `direction=null`, tidak ditebak.
-6. Transaksi `pending` tidak muncul; `failed` muncul tanpa receipt dan tanpa panggilan receipt;
-   `succeeded` dengan receipt `{prefix:"REC", receiptNumber:67342}` menampilkan `receipt_display="REC67342"`.
-7. Transaksi tanpa `receiptId` atau dengan preview gagal → `receipt_*` semuanya `null`,
-   pembayaran tetap tampil.
-8. `chargeSnapshot.receipt_number` dan `receipt_url` tidak pernah muncul sebagai nomor receipt.
-9. Kirim balasan pada percakapan Email yang `lastMessageType`-nya `TYPE_ACTIVITY` tetap
-   dikirim sebagai `type:'Email'` (jatuh ke kanal anchor).
-10. Kirim ke kanal tak dikenal tanpa provider id → gagal dengan pesan Indonesia yang jelas, bukan HTTP 400 GHL.
-11. Tidak ada rahasia di log: `api_key` tidak pernah muncul; hanya fingerprint.
+## Kriteria penerimaan
+
+Dipindah ke `acceptance_criteria.md` di folder ini.
+
+## Celah dan asumsi selama eksekusi
+
+| # | Bagian | Celah / asumsi / keputusan |
+|---|---|---|
+| G37 | 03.2 / V12 | (1) Sembilan variabel `GHL_*` di `.env.example` dibaca `config/ghl.php`; default kodenya sama dengan nilai `.env.example` (dijaga `GhlConfigTest`). (2) `GHL_RETRY_DELAY_MS` (500) dan `GHL_VERIFY_SSL` (true) tetap dibaca tetapi **opsional**, tidak ada di `.env.example`, dan `.env.example` tidak diubah. (3) Variabel kosong di `.env` (mis. `GHL_CONVERSATION_PROVIDER_ID=`) dianggap tidak ada (`filled()`), sehingga pengiriman ke kanal tak dikenal gagal dengan pesan yang menyebut `GHL_CONVERSATION_PROVIDER_ID`. (4) Setelah mengubah `.env`: `php artisan config:clear` dan restart worker. |
+| G38 | 03.8 | `ReplySubjectFormatter` (T7) dipakai pengiriman email, tetapi spesifikasinya tidak ditulis. T5 membuat versi minimal `App\Support\ReplySubjectFormatter::build(?string $subject, ?Conversation)`: tambah `Re: ` bila belum ada (tanpa membedakan huruf), subjek kosong → subjek percakapan, masih kosong → `Re: Your request`. T7 boleh memperluasnya. |
+| G39 | 03.5 | Nama properti DTO tidak ditentukan SDD; dipilih: `ParsedGhlConversationData`, `ParsedGhlMessageData` (arah `inbound`/`outbound`/`null`, `messageType` `email`/`whatsapp`), `ParsedGhlContactData`, `GhlConversationListItem::fromParsed($data, ?$anchor)`. `message_type` `Message` GHL: `whatsapp` bila `messageType`/`type` mengandung `WHATSAPP`, selain itu `email`. Properti memori `Message` (`sender_name`, `sender_email`, `subject`, `to`, `cc`, `bcc`, `thread_id`, `email_message_id`) ditambahkan ke `fillable` (bukan kolom, tidak pernah disimpan). |
+| G40 | 03.5 | (1) Prioritas pengirim memakai `meta.email.fromName` lebih dulu seperti SDD, sehingga alamat email pengirim bisa `null` bila hanya `fromName` yang terisi; alamat tetap tersedia dari email terhidrasi. (2) Email terhidrasi yang gagal dimuat/ber-body kosong menjadikan pesan itu dibuang (peringatan di log). (3) `GhlThreadLoader::messages($id, $since)` menerima `CarbonInterface` atau timestamp int. (4) `loadContactDetails`/`loadPaymentHistory`/`resolveActiveConversation` (3.6) adalah bagian `InboxController` dan dibangun di T6; T5 hanya menyediakan `GhlConversationAnchorService::find/findOrCreate/syncIdentityFromLiveData`, `GoHighLevelApiService::getContact`, dan `GhlParserService::contactFromApi`. |
+| G41 | 03.3 | `GoHighLevelApiService::redactSensitive`, `safeBodyPreview`, dan `apiKeyFingerprint` dibuat `public` agar dapat diuji. Pool request memakai konfigurasi timeout/versi yang sama tanpa retry (kecuali bahwa `getReceipts` memakai `timeout(8)`), gagal → dilewati + peringatan. `GhlParserService` didaftarkan `scoped` (memo email per request). |

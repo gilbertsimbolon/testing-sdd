@@ -1,4 +1,20 @@
-# 01 — Model Data (skema, enum, relasi)
+# T1 — Model Data: Spesifikasi (spec)
+
+| | |
+|---|---|
+| **Tugas** | T1 |
+| **Prasyarat (harus selesai dulu)** | T0 |
+| **Rujukan silang (bagian di folder lain)** | 09.2 (izin), 08.12/05 (kolom yang dipakai fitur lain bila perlu) |
+| **Cacat terkait ** | D7 (kolom `ai_center_settings` tak berpengaruh), D17 (tabel `workflow_executions*`) |
+
+## Lingkup (yang dibangun)
+76 migrasi kronologis dengan hasil akhir identik dengan skema 01 (dan dump `db_ai_email_assistant.sql` bila tersedia), model, enum (01.9), tanpa `casts` terenkripsi (key AI hanya di `.env`, G25; tidak ada tabel Gmail, V9), `resolveRouteBinding` pada `Conversation`.
+
+
+## Spesifikasi rinci
+
+> Bagian di bawah adalah isi spesifikasi bernomor yang sudah direvisi selama eksekusi. Nomor bagian dipertahankan karena dirujuk berkas lain.
+
 
 > SDD 0.1 · Diaudit dari `database/migrations/*` (76 file), `app/Models/*`, `app/Enums/*`. Skema di bawah adalah **hasil akhir** setelah seluruh migrasi dijalankan berurutan.
 > Basis data produksi: MySQL (Aiven, lihat 10); tes: sqlite in-memory (`phpunit.xml`). Kode aplikasi tidak boleh memakai SQL khusus MySQL pada jalur yang diuji.
@@ -115,3 +131,16 @@ Konfigurasi: ai_instructions ; knowledge_bases ; reply_templates ; template_vari
 | `ChannelType`, `MessageType` | `email`, `whatsapp` (keduanya) |
 
 Seluruh nilai di atas diambil langsung dari file enum.
+
+## Celah dan asumsi selama eksekusi
+
+| # | Bagian | Celah / asumsi / keputusan |
+|---|---|---|
+| G7 | spec T1 "76 migrasi kronologis" | Riwayat 76 migrasi tidak tersedia di docs (hanya skema akhir dan beberapa nama migrasi). Agen menulis migrasi **terkonsolidasi per kelompok tabel** (13 berkas termasuk bawaan kerangka) dengan hasil akhir sesuai 01. Kriteria "hasil akhir identik" dipenuhi menurut spesifikasi, bukan jumlah berkas. |
+| G8 | 01.3–01.7 | Banyak kolom tidak diberi tipe di 01. Asumsi: nama bertipe teks → `string`/`text` nullable; kolom jamak/struktur (`*_ids`, `*_steps`, `missing_info`, `raw_json`, `matched_*`) → `json` nullable; `analyses.customer_status` default `unknown`; `canvas_pan_x/y`, `position_x/y` → integer default 0; token/latency `uint` nullable; kolom "FK (null)" → `nullOnDelete`; `conversation_cases.stage` tanpa default. Tipe sebenarnya perlu dicocokkan dengan dump. |
+| G9 | "dump `db_ai_email_assistant.sql` bila tersedia" | Dump tidak ada di repo; skema tidak dapat dibandingkan dengan dump. |
+| G10 | 01.9 | `RecommendedActionType` tidak punya daftar nilai lengkap di docs (hanya sebagian di 05.11) sehingga enum itu tidak dibuat; ditunda ke T7. Tabel alias `coerce` enum kasus (05.13) juga ditunda ke T7. Enum lain dibuat sesuai 01.9/04.1/07.5. |
+| G11 | Model | Namespace model tidak ditentukan; semua di `App\Models` (datar). Perilaku non-relasi (mis. `AiModel::default()`, `Escalation` aksesor, `Draft::wasEditedByAgent`, `activeEscalation()`, SLA kasus) milik T3/T7/T9 dan tidak dibuat. Factory/seeder tidak dibuat (di luar SDD; `CLAUDE.md` menyarankannya). |
+| G12 | 01.1 | Migrasi Spatie (`2026_07_30_000000_create_permission_tables`) ditulis tangan mengikuti skema bawaan v6 dengan nama tabel dari `config('permission.*')` + nilai bawaan. **Jangan** `vendor:publish` migrasi Spatie (akan menggandakan tabel). `users.is_admin` ditambah lewat migrasi tersendiri karena migrasi `users` kerangka milik pemilik. |
+| G28 | 01.3, 08.8, D16 | Tanpa Gmail, tabel `messages` tidak punya penulis (pesan GHL tidak disimpan, batasan 7). Akibatnya `incoming_today`, `outgoing_today`, `email_chart.incoming/outgoing`, `avg_response_minutes`, dan `ResponseTimeCalculator` tidak punya sumber data. Asumsi agen: SDD menandainya "tanpa sumber, bernilai 0 dan disembunyikan"; **butuh keputusan pemilik** (mis. hitung dari `drafts`/`ai_logs`, ambil dari pesan GHL live, atau hapus metrik itu). Tabel `messages` dan model `Message` tidak dihapus dari SDD agar tidak melebar. |
+| G29 | kode yang sudah dibangun | **sudah dibersihkan.** Semula kode lama masih memuat sisa Gmail yang belum dibersihkan (SDD sudah direvisi, kode belum): `config/gmail.php`; migrasi T1 `..._000001_create_gmail_tables`, kolom `gmail_*` pada `conversations`/`messages`, model `GmailAccount`/`GmailSetting`, relasi `Conversation::gmailAccount`, enum/tes terkait di `tests/Feature/ModelData/*`; izin `manage gmail` di `RolePermissionSeeder` (tetap, 20 izin); variabel `GOOGLE_*`/`GMAIL_*` di `.env.example`; entri jadwal Gmail bila ada. Pembersihan kode dikerjakan atas perintah pemilik; sisa yang sengaja dipertahankan: izin `manage gmail` (jumlah 20 izin) dan probe-nya di `PermissionTest`. |

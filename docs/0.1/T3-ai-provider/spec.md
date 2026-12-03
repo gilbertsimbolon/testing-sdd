@@ -1,4 +1,22 @@
-# 04 — Lapisan Provider AI
+# T3 — Lapisan Provider AI: Spesifikasi (spec)
+
+| | |
+|---|---|
+| **Tugas** | T3 |
+| **Prasyarat (harus selesai dulu)** | T0, T1 |
+| **Rujukan silang (bagian di folder lain)** | 06 (AI Logs memakai hasil panggilan dan kolom `provider`/`model`) |
+| **Cacat terkait ** | D19 (`AiConfigurationService::save()`): tidak berlaku, tidak ada jalur tulis |
+
+> **Revisi V66:** variabel konfigurasi disederhanakan di T7 (satu `AI_API_KEY`; parameter opsional, embedding, analisis, dan KB dihapus). **Revisi pemilik (V7/V8):** seluruh konfigurasi AI (provider, model, parameter, **dan API key**) hanya di `.env` → `config/ai.php`. Tidak ada tabel `ai_models`/`ai_settings`, tidak ada halaman *Settings → AI Configuration*, tidak ada rute `/settings/ai-config`.
+
+## Lingkup (yang dibangun)
+`AiProvider` (label, base URL/model bawaan, nama variabel key), DTO (`AiSettingsData`, `AiChatResponse`), `AiProviderFactory`, 3 keluarga adapter (5 provider), `AiConfigurationService` (membaca `config/ai.php`; lantai 2048 token), `AiClientService` (`chat`/`json`), `GenerateReplyException` + klasifikasi galat, `AiNotConfiguredException`, `OpenAiEmbeddingClient`, `AiCostEstimator`, `config/ai.php`, variabel AI di `.env.example`. Kunci API hanya dibaca dari `.env` (04.1a): tidak disimpan di DB, tidak dirender, tidak dilog.
+
+
+## Spesifikasi rinci
+
+> Bagian di bawah adalah isi spesifikasi bernomor yang sudah direvisi selama eksekusi. Nomor bagian dipertahankan karena dirujuk berkas lain.
+
 
 > SDD 0.1 · Diaudit dari: `app/Services/AI/*`, `app/Services/AI/Adapters/*`, `app/Enums/AiProvider.php`,
 > `app/DataTransferObjects/Ai*.php`, `app/Exceptions/*`, `config/{ai,ai_pricing}.php`,
@@ -39,7 +57,7 @@ me-resolve dari container. Kontrak: `AiProviderAdapterInterface { chat(array $me
 | `AI_TOP_P`, `AI_REASONING_EFFORT`, `AI_PRESENCE_PENALTY`, `AI_FREQUENCY_PENALTY` | `ai.top_p`, … | kosong | kosong = tidak dikirim |
 | `AI_RESPONSE_FORMAT` | `ai.response_format` | `text` | `text\|json`; nilai lain dianggap `text` |
 
-**[Direvisi V66, kontrak final di `../T7-konfigurasi-ai/SDD.md`]** API key kini **satu variabel `AI_API_KEY`** untuk provider aktif; tabel per provider di bawah adalah desain lama dan tidak dipakai lagi:
+**[Direvisi V66, kontrak final di `../T7-konfigurasi-ai/spec.md`]** API key kini **satu variabel `AI_API_KEY`** untuk provider aktif; tabel per provider di bawah adalah desain lama dan tidak dipakai lagi:
 
 | Provider | Variabel `.env` | Config |
 |---|---|---|
@@ -217,15 +235,20 @@ Urutan array dipertahankan agar `gpt-5.5-mini` diperiksa sebelum `gpt-5.5`, dan 
 
 ---
 
-## 4.10 Kriteria penerimaan (lapisan AI)
 
-1. Dengan `AI_PROVIDER=anthropic`, `chat()` mengirim `POST {base}/v1/messages` berisi `system` hasil gabungan pesan system, tanpa pesan `system` di `messages`.
-2. Dengan provider `gemini`, role `assistant` dipetakan ke `model`, dan kunci API dikirim sebagai header `x-goog-api-key` (bukan query).
-3. `AI_MAX_TOKENS=500` → request mengirim 2048; `4000` → 4000.
-4. `AI_ENABLED=false` → `AiNotConfiguredException::disabled()` tanpa request. Key `.env` provider aktif kosong → `missingApiKey(provider)` (menyebut variabel, mis. `ANTHROPIC_API_KEY`). `AI_PROVIDER` tak dikenal → `invalidProvider()`.
-5. Respons JSON dibungkus ```` ```json ```` tetap ter-decode oleh `json()`; JSON rusak → `RuntimeException`.
-6. Konfigurasi hanya dari `.env`: tidak ada tabel `ai_models`/`ai_settings`, tidak ada rute `/settings/ai-config`, `ai_logs` punya `provider`/`model` (bukan `ai_model_id`); key tidak pernah muncul di HTML, log, atau respons, dan galat yang keluar dari klien tidak memuatnya.
-7. Hanya key milik provider aktif yang dipakai; mengganti `AI_PROVIDER` mengganti key yang dipakai.
-8. Request sementara gagal (429/5xx/koneksi) diulang hingga 3 kali; 401/403 tidak diulang.
-9. Embedding hanya tersedia untuk provider `openai`/`openrouter` dengan key terisi; lainnya melempar `EmbeddingException::notConfigured`.
-10. Mengganti konfigurasi AI = mengubah `.env` lalu `php artisan config:clear` dan restart worker. `APP_KEY` tidak memengaruhi konfigurasi AI (tidak ada lagi nilai terenkripsi untuk integrasi lain; Gmail dihapus, V9).
+## Kriteria penerimaan
+
+Dipindah ke `acceptance_criteria.md` di folder ini.
+
+## Celah dan asumsi selama eksekusi
+
+| # | Bagian | Celah / asumsi / keputusan |
+|---|---|---|
+| G19 | 04.3 / D19 | D19 (`AiConfigurationService::save()` tanpa pemanggil) belum diputuskan pemilik. Agen **tidak membuat** `save()`: tanpa pemanggil, metode itu hanya jebakan tulis ke `ai_settings` yang tidak dibaca (04.3 mewajibkan invarian "tidak ada jalur tulis ke baris yang tidak dibaca"). Halaman AI Configuration menulis ke `ai_models`. Bila pemilik memilih "reproduksi", `save()` perlu ditambahkan. |
+| G20 | 04.7 vs T6 | Halaman *Settings → AI Configuration* butuh `layouts/app` (T6). Seperti dashboard placeholder (V5), view `settings/ai-config.blade.php` dibuat mandiri (HTML penuh, Bootstrap CDN, navbar sederhana) dan diganti memakai layout T6 nanti. Rute `settings.ai-config.{index,store,update,activate,destroy,test}` di bawah `permission:manage models`. |
+| G21 | 04.6 | Bentuk `details` untuk `AI_PROVIDER_ERROR` tidak ditentukan selain "detail pesan"/"connection"; dipakai `['detail' => ...]`. `AI_AUTH_ERROR`/`AI_QUOTA_EXCEEDED` memakai `fix` + `provider_message` sesuai SDD. Pembuat galat statis (`missingConversation`, `noCustomerMessage`, `noKnowledge`, `timeout`, `responseTruncated`, ...) dibuat di `GenerateReplyException` agar T7 memakainya; `AiResponseException` dipakai untuk galat provider. |
+| G22 | 04.4 | Log `error` di `AiClientService::chat()` hanya membungkus panggilan adapter; galat "AI tidak aktif/key kosong" dilempar tanpa log (itu kondisi konfigurasi, bukan kegagalan provider). `json()` juga menolak hasil decode yang bukan array/objek. |
+| G23 | 04.3 | `AiConfigurationService` didaftarkan `scoped` (bukan `singleton`) agar memo "sekali per request/job" ikut reset per job antrean; ada `reload()` untuk tes. `AiClientInterface` dan `EmbeddingClientInterface` di-bind di `AppServiceProvider`; kontrak ditaruh di `app/Services/AI/` (tanpa folder dasar baru). |
+| G24 | 04.5 | Konten Anthropic/Gemini digabung dengan `''` (tanpa pemisah), lalu di-`trim`. Anthropic tidak mengirim `system` bila kosong; Gemini tidak mengirim `systemInstruction` bila kosong. |
+| G25 | V7 / 04.1a | Satu variabel per provider (`OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OLLAMA_API_KEY`) di `config/ai.php` → `providers.*.api_key`, karena halaman mengelola beberapa konfigurasi berbeda provider. Kolom `api_key` dihapus dari `ai_models` dan `ai_settings` lewat migrasi baru `2026_12_01_000001_drop_api_key_from_ai_tables` (bukan dengan mengubah migrasi T1 yang mungkin sudah dijalankan pemilik). Cast `encrypted`/`hidden` untuk `api_key` dihapus dari `AiModel` dan `AiSetting`. Halaman tidak punya input key; hanya menampilkan nama variabel + status Terisi/Belum diisi. Test connection memakai key `.env` provider terpilih; bila kosong, 422 `API Key belum diisi di file .env ({VAR}).` `AiNotConfiguredException::missingApiKey()` kini menerima provider dan menyebut variabelnya. Pesan `AI_AUTH_ERROR`/`AI_QUOTA_EXCEEDED` kini mengarah ke file `.env` (bukan AI Settings). Hal ini menggantikan G19 butir "tulis ke `ai_models`" untuk key; G19 (`save()` tidak dibuat) tetap. Data lama: bila ada key tersimpan di DB pada lingkungan yang sudah ber-data, pindahkan manual ke `.env` **sebelum** `migrate` (kolom dihapus tanpa menyalin). |
+| G26 | V8 / 04.1a, 04.3, 04.7 | (1) Variabel baru: `AI_ENABLED` (default `true`), `AI_PROVIDER` (default `openai`), `AI_MODEL`, `AI_BASE_URL`, `AI_TEMPERATURE`, `AI_MAX_TOKENS`, `AI_TIMEOUT`, `AI_TOP_P`, `AI_REASONING_EFFORT`, `AI_PRESENCE_PENALTY`, `AI_FREQUENCY_PENALTY`, `AI_RESPONSE_FORMAT`; nama-nama ini dipilih agen. Hanya key milik provider aktif yang dipakai. (2) `AI_PROVIDER` tak dikenal → `AiNotConfiguredException::invalidProvider()` (bukan jatuh diam-diam ke OpenAI). (3) Tabel `ai_models`/`ai_settings` dihapus dari migrasi T1 (`..._000003`), model `AiModel`/`AiSetting` dihapus. `ai_logs.ai_model_id` (FK) diganti dua kolom string `provider` dan `model` (migrasi `..._000005`, model `AiLog` tanpa relasi `aiModel`). Migrasi T1 diedit langsung (bukan migrasi baru) sehingga DB yang sudah ter-migrasi perlu `php artisan migrate:fresh --seed` (hanya dev/lokal). (4) `testConnection`, `AiConnectionTestResult`, controller, form request, view, rute, dan tes halaman dihapus (dead code tanpa halaman). Enum `AiConnectionStatus` dibiarkan (milik T1, dicek `EnumValuesTest`) tetapi tidak dipakai; pemilik boleh menghapusnya bersama tesnya. (5) Izin `manage models` tetap di `RolePermissionSeeder` agar jumlah 20 izin dan `PermissionTest` tidak berubah; tidak dipakai rute mana pun. (6) T7 dan T10 dirujuk ulang: `AiLog.provider/model` diisi dari `config('ai.provider')`/`getModel()`; dashboard memakai `AiConfigurationService` dan mengelompokkan `model_usage` per `ai_logs.provider + model`. (7) Konfigurasi dibaca langsung dari `config()` (tanpa memo/scoped); worker antrean memakai nilai saat dimulai, jadi ubah `.env` → `config:clear` → restart worker. |

@@ -1,4 +1,22 @@
-# 02 — Kerangka Antarmuka (layout, sidebar, navbar, responsif)
+# T4 — Kerangka Antarmuka: Spesifikasi (spec)
+
+| | |
+|---|---|
+| **Tugas** | T4 |
+| **Prasyarat (harus selesai dulu)** | T0, T2 (login, peran, izin, controller pengguna/profil) |
+| **Rujukan silang (bagian di folder lain)** | 09.2 (peta izin → menu), 09.1 (login/logout), 08.3–08.7 di T6 (halaman isi yang memakai kerangka) |
+| **Cacat terkait ** | — |
+
+> **Revisi pemilik (V9):** T4 yang dulu "Integrasi Gmail" diganti. Sistem tidak menghubungkan Gmail; percakapan diambil langsung dari API GHL (T5). T4 kini membangun kerangka tampilan.
+
+## Lingkup (yang dibangun)
+`layouts/app` (head + viewport, struktur layout, flash, overlay), `partials/navbar` (jam lokal + tombol mode gelap/terang), `partials/sidebar` (menu per izin; Conversations adalah menu, bukan judul grup; **Eskalasi** adalah menu induk (Kasus Eskalasi, Template Eskalasi); Dashboard hanya untuk Admin; melewati rute yang belum ada), logo bulat `logo-profil.jpg` di panel, kerangka halaman Conversations tiga kolom (`InboxController`, `inbox/index`), `public/css/app.css` (kelas pengganti Sneat + media query responsif), skrip kerangka `public/js/app-shell.js` (toggle sidebar, panel geser, tooltip, submenu; vanilla), `public/js/app-clock.js` (jam lokal), `public/js/app-theme.js` (mode gelap/terang) dan `public/js/confirm-forms.js` (konfirmasi hapus SweetAlert2), CDN Bootstrap 5.3 + Boxicons + Chart.js + SweetAlert2, halaman Dashboard sementara, Pengguna (`users/*`), dan Profil (`profile/index`) memakai kerangka ini, halaman galat `errors/*`.
+
+
+## Spesifikasi rinci
+
+> Bagian di bawah adalah isi spesifikasi bernomor yang sudah direvisi selama eksekusi. Nomor bagian dipertahankan karena dirujuk berkas lain.
+
 
 > SDD 0.1 · Bagian ini **menggantikan** spesifikasi integrasi Gmail yang dulu menjadi T4 (revisi pemilik V9: sistem tidak menghubungkan Gmail; percakapan diambil langsung dari API GHL, lihat 03). Isinya dipindahkan dari `T6-inbox-antarmuka/08` (8.1, 8.1a, sidebar di 8.2) dan dilengkapi kontrak layout, navbar, sidebar, dan **responsif**.
 >
@@ -150,20 +168,6 @@ Halaman 403/404/419/500 memakai tampilan sederhana yang konsisten dengan kerangk
 
 `<html lang="id">`; landmark `<aside>`, `<nav>`, `<main>`; tautan lompat "Lewati ke konten" (`visually-hidden-focusable`) sebelum sidebar; kontras teks memenuhi WCAG AA pada warna tema; semua tombol ikon punya `aria-label`; menu dapat dioperasikan dengan keyboard (Tab/Enter/Esc).
 
-## 2.9 Kriteria penerimaan (kerangka antarmuka)
-
-1. Halaman setelah login memakai `layouts.app` dengan `<meta name="viewport">` dan struktur 2.3 (sidebar, navbar, `main`, overlay, flash).
-2. Menu sidebar menampilkan hanya grup/item yang diizinkan; **Conversations adalah menu tanpa judul grup** dan membuka halaman tiga kolom (daftar customer, percakapan, detail profil); developer melihat grup administrasi, agent tidak; grup kosong tidak dirender; item dengan rute yang belum ada dilewati tanpa galat; tanpa izin → 403 (butir 8 lama di 08.12).
-3. Navbar menampilkan nama pengguna dan label peran (`Admin`/`Agent`), tautan Profil, dan Logout yang berfungsi (POST + CSRF) untuk kedua role.
-4. `public/css/app.css` mendefinisikan semua kelas tabel 2.2 dan media query pada `1199.98px` dan `767.98px`; ada aturan `prefers-reduced-motion`.
-5. **Responsif:** pada 1280 px sidebar tetap dan dapat dilipat (tersimpan, pulih tanpa berkedip); pada 1024 px dan 375 px sidebar tersembunyi dan terbuka sebagai panel geser yang menutup lewat latar/Esc/klik menu; pada 320 px tidak ada scroll horizontal halaman; tabel Pengguna menggulir di dalam wadahnya.
-6. `grep -rni sneat resources public` kosong; tidak ada folder `public/sneat`; tidak ada galat konsol karena `bootstrap`/`Swal` tidak terdefinisi.
-7. Logo bulat `logo-profil.jpg` tampil di panel sidebar. Halaman Conversations (kerangka) memuat tiga panel dan tertutup untuk pengguna tanpa izin `inbox`.
-8. Halaman Pengguna dan Profil dapat dipakai dengan kerangka ini (CRUD pengguna dan ganti password berfungsi seperti kriteria 09.6).
-9. (V71) Menu **Eskalasi** adalah satu tautan tanpa dropdown ke konfigurasi template (`escalations.types.index`), tersembunyi bagi agent; menu aktif di halaman itu; daftar kasus dibuka dari Daftar Eskalasi di sidebar Conversations.
-10. Navbar menampilkan **jam lokal** perangkat (zona waktu perangkat, tiap detik, berhenti saat tab tersembunyi, tanpa permintaan ke server) dan **tombol mode gelap/terang** yang menyimpan pilihan di `localStorage.theme`, diterapkan sebelum render pertama (tanpa berkedip), dan mengikuti `prefers-color-scheme` bila belum ada pilihan.
-11. **Agent langsung ke Conversations** setelah login; menu dan halaman Dashboard tidak tersedia untuk agent (`/dashboard` dialihkan); Admin tetap ke Dashboard.
-
 ## 2.10 Jam lokal dan mode gelap/terang (navbar)
 
 **Jam lokal** (`#app-clock`, `public/js/app-clock.js`):
@@ -185,3 +189,21 @@ Halaman 403/404/419/500 memakai tampilan sederhana yang konsisten dengan kerangk
 - Setelah login sukses, pengguna **langsung** diarahkan ke halaman tujuannya (satu redirect). Pengguna yang sudah login dan membuka `/login` juga dialihkan ke halaman tujuannya. Logo/nama di kepala sidebar menaut ke halaman tujuan.
 - **Dashboard disembunyikan dari agent**: tanpa menu Dashboard, dan `GET /dashboard` oleh pengguna yang halaman tujuannya bukan dashboard dialihkan ke halaman tujuannya (bukan 403). `GET /` tetap dialihkan ke `/dashboard` (lalu ke halaman tujuan bagi agent).
 
+
+## Kriteria penerimaan
+
+Dipindah ke `acceptance_criteria.md` di folder ini.
+
+## Celah dan asumsi selama eksekusi
+
+| # | Bagian | Celah / asumsi / keputusan |
+|---|---|---|
+| G27 | 02.5, 02.7 | (1) Sidebar dibangun dari satu array menu; item dirender hanya bila izin terpenuhi **dan** `Route::has(nama)`, sehingga kerangka berfungsi sebelum T6/T8/T9/T10 selesai (nama rute item belum dibangun: `inbox.index`, `escalations.index`, `reports.index`, rute AI Center/Workflows dll. ditentukan di tugas pemiliknya). (2) T4 juga membangun halaman yang controller-nya sudah ada dari T2 dan sebelumnya ditunda ke T6 (G13): Dashboard sementara, `users/index`, `users/form`, `profile/index` (menambah rute `GET /profil`), dan `errors/*`. (3) Breakpoint, lebar panel (`min(280px,85vw)`), target sentuh 44 px, dan aturan `100dvh` adalah nilai acuan agen; teks sidebar/navbar Indonesia; label peran `Admin`/`Agent` mengikuti V2. (4) Perilaku JS responsif tidak diuji Pest; diperiksa manual pada 1280/1024/375/320 px. |
+| G30 | 02.5 | Nama rute item sidebar untuk tugas berikutnya ditentukan agen dan **harus dipakai atau disesuaikan** oleh T6/T8/T9/T10: `inbox.index`, `escalations.index`, `reports.index`, `ai-center.knowledge-bases.index`, `ai-center.reply-templates.index`, `ai-center.instructions.index`, `ai-center.workflows.index`, `ai-center.escalation-types.index`, `ai-center.template-variables.index`, `ai-center.logs.index`. Bila tugas itu memakai nama lain, ubah array di `partials/sidebar.blade.php` (satu tempat); item muncul otomatis saat rutenya ada. |
+| G31 | 02.2 | Skrip dipecah dua: `public/js/app-shell.js` (kerangka) dan `public/js/confirm-forms.js` (konfirmasi hapus `form[data-confirm]`). Status "terbuka/tertutup" sidebar sebagai `layout-menu-open` pada `<html>`; `aria-expanded` mengikuti keadaan sidebar (desktop: terbuka = tidak terlipat). Tooltip item menu hanya aktif saat sidebar terlipat dan tidak sedang di-hover. |
+| G32 | 02.7 | `DashboardController` tidak diubah (hanya view). Halaman Pengguna (`users/index`, `users/form`) menggantikan `users/create` dan `users/edit` yang tak pernah dibuat (G13 selesai); `UserController@create/edit` kini memakai `users.form`. Rute `GET /profil` (`profil.index`) dan `ProfilController@index` ditambahkan. Halaman galat 403/404/419/500 berdiri sendiri (`errors/layout`), tidak memakai `layouts.app` agar tetap tampil untuk tamu. |
+| G33 | 02.5, 02.7, 08.3 | (1) Tiga menu utama (Dashboard, Conversations, Escalations) kini di bagian atas **tanpa judul grup**; judul "Conversations" dihapus. Label menu "Inbox GHL" diganti "Conversations". (2) Agar menu terlihat sekarang, T4 membuat **bingkai statis** halaman Conversations: `GET /inbox` (`inbox.index`, `permission:inbox`), `InboxController@index`, view `inbox/index` dengan tiga panel kosong (id `conversationListPanel`, `threadPanel`, `infoPanel` mengikuti 08.3); T6 menggantikan isinya. (3) Responsif bingkai: ≥1200 px tiga kolom (320 px |
+| G34 | 02.5, 02.7 | (1) "Template eskalasi" ditafsirkan sebagai halaman **"Kelola Kasus & Template"** (tipe eskalasi + template teks WhatsApp/spreadsheet + template email, 07.1). Menu **Eskalasi** (induk, dapat dilipat) berisi **Kasus Eskalasi** (`escalations.index`, `manage escalations`) dan **Template Eskalasi** (`escalations.types.index`, `GET /escalations/types`, wajib `manage escalations` **dan** `manage ai center`, jadi hanya Admin). Item lama "Escalations" dan "Escalation Types" (grup Automation) dihapus dari sidebar. (2) Keduanya hanya **kerangka kosong** di T4 (`EscalationCaseController@index`, `EscalationTypeController@index`); isi dikerjakan T9. (3) Bila T9 ingin tipe/template juga bisa dikelola dari AI Center (jalur UI kedua, D3), itu keputusan T9. |
+| G35 | 02.10 | Jam memakai **waktu perangkat** (zona waktu browser), bukan zona server atau `Asia/Jakarta`; format 24 jam `HH:mm:ss` + tanggal singkat id-ID; berhenti saat tab tersembunyi. Tema: `data-bs-theme` pada `<html>`, pilihan di `localStorage.theme`, default mengikuti `prefers-color-scheme`; hanya halaman setelah login (login dan halaman galat tetap terang). Warna tema gelap (`#2b2c40`, `#232333`, dst.) nilai acuan agen. |
+| G36 | 09.1, 02.11 | Halaman tujuan: `User::homeRoute()` = `dashboard` untuk role `developer`; `inbox.index` untuk pengguna ber-izin `inbox` (agent); selain itu `dashboard` (pengguna tanpa peran tetap bisa membuka dashboard sementara). `GET /dashboard` oleh non-Admin dialihkan (302) ke halaman tujuannya, bukan 403. `GET /` tetap → `/dashboard` (agent: dua redirect). `redirectUsersTo` (halaman tamu) memakai halaman tujuan peran. Menu Dashboard hanya untuk role `developer`. |
+| G46 | 02.7 | `InboxController` T4 (bingkai) diganti implementasi sebenarnya; rute `inbox.*` kini grup `permission:inbox` + `nostore.json`. Kerangka panel T4 dipertahankan (`#inboxApp`, `#conversationListPanel`, `#threadPanel`, `#infoPanel`, `#aiPanelBody`); CSS < 1200 px berubah dari menumpuk menjadi **satu panel per layar** (`data-view`). `Paginator::useBootstrapFive()` dipasang di `AppServiceProvider` (paginasi filter lokal). |

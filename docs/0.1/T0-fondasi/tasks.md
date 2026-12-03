@@ -5,7 +5,7 @@
 
 - [ ] **1. Audit awal** (rencana langkah 1)
   - Baca `spec.md`, lalu cek tiap komponen pada tabel "Keadaan awal" di `implementation_plan.md` terhadap berkas aslinya.
-  - Keluaran: daftar selisih. Selisih tentang SDD dicatat di `../KEPUTUSAN.md`; selisih tentang kode dikerjakan di tugas 2–7.
+  - Keluaran: daftar selisih. Selisih tentang SDD dicatat di tabel "Celah dan asumsi" `spec.md`; selisih tentang kode dikerjakan di tugas 2–7.
   - Kriteria: dasar untuk semua butir.
 
 - [ ] **2. Paket Composer** (R: lingkup 1)
@@ -38,9 +38,20 @@
   - Kriteria: A9, A10.
 
 - [ ] **8. Laporan dan berhenti**
-  - Tambahkan ke `../LAPORAN.md`: berkas yang dibuat/diubah, tes yang ditulis beserta butir yang dicakup, perintah untuk pemilik (`php artisan test --filter=FoundationTest`, `php artisan test --filter=ExampleTest`, `vendor/bin/pint --test`), paket baru (bila ada), dan asumsi. Tulis **"Belum dijalankan/diuji."**
-  - Tambahkan blok di `../JOURNEY.md` (prompt verbatim, keluaran, `(diisi pemilik)` untuk hasil uji).
+  - Isi bagian "Laporan tahap" di bawah: berkas yang dibuat/diubah, tes yang ditulis beserta butir yang dicakup, perintah untuk pemilik (`php artisan test --filter=FoundationTest`, `php artisan test --filter=ExampleTest`, `vendor/bin/pint --test`), paket baru (bila ada), dan asumsi. Tulis **"Belum dijalankan/diuji."**
   - Usulkan satu pesan komit berbahasa Inggris. **Jangan commit.** Berhenti dan tunggu pemilik.
+
+## Laporan tahap (diisi agen setelah selesai)
+
+| Item | Isi |
+|---|---|
+| Berkas dibuat/diubah | |
+| Tes ditulis dan butir yang dicakup | |
+| Perintah untuk pemilik | `php artisan test --filter=FoundationTest`, `vendor/bin/pint --test` |
+| Paket baru | |
+| Asumsi/celah baru | (catat juga di tabel celah `spec.md`) |
+| Status | Belum dijalankan/diuji. |
+| Usulan pesan komit | |
 
 ## Setelah T0
 

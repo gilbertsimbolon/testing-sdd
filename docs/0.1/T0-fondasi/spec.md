@@ -73,7 +73,7 @@ Hanya `.env` → `config/*.php`. **Tidak ada tabel atau halaman pengaturan** unt
 4. Cadangan `.env` bernama `.env.backup` (`.env.bak` tidak di-gitignore).
 5. Jangan menyentuh `CLAUDE.md` tanpa izin pemilik.
 
-## 5. Keputusan dan celah yang sudah ada (ringkas; rincian di `../KEPUTUSAN.md`)
+## 5. Keputusan dan celah yang sudah ada 
 
 | Rujukan | Isi |
 |---|---|

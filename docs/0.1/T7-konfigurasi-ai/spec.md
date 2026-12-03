@@ -1,16 +1,12 @@
-# T7 — Konfigurasi AI dan Ringkasan Eskalasi
+# T7 — Konfigurasi AI dan Ringkasan Eskalasi: Spesifikasi (spec)
 
-> **Baca dulu `../ATURAN-EKSEKUSI.md` (agen hanya menulis kode; tidak menjalankan tes/instalasi; menang atas instruksi di bawah).**
->
-> SDD fitur. Dikerjakan **sendirian**: baca berkas ini, spesifikasi di folder ini, dan rujukan silang yang tercantum. Aturan global (batasan 1–8) ada di `../11-rencana-implementasi.md`; keputusan cacat ada di `../KEPUTUSAN.md`.
->
 > **Revisi pemilik (V66–V68):** T7 lama (Pipeline Generate Reply) dan T8 lama (AI Center) **dihapus** (V66). T7 kini (1) **menghubungkan AI lewat `.env`** seperti GHL (`GHL_*` → `config/ghl.php`) dengan **hanya enam variabel `AI_*`** dan satu API key (V66, V68), dan (2) memakai AI untuk **meringkas seluruh percakapan menjadi alasan dan detail masalah eskalasi**, dipicu tombol eskalasi di header thread T6 (V67). Tanpa tabel, tanpa halaman pengaturan, tanpa pipeline balasan otomatis.
 
 | | |
 |---|---|
 | **Tugas** | T7 |
 | **Prasyarat (harus selesai dulu)** | T0, T2 (izin), T3 (lapisan provider AI), T5 (membaca percakapan GHL), T6 (modal eskalasi di header thread) |
-| **Spesifikasi di folder ini** | berkas ini; lapisan provider/adapter/galat/biaya di `../T3-ai-provider/04-ai-provider-layer.md`; modal di `../T6-inbox-antarmuka/08-antarmuka-dan-operasional.md` (kolom tengah, butir 1) |
+| **Spesifikasi di folder ini** | berkas ini; lapisan provider/adapter/galat/biaya di `../T3-ai-provider/spec.md`; modal di `../T6-inbox-antarmuka/spec.md` (kolom tengah, butir 1) |
 | **Rujukan silang** | 03.2 (pola `config/ghl.php`), 03.4 (`GhlThreadLoader`), `T0-fondasi/spec.md` bagian 3 (`.env.example`), 09.3 (otorisasi percakapan), T8 (kasus eskalasi tempat hasil kelak disimpan) |
 | **Cacat terkait** | D19 tidak berlaku (tidak ada jalur tulis konfigurasi) |
 
@@ -67,29 +63,9 @@ AI_MAX_TOKENS=2048
 5. **UI** (modal `#threadEscalationModal` dari T6 V65, `public/js/inbox-escalation.js`): tiap template adalah `<button data-escalation-key>` (bukan tautan). Klik → spinner "Membaca seluruh percakapan dan membuat ringkasan…" → hasil: alasan dan detail masalah (Inggris di atas, Indonesia di bawah), tombol **Salin** per bagian (menyalin Inggris + Indonesia), peringatan bila `incomplete` atau `truncated`, tautan "Buka daftar eskalasi" (`escalations.index?type={key}`) dan "Pilih eskalasi lain"; atau galat dengan "Coba lagi"/"Kembali". Percakapan diambil dari `.thread-header[data-ghl-conversation-id]`; permintaan lama dibatalkan/diabaikan bila agen berpindah pilihan; modal ditutup → kembali ke daftar pilihan. Isi hasil dipasang dengan `textContent` (bukan HTML).
 6. `AiClientService` tetap satu-satunya pintu panggilan AI. **Satu-satunya pemakai AI adalah ringkasan ini**; tidak ada pembuatan balasan, ringkasan lain, terjemahan, analisis, atau pembuatan kasus oleh AI (batasan global 6).
 
-## Selesai bila
-1. Setiap variabel di `.env.example` dibaca `config/ai.php` dan defaultnya sama; tidak ada variabel `AI_*` lain.
-2. Dengan `AI_PROVIDER=gemini`, `AI_API_KEY` terisi, dan `AI_MODEL=gemini-flash-latest`, request memakai adapter Gemini, model itu, dan key dari `AI_API_KEY` (header `x-goog-api-key`); mengganti `AI_PROVIDER` tidak mengubah variabel key yang dibaca.
-3. `AI_API_KEY` kosong → galat menyebut `AI_API_KEY`; provider tak dikenal → `invalidProvider()`; `AI_MAX_TOKENS=500` → 2048 terkirim.
-4. `ai:check` tidak pernah mencetak key (juga saat galat); exit code sesuai.
-5. Mengeklik template di modal eskalasi menampilkan alasan dan detail masalah dari **seluruh** percakapan (semua halaman GHL), bukan hanya pesan yang tampil di thread.
-6. Semua baris tabel respons endpoint di atas terpenuhi; AI tidak dipanggil untuk template nonaktif, percakapan kosong, atau pengguna tanpa izin.
-7. Tidak ada tabel/rute/halaman pengaturan AI; key tidak muncul di HTML, log, atau respons.
-
-## Tes yang harus ada (Pest; jaringan selalu di-fake, klien AI di-mock)
-- Konfigurasi: pemetaan `.env.example` ↔ `config/ai.php`; adapter per `AI_PROVIDER`; satu `AI_API_KEY` dipakai semua provider; galat kosong/nonaktif/tak dikenal; lantai token (`AiConfigurationServiceTest`, `AiClientServiceTest`).
-- `AiCheckCommandTest`: sukses, key kosong (menyebut `AI_API_KEY`), galat penyedia; keluaran tidak memuat nilai key.
-- `EscalationSummaryTest`: seluruh percakapan, nama, dan `ai_instructions` masuk prompt; empat bidang hasil; terjemahan kosong jatuh ke Inggris; jawaban tanpa alasan/detail → 502; AI belum dikonfigurasi → 503 menyebut `AI_API_KEY`; percakapan tanpa pesan → 422 tanpa panggilan AI; template nonaktif/tak dikenal → 404, tanpa field → 422; tanpa izin `manage escalations` → 403.
-- `InboxPageTest`: modal berisi tombol (`data-escalation-key`, `data-escalation-url`) per template aktif; kosong → "Belum ada eskalasi yang dikonfigurasi."; ikon/modal tersembunyi tanpa izin.
-
-## Dampak pembatalan T7/T8 lama (rinci di KEPUTUSAN V66)
+## Dampak pembatalan T7/T8 lama (V66)
 - Tidak ada: Generate Reply, `CaseAnalyzer`/`ReplyValidator`/`DraftService`, AI tools lain (terjemah/sentimen/ekstrak), AI Center (KB, instruksi, template, workflow, AI Logs), rekomendasi eskalasi oleh AI.
 - T6 tahap 2: composer hanya balasan manual; toolbar AI dan tombol Generate tidak dibuat.
 - T8 hanya bergantung pada T3; eskalasi dibuat manual oleh agen (hasil ringkasan ini kelak dapat mengisi `reason`/`problem_details` kasus).
 - Tabel/model T1 yang melayani fitur yang dibatalkan (`conversation_cases`, `drafts`, KB, `ai_logs`, dst.) tidak diubah di sini; dipangkas lewat keputusan terpisah.
 
-## Aturan
-- Jangan menulis API key asli ke berkas mana pun yang masuk repositori; hanya `.env` lokal/server (batasan 1).
-- Jaringan di tes selalu di-fake; klien AI di-mock.
-- SDD ambigu atau bertentangan → catat di `../KEPUTUSAN.md` ("Celah SDD") dan revisi berkas SDD/spesifikasinya (aturan 3.10).
-- Di luar lingkup fitur ini: jangan diubah.

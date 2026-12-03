@@ -1,11 +1,54 @@
-# 07 — Eskalasi (tipe, pembuatan teks, kasus, konfirmasi)
+# T8 — Eskalasi: Spesifikasi (spec)
+
+| | |
+|---|---|
+| **Tugas** | T8 |
+| **Prasyarat (harus selesai dulu)** | T2 (izin), T3, T5 (kirim lewat GHL), T6 (modal eskalasi), T7 (ringkasan AI alasan + detail masalah) |
+| **Rujukan silang** | T7 (ringkasan AI → alasan dan detail masalah), T6 (modal eskalasi, 08.3 kolom tengah), 09.3 (otorisasi percakapan), 03 (kirim lewat GHL) |
+| **Cacat terkait** | D4 (kasus dapat dihapus): **tidak ada rute hapus kasus**; D8 (tanpa indeks unik): jaminan lewat kunci baris + pemeriksaan ulang |
+
+> **Revisi pemilik (V69):** nomor T9 menjadi **T8** (T8 lama dihapus, V66). Spesifikasi bagian rinci di bawah ditulis untuk sistem dengan AI Center dan pipeline AI; keduanya dibatalkan. T8 dibangun **bertahap**: tahap 1 di bawah sudah dikerjakan; yang lain **ditunda** sampai pemilik memintanya.
+
+## Kontrak tahap 1 dan revisi (menang atas bagian rinci di bawah)
+
+## Tahap 1 (dibangun)
+0. **Seed** `BillingEscalationSeeder` (V70): template Billing (tim `billing`, prioritas `high`, petunjuk AI refund/cancel/tagihan ganda/sengketa), idempoten per `key`.
+1. **Template eskalasi** (`Escalation`, `/escalations/types`, izin `manage escalations` + `manage ai center`; satu jalur UI saja, menghapus kembaran AI Center D3): CRUD dengan `name` (key = slug unik, akhiran `_1`, `_2`), `description`, **`team`** (wajib, enum `EscalationTeam`), **`priority`** (wajib, enum `EscalationPriority`), `ai_instructions` (petunjuk tambahan untuk ringkasan AI T7), `enabled`. Edit **menggabungkan** ke `configuration` (kunci yang tak dimiliki form tetap). Hapus template tidak menghapus kasus (`escalation_id` → null). Template tanpa tim yang dikenal tidak dapat membuka kasus (422).
+2. **Membuka kasus** — satu-satunya jalur pembuat kasus: `POST /inbox/{conversation}/escalation-confirm` (`inbox.escalation-confirm`, `EscalationConfirmController`, izin `inbox` + `manage escalations`). Isi: `escalation` (key, template harus `enabled`), `reason` (wajib), `problem_details` (wajib), `reason_id`, `problem_details_id`, `product` — biasanya hasil ringkasan T7. **Tim dan prioritas diambil dari template, bukan dari klien.** Nama/email customer dari anchor percakapan. Respons: 200 `{success, case_id, escalation_url}`; 404 template tak ada/nonaktif; 409 `{success:false, message, case_id, escalation_url}` bila masih ada kasus belum selesai untuk (percakapan, tim); 422 template tanpa tim yang dikenal atau field wajib kosong; 502 GHL tak terjangkau; 403 tanpa izin.
+3. **Aturan satu kasus belum selesai per (percakapan, tim)** (`EscalationCaseService::open`): transaksi, baris `conversations` dikunci (`lockForUpdate`) **lebih dulu**, lalu `findUnfinished` diperiksa ulang; `active` = status bukan `resolved`/`closed`; kasus lama tidak pernah diubah oleh pembuatan kasus baru; tidak ada indeks unik (jaminan hanya kunci baris + pemeriksaan; pada sqlite uji `lockForUpdate` tak berefek). Event `created` ("Escalated to {Tim} — {alasan}", meta tim + prioritas).
+4. **Modal eskalasi (T6/T7)**: setelah ringkasan tampil, tombol **"Buat kasus eskalasi"** memanggil endpoint di atas dan menampilkan tautan "Buka kasus" (sukses) atau pesan galat (409 menyertakan tautan ke kasus yang sudah ada).
+5. **Daftar kasus** (`GET /escalations`, `escalations.index`): filter `q` (customer, email, alasan, produk), `status`, `team`, `priority`, `type` (key template); urutan: belum selesai dulu lalu `escalated_at` terbaru; paginate 15; nilai filter tak valid → galat validasi.
+6. **Detail kasus** (`GET /escalations/{id}`, `escalations.show`): customer, produk, waktu dan pembuat, tautan ke Inbox, alasan + detail masalah (Inggris dan Indonesia), resolusi, catatan internal, linimasa (terbaru di atas).
+7. **Aksi kasus** (semua mencatat event pada linimasa): `PUT …/status` (enum + `note` ≤2000; kasus final tidak dapat dibuka kembali → pesan galat, tanpa perubahan), `PUT …/priority`, `POST …/notes` (ditambahkan ke `internal_notes` dengan awalan `[d M Y H:i · nama]`), `POST …/resolve` (`resolution` opsional), `POST …/close`, `POST …/customer-update` (`subject` ≤998 opsional, `body` wajib; membuat `Draft` `provider='escalation'`, dikirim lewat `GhlSendService` pada kanal percakapan; `last_notified_at`; event `customer_update`; GHL menolak → pesan galat dan **tidak** ada event). Status yang sama / prioritas yang sama tidak membuat event.
+8. **Enum**: `EscalationTeam` (`label()`, `strict()` melempar `InvalidArgumentException` untuk nilai kosong/tak dikenal), `EscalationStatus` (`label()`, `isFinal()`, `isActive()`, `badgeClass()`, `activeValues()`), `EscalationPriority` (`label()`, `badgeClass()`). `EscalationCase` meng-cast `team`, `priority`, `status` ke enum.
+
+## Ditunda (tidak dibangun; spesifikasinya di bagian rinci di bawah tidak berlaku sampai diputuskan)
+- `EscalationSetting` (templat default sistem), `detail-json` dan tab, SLA/countdown dan status notifikasi, tahap refund, penugasan (`assigned_to`), nomor receipt berawalan `REC`, kartu hitung per status/tim.
+- **Dibatalkan**: `escalate-dynamic`/`EscalationAiService` (digantikan ringkasan T7), `escalate-precheck` (cukup 409 saat konfirmasi), `ActionExecutor::recordHumanEscalation` dan status eskalasi pada `conversation_cases` (AI/pipeline dibatalkan, V66), jalur AI Center → Escalations (D3), rekomendasi eskalasi oleh AI, penghapusan kasus (D4), dan pengisian `reason_id` oleh AI saat melihat detail.
+
+
+
+## Revisi V71 (menu, daftar kasus dinamis, template teks)
+1. **Menu Eskalasi di sidebar utama = konfigurasi template** (`escalations.types.index`; izin `manage escalations` + `manage ai center`; tidak tampil untuk agent). **Daftar kasus** dibuka dari **Conversations → Daftar Eskalasi** (T6 08.3): satu butir per template `enabled` (dinamis, dengan lencana jumlah kasus belum selesai) → `escalations.index?type={key}` (judul "Kasus Eskalasi: {nama}", tautan kembali ke Conversations; tombol "Template Eskalasi" hanya untuk yang punya `manage ai center`). Halaman konfigurasi tidak lagi punya tautan kembali ke daftar kasus.
+2. **Template teks diatur per template** (bukan hanya petunjuk AI). Form template memuat: nama, deskripsi, tim, prioritas, petunjuk AI, **daftar template teks** (`configuration.templates[] = {name, template}`, bisa ditambah/dihapus, entri tanpa isi dibuang, tanpa nama → "Template Teks"; kosong semua → format bawaan `Escalation::DEFAULT_TEXT_TEMPLATE`) dan **tiga template email** (`in_progress_email_*`, `approved_email_*`, `rejected_email_*`; kosong → `Escalation::DEFAULT_EMAILS`).
+3. **Placeholder** (`EscalationTextRenderer::PLACEHOLDERS`): `{type} {case_name} {customer_name} {customer_email} {product_name} {reason} {reason_id} {problem_details} {problem_details_id} {team} {priority} {agent_name} {date} {case_url}`; boleh juga `[key]`. Nilai kosong → `-`; placeholder tak dikenal dibiarkan. `date` = `d M Y, H:i WIB` (Asia/Jakarta). Data berasal dari kasus (`dataForCase`) atau, sebelum kasus ada, dari ringkasan AI + percakapan (`dataForSummary`, `case_url` = tautan Inbox).
+4. **Dipakai di**: modal eskalasi (respons ringkasan T7 membawa `texts[] = {name, text}`; tampil sebagai "Teks siap salin" dengan tombol Salin), detail kasus (kartu "Teks eskalasi" dengan Salin), dan **email ke customer** dari detail kasus: `POST /escalations/{id}/notify/{in_progress|approved|rejected}` (`escalations.notify`; `subject`/`body` boleh diedit, kosong → template). Efek setelah terkirim lewat GHL: `in_progress` memindahkan kasus `open` → `in_progress`; `approved` → `resolved` (isi email menjadi resolusi); `rejected` → `closed`; semuanya mencatat event `customer_update`. Gagal kirim → pesan galat, tanpa perubahan dan tanpa event.
+5. Tes: `EscalationTextTemplateTest` (renderer, bawaan, render dari kasus, kartu teks, simpan template teks/email, tiga langkah email + efeknya, gagal kirim + langkah tak dikenal, lencana rail), tambahan di `EscalationSummaryTest` (`texts`) dan `AppLayoutTest` (menu, rail, judul daftar).
+
+## Revisi V72 (placeholder dinamis)
+Placeholder tidak lagi daftar tetap: `escalation_placeholders` (`EscalationPlaceholder`, `EscalationPlaceholderRegistry`), dikelola di menu sidebar **Placeholder** (terpisah dari menu Eskalasi/template; `EscalationPlaceholderController`, `escalations.placeholders.*`, `manage ai center`). Sumber: **AI** (AI Instruction masuk prompt T7; nilai kustom disimpan di `placeholder_values`), **Sistem (bukan AI)** (isian: nama agent, customer, tim, prioritas, tanggal, tautan, dst.), **Teks / format** (mis. signature `Salam hangat,\n{agent_name}`). `Format` membungkus nilai dengan `{value}`. Placeholder bawaan tidak dapat dihapus; kunci dan sumbernya terkunci. `EscalationTextRenderer::values()` menyusun nilai akhir; `PLACEHOLDERS` dihapus. Tes: `EscalationPlaceholderTest`.
+
+## Spesifikasi rinci (rujukan; bagian yang ditunda atau dibatalkan tidak berlaku)
+
+> Isi bagian rinci di bawah lama, ditulis untuk sistem dengan AI Center dan pipeline AI. Yang berlaku hanya yang tidak bertentangan dengan kontrak tahap 1 di atas.
+
 
 > SDD 0.1 · Diaudit dari: `app/Http/Controllers/{EscalationCaseController,AiCenter/AiCenterEscalationController}.php`,
 > `app/Services/Escalation/*`, `app/Models/{EscalationCase,EscalationCaseEvent,EscalationSetting,AiCenter/Escalation}.php`,
 > `app/Enums/Escalation/*`, `app/Enums/AiCenter/{EscalationOutputFormat,EscalationTarget,MessageScope}.php`, `app/Support/EscalationOutputRenderer.php`,
 > `app/Exceptions/Escalation/UnfinishedEscalationExists.php`, migrasi `escalations`, `escalation_cases*`, `escalation_settings`, `routes/web.php`.
 
-> **Revisi V69:** sebagian besar isi berkas ini ditunda atau dibatalkan; yang berlaku untuk tahap 1 ada di `SDD.md`. Bagian 7.2 (`escalate-dynamic`), `recordHumanEscalation` di 7.3, dan jalur AI Center di 7.1 **dibatalkan** (V66); email otomatis, teks WhatsApp/spreadsheet, `detail-json`, SLA, tahap refund, dan penugasan **ditunda**.
+> **Revisi V69:** sebagian besar isi berkas ini ditunda atau dibatalkan; yang berlaku untuk tahap 1 ada di `spec.md`. Bagian 7.2 (`escalate-dynamic`), `recordHumanEscalation` di 7.3, dan jalur AI Center di 7.1 **dibatalkan** (V66); email otomatis, teks WhatsApp/spreadsheet, `detail-json`, SLA, tahap refund, dan penugasan **ditunda**.
 
 Tiga konsep **berbeda** yang berbagi kata "escalate" dan **tidak boleh digabung**:
 
@@ -232,14 +275,13 @@ Nilai kosong ditampilkan `-`.
 
 ---
 
-## 7.6 Kriteria penerimaan (eskalasi)
 
-1. `POST /inbox/{c}/escalate-dynamic` tidak membuat baris `escalation_cases` dan tidak mengubah `conversation_cases.escalation_status`.
-2. `escalate-confirm` untuk tipe bertim `billing` membuat satu `escalation_cases` (`status=open`, `team=billing`, `priority` dari tipe) **dan** `conversation_cases.escalation_status='escalated'`, `escalation_team='Billing'`; bila salah satu gagal, tidak ada yang tersimpan.
-3. `escalate-confirm` kedua untuk percakapan+tim yang sama saat kasus pertama `open/in_progress/waiting_*` → HTTP 409, tidak ada baris baru. Untuk tim lain → berhasil. Setelah kasus pertama `resolved/closed` → berhasil dan kasus lama tidak berubah.
-4. Tipe tanpa `configuration.team` (mis. dibuat dari AI Center → Escalations) → precheck/confirm HTTP 422 dengan `UNKNOWN_TEAM_MESSAGE`; klien yang mengirim `team=other` tidak mengubah tim kasus.
-5. Kasus `resolved` tidak dapat dipindah ke `open` (`DomainException` → flash error pada `PUT …/status`).
-6. Tiap mutasi (status, prioritas, catatan, update, resolve, close, email ke customer) menambah satu event pada linimasa.
-7. `action-approved` mengirim email via kanal percakapan GHL, mencatat `customer_update`, dan menjadikan kasus `resolved`; `action-rejected` menjadikan `closed`; `action-in-progress` mengubah `open → in_progress`.
-8. `receipt_number` yang tersimpan/ditampilkan pada kasus selalu berawalan `REC` (kecuali `-`, kosong, atau berawalan `{`).
-9. Pengguna tanpa `manage escalations` mendapat 403 pada semua rute di atas; pengguna tanpa `manage ai center` mendapat 403 pada `settings` dan `types.*`.
+## Kriteria penerimaan
+
+Dipindah ke `acceptance_criteria.md` di folder ini.
+
+## Celah dan asumsi selama eksekusi
+
+| # | Bagian | Celah / asumsi / keputusan |
+|---|---|---|
+| G34 | 02.5, 02.7 | (1) "Template eskalasi" ditafsirkan sebagai halaman **"Kelola Kasus & Template"** (tipe eskalasi + template teks WhatsApp/spreadsheet + template email, 07.1). Menu **Eskalasi** (induk, dapat dilipat) berisi **Kasus Eskalasi** (`escalations.index`, `manage escalations`) dan **Template Eskalasi** (`escalations.types.index`, `GET /escalations/types`, wajib `manage escalations` **dan** `manage ai center`, jadi hanya Admin). Item lama "Escalations" dan "Escalation Types" (grup Automation) dihapus dari sidebar. (2) Keduanya hanya **kerangka kosong** di T4 (`EscalationCaseController@index`, `EscalationTypeController@index`); isi dikerjakan T9. (3) Bila T9 ingin tipe/template juga bisa dikelola dari AI Center (jalur UI kedua, D3), itu keputusan T9. |

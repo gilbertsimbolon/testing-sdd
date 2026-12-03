@@ -1,4 +1,26 @@
-# 09 — Autentikasi, Peran, Izin, Keamanan
+# T2 — Autentikasi, Peran, Izin: Spesifikasi (spec)
+
+| | |
+|---|---|
+| **Tugas** | T2 |
+| **Prasyarat (harus selesai dulu)** | T0, T1 |
+| **Rujukan silang (bagian di folder lain)** | 02 di T4 (layout/sidebar tempat menu), 01.1 (tabel pengguna & izin) |
+| **Cacat terkait ** | D1 (view `lupa-password`), D9 (UserSeeder), D10 (throttle & kedaluwarsa token), D4 (izin `manage escalations` dipakai agent) |
+
+> **Revisi V11:** agent yang login langsung ke Conversations dan tidak melihat Dashboard (T4 02.11); Admin tetap ke Dashboard.
+> **Revisi (disetujui pemilik):** `GET /` → `/dashboard`; dashboard sementara dengan teks per role + tombol Logout; seeder hanya `administrator@katalis.app` dan `agent@katalis.app` (password `password`); halaman tamu bergaya dengan logo `public/img/logo.png` dan judul dari `APP_NAME`; keputusan D1 reproduksi, D9 dan D10 diperbaiki. Rincian di 09.1, 09.4, 09.6. View `users/*` dan form profil dibuat di T6.
+
+Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta rute→izin (9.2), `Gate::before` (`manage everything`), `UserController` + `StoreUserRequest`/`UpdateUserRequest` (9.3), akun bawaan seeder (9.4), aturan rahasia (9.5). Manajemen pengguna dibangun di sini, bukan di T10.
+
+## Lingkup (yang dibangun)
+
+Login/logout/profil/reset password (9.1), `RolePermissionSeeder` dan peta rute→izin (9.2), `Gate::before` (`manage everything`), `UserController` + `StoreUserRequest`/`UpdateUserRequest` (9.3), akun bawaan seeder (9.4), aturan rahasia (9.5). Manajemen pengguna dibangun di sini, bukan di T10.
+
+
+## Spesifikasi rinci
+
+> Bagian di bawah adalah isi spesifikasi bernomor yang sudah direvisi selama eksekusi. Nomor bagian dipertahankan karena dirujuk berkas lain.
+
 
 > SDD 0.1 · Diaudit dari: `routes/web.php`, `bootstrap/app.php`, `app/Providers/AppServiceProvider.php`, `app/Models/User.php`, `app/Http/Controllers/{Auth/*,UserController,ProfilController}.php`,
 > `app/Http/Requests/*`, `app/Http/Middleware/*`, `database/seeders/{RolePermissionSeeder,UserSeeder}.php`, `config/{auth,session,permission}.php`.
@@ -80,15 +102,20 @@ Alias middleware (`bootstrap/app.php`): `admin` → `App\Http\Middleware\EnsureU
 
 AI Logs dan `SecretRedactor` dibatalkan bersama AI Center (V66); API key AI hanya di `.env` (T7) dan tidak pernah dirender/dilog.
 
-## 9.6 Kriteria penerimaan (autentikasi & izin)
 
-1. Pengguna `agent` login mendapat 403 pada `/ai-center/*`, `/users`, dan `POST /escalations/types`; dapat membuka `/inbox`, `/escalations`, `/reports`.
-2. Pengguna `developer` lolos semua rute (termasuk bila izin tertentu dihapus dari role, karena `manage everything` + `Gate::before`).
-3. Developer tidak dapat menghapus akunnya sendiri; email pengguna unik.
-4. Login gagal menampilkan tepat pesan `Email atau password yang Anda masukkan salah.` dan mempertahankan input email.
-5. Reset password dengan token salah/tidak ada/kedaluwarsa (>60 menit) gagal dengan pesan Indonesia di atas; token dihapus setelah dipakai.
-6. Percakapan GHL tidak dibatasi per pengguna: semua pengguna ber-izin `inbox` dapat membukanya; tanpa izin → 403. *(Diuji di T6: butuh `AuthorizesConversationAccess`.)*
-7. Membuka `/` sebagai tamu menampilkan halaman login; login sebagai developer/agent menampilkan "Anda berhasil login sebagai Admin"/"…Agent"; tombol Logout mengembalikan ke login; judul kartu login mengikuti `APP_NAME`; `db:seed` hanya membuat `administrator@katalis.app` dan `agent@katalis.app` (password `password`).
-8. Login dibatasi 5 kegagalan/menit per email+IP.
+## Kriteria penerimaan
 
-> **Pembagian tahap:** T2 membangun rute auth, profil, `users`, dan `dashboard` sementara. Rute/izin area lain (`/ai-center`, `/inbox`, `/escalations`, `/reports`) dipasang oleh tahap masing-masing; di T2 butir 1–2 diuji dengan rute uji (*probe*) bermiddleware yang sama. View `users/*` dan form profil memakai `layouts/app` sehingga dibuat di T6.
+Dipindah ke `acceptance_criteria.md` di folder ini.
+
+## Celah dan asumsi selama eksekusi
+
+| # | Bagian | Celah / asumsi / keputusan |
+|---|---|---|
+| G13 | spec T2 | View `users/*` dan form profil memakai `layouts/app` yang dibangun di T6. Di T2 hanya view tamu (`layouts/guest`, `auth/login`, `auth/lupa-password`, `auth/reset-password`) yang dibuat. `UserController@index/create/edit` merujuk view yang baru ada di T6 (tes T2 hanya mencakup `store/update/destroy`). |
+| G14 | 09.2 / 09.6 | Peta rute→izin mencakup rute fitur lain (`/ai-center`, `/settings/*`, `/inbox`, `/escalations`, `/reports`) yang belum ada. T2 hanya membangun rute auth, profil, `users`, dan `dashboard`; tes 09.6 #1–#2 memakai rute *probe* bermiddleware yang sama. Butir 09.6 #6 (Gmail antar-pengguna → 403) membutuhkan `AuthorizesConversationAccess` (T6) dan rute Gmail (T4); ditunda. |
+| G15 | 09.1 | Redirect login memakai rute `dashboard` yang baru dibangun di T10; T2 membuat `DashboardController` placeholder (menampilkan "Anda berhasil login sebagai Admin/Agent" menurut role, lihat V2) agar login berfungsi. T10 menggantinya. |
+| G16 | 09.1 | Nama rute tidak ditentukan selain `login.index`/`dashboard`; dipilih `login.store`, `logout`, `lupa-password.{index,store}`, `reset-password.{index,store}`, `profil.{update,password}`, `users.*`. `bootstrap/app.php` (berkas T0) ditambah `redirectGuestsTo(login.index)` dan `redirectUsersTo(dashboard)`. Kunci flash diasumsikan `success`. |
+| G17 | D10 | Pesan throttle tidak ditentukan SDD; dipakai "Terlalu banyak percobaan login. Silakan coba lagi dalam {n} detik." (5 percobaan/60 dtk per email+IP). Umur token 60 menit (mengikuti `config/auth.php passwords.users.expire`). |
+| G18 | 09.4 | `DatabaseSeeder` bawaan kerangka (membuat "Test User") diganti: memanggil `RolePermissionSeeder` lalu `UserSeeder` (SDD hanya menyebut `UserSeeder`; urutan ini perlu karena `UserSeeder` memberi peran). |
+| G29 | kode yang sudah dibangun | **sudah dibersihkan.** Semula kode lama masih memuat sisa Gmail yang belum dibersihkan (SDD sudah direvisi, kode belum): `config/gmail.php`; migrasi T1 `..._000001_create_gmail_tables`, kolom `gmail_*` pada `conversations`/`messages`, model `GmailAccount`/`GmailSetting`, relasi `Conversation::gmailAccount`, enum/tes terkait di `tests/Feature/ModelData/*`; izin `manage gmail` di `RolePermissionSeeder` (tetap, 20 izin); variabel `GOOGLE_*`/`GMAIL_*` di `.env.example`; entri jadwal Gmail bila ada. Pembersihan kode dikerjakan atas perintah pemilik; sisa yang sengaja dipertahankan: izin `manage gmail` (jumlah 20 izin) dan probe-nya di `PermissionTest`. |
+| G36 | 09.1, 02.11 | Halaman tujuan: `User::homeRoute()` = `dashboard` untuk role `developer`; `inbox.index` untuk pengguna ber-izin `inbox` (agent); selain itu `dashboard` (pengguna tanpa peran tetap bisa membuka dashboard sementara). `GET /dashboard` oleh non-Admin dialihkan (302) ke halaman tujuannya, bukan 403. `GET /` tetap → `/dashboard` (agent: dua redirect). `redirectUsersTo` (halaman tamu) memakai halaman tujuan peran. Menu Dashboard hanya untuk role `developer`. |

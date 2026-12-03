@@ -19,13 +19,13 @@ Repo `main` sudah memuat sebagian besar T0. Jadi T0 di repo ini adalah **audit l
 
 ## Urutan langkah
 
-1. **Audit** (tugas 1). Bandingkan tiap komponen di atas dengan `spec.md`. Catat selisih ke `../KEPUTUSAN.md` ("Celah SDD") bila SDD yang salah, atau perbaiki kode bila kode yang menyimpang.
+1. **Audit** (tugas 1). Bandingkan tiap komponen di atas dengan `spec.md`. Catat selisih di tabel "Celah dan asumsi" `spec.md` bila SDD yang salah, atau perbaiki kode bila kode yang menyimpang.
 2. **Paket dan konfigurasi** (tugas 2 dan 3). Pastikan `composer.json` sesuai bagian 1 spec (tanpa dompdf/excel). Pastikan `config/ghl.php`, `config/ai.php`, dan `.env.example` sesuai kontrak di bagian 3 spec.
 3. **Bootstrap dan middleware** (tugas 4). Cocokkan `bootstrap/app.php` dan dua middleware dengan R2–R6.
 4. **Keamanan tes** (tugas 5). Pastikan `tests/TestCase.php` memenuhi R7 dan `phpunit.xml` memenuhi R8.
 5. **Tes yang kurang** (tugas 6), ditulis dengan TDD: tulis tes, minta pemilik melihatnya gagal bila perlu, lalu perbaiki kodenya. Tiga tes baru: alias middleware, pengaman jaringan, kunci config.
 6. **Kebersihan** (tugas 7): `.gitignore`, tidak ada rahasia, `grep sneat` kosong.
-7. **Laporan** (tugas 8): `LAPORAN.md` dan `JOURNEY.md`, lalu berhenti.
+7. **Laporan** (tugas 8): bagian "Laporan tahap" di `tasks.md`, lalu berhenti.
 
 ## Keputusan desain
 

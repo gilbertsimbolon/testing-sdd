@@ -33,143 +33,139 @@ Menghubungkan **GoHighLevel (GHL)** dan **AI** dalam satu sistem: agen membaca p
 3. GHL tidak pernah dicerminkan ke database (kecuali anchor percakapan).
 4. Tidak ada jalur AI yang membuat `EscalationCase` atau menandai `escalation_status='escalated'`; eskalasi dibuat manual oleh agen manusia (AI hanya meringkas).
 5. Cadangan `.env` bernama `.env.backup`.
-6. Perubahan perilaku pada register cacat (`KEPUTUSAN.md`, D1–D19) adalah keputusan terpisah; jangan diperbaiki diam-diam.
+6. Perilaku yang sudah diputuskan (tabel "Celah dan asumsi" dan bagian "Keputusan yang mengikat" tiap tahap) tidak diubah diam-diam; perubahan butuh keputusan pemilik.
 
 **Konvensi**
 - UI berbahasa Indonesia; identifier, komentar, dan pesan komit berbahasa Inggris.
 - Ikuti konvensi Laravel dan preset Pint `laravel`; ikuti pola berkas sekitarnya dan `CLAUDE.md`.
 - Tes Pest; `tests/Feature` memakai `RefreshDatabase` dengan sqlite in-memory; tanpa SQL khusus MySQL pada jalur yang diuji.
 - Teks seeder disalin dari sumbernya, bukan ditulis dari ingatan.
-- Bila spesifikasi ambigu atau bertentangan: **berhenti pada butir itu**, kutip bagiannya, catat di `KEPUTUSAN.md` ("Celah SDD"), lalu revisi berkas spesifikasi tahap itu langsung bila keputusannya jelas. Jangan menebak.
+- Bila spesifikasi ambigu atau bertentangan: **berhenti pada butir itu**, kutip bagiannya, catat di tabel "Celah dan asumsi" pada `spec.md` tahap itu, lalu revisi `spec.md` langsung bila keputusannya jelas. Jangan menebak.
 
 ## 3. Format folder tahap
 
-Folder yang sudah memakai format Spec-Driven Development berisi empat berkas:
+Setiap folder tahap `docs/0.1/T<n>-…/` berisi empat berkas (Spec-Driven Development):
 
 | Berkas | Isi | Dibaca agen untuk |
 |---|---|---|
-| `spec.md` | requirement: lingkup, perilaku wajib, kontrak, keputusan | memahami **apa** yang dibangun |
-| `implementation_plan.md` | keadaan awal, urutan langkah, keputusan desain, risiko | memahami **bagaimana** urutannya |
-| `tasks.md` | daftar tugas bercentang | memilih pekerjaan berikutnya |
-| `acceptance_criteria.md` | kriteria terukur + tes + bukti selesai | menulis tes dan menutup tahap |
+| `spec.md` | requirement: lingkup, perilaku wajib, kontrak, keputusan yang berlaku, spesifikasi rinci bernomor, tabel "Celah dan asumsi selama eksekusi" | memahami **apa** yang dibangun |
+| `implementation_plan.md` | keadaan awal repo, keputusan yang mengikat, urutan langkah, risiko | memahami **bagaimana** urutannya |
+| `tasks.md` | tugas bercentang + tabel "Laporan tahap" | memilih pekerjaan berikutnya dan melapor |
+| `acceptance_criteria.md` | kriteria terukur (A = selesai bila, B = kriteria rinci), tes Pest yang harus ada (C), tabel bukti selesai | menulis tes dan menutup tahap |
 
-Folder yang **belum** dimigrasi masih berisi `SDD.md` + berkas spesifikasi bernomor (mis. `01-…`, `09-…`). Untuk folder itu, `SDD.md` berperan sebagai `spec.md` + `tasks.md` + `acceptance_criteria.md` ("Yang dibangun", "Tes yang harus ada", "Selesai bila"), dan agen membuat `implementation_plan.md` sendiri di langkah 2 (lihat bagian 4).
+Spesifikasi rinci bernomor (mis. 01.x, 09.x) tetap ada **di dalam** `spec.md` karena saling dirujuk. Bila bertentangan, urutan prioritas: bagian "Lingkup"/"Kontrak"/"Revisi" di awal `spec.md` → `acceptance_criteria.md` → bagian rinci bernomor. Kode G/V/D (mis. G7, V66, D12) di dalam berkas adalah penanda keputusan lama; isinya sudah ditulis di tempatnya dan tidak perlu dicari di berkas lain.
+
+Repo ini **sudah berisi kode** untuk T0–T8 yang ditulis sebelum format ini. Maka tiap tahap dimulai dengan **audit** (tugas 1 di `tasks.md`): bandingkan kode dengan `spec.md`, tutup celah, jangan menulis ulang yang sudah sesuai.
 
 ## 4. Prosedur satu tahap (urutan skill Superpowers)
 
 Ulangi untuk setiap tahap pada bagian 5. Panggil skill dengan alat Skill; jangan melewati skill proses.
 
-1. **Orientasi** — baca `spec.md`, `implementation_plan.md`, `tasks.md`, `acceptance_criteria.md` folder tahap (atau `SDD.md` + spesifikasinya untuk format lama), rujukan silangnya, dan baris tahap itu di `KEPUTUSAN.md`. Pastikan prasyarat tahap sudah ada di repo; bila belum, **berhenti** dan lapor.
-2. **`superpowers:brainstorming` (mode penegasan, bukan perancangan ulang)** — desain sudah final. Ringkas pemahaman dalam ≤10 baris, sebut celah/ambiguitas (kutip bagiannya). Hanya bila ada celah yang tak bisa diputuskan dari `KEPUTUSAN.md`, tanyakan kepada pemilik; selain itu lanjut.
-3. **`superpowers:writing-plans`** — untuk folder format baru, `implementation_plan.md` + `tasks.md` **adalah** rencananya; jangan buat rencana kedua. Untuk format lama, buat keduanya di folder tahap itu (isi mengikuti T0 sebagai contoh) sebelum menulis kode.
+1. **Orientasi** — baca keempat berkas folder tahap beserta rujukan silangnya. Pastikan prasyarat tahap sudah ada di repo dan "Bukti selesai" tahap sebelumnya terisi; bila belum, **berhenti** dan lapor.
+2. **`superpowers:brainstorming` (mode penegasan, bukan perancangan ulang)** — desain sudah final. Ringkas pemahaman dalam ≤10 baris, sebut celah/ambiguitas (kutip bagiannya). Hanya bila ada celah yang tak bisa diputuskan dari `spec.md`, tanyakan kepada pemilik; selain itu lanjut.
+3. **`superpowers:writing-plans`** — `implementation_plan.md` + `tasks.md` **adalah** rencananya; jangan buat rencana kedua. Perbarui bila audit menemukan selisih.
 4. **`superpowers:executing-plans`** (atau `superpowers:subagent-driven-development` bila tugasnya banyak dan mandiri) — kerjakan `tasks.md` berurutan; centang `[x]` hanya untuk yang benar-benar ditulis dan tambahkan catatan satu baris.
-5. **`superpowers:test-driven-development`** — untuk tiap kriteria di `acceptance_criteria.md`: tulis tes Pest lebih dulu, lalu implementasi minimum. Pada `MODE=tulis-kode-saja` tes ditulis tetapi tidak dijalankan; tandai tes yang dimaksud agar pemilik menjalankannya.
+5. **`superpowers:test-driven-development`** — untuk tiap kriteria di `acceptance_criteria.md`: tulis tes Pest lebih dulu, lalu implementasi minimum. Pada `MODE=tulis-kode-saja` tes ditulis tetapi tidak dijalankan.
 6. **`superpowers:systematic-debugging`** — hanya bila pemilik menempelkan kegagalan atau `MODE=jalankan-tes` menemui kegagalan. Cari akar masalah dulu; laporkan apakah penyebabnya kode, tes, atau spesifikasi.
 7. **`superpowers:verification-before-completion`** — cocokkan setiap butir `acceptance_criteria.md` dengan berkas yang ditulis. `MODE=tulis-kode-saja`: laporkan tiap butir sebagai "ditulis, belum dijalankan" dan beri daftar perintah untuk pemilik. `MODE=jalankan-tes`: jalankan dan tempel keluarannya.
 8. **`superpowers:requesting-code-review`** — bandingkan hasil dengan `spec.md` tahap (bukan hanya gaya). Terapkan temuan yang sah; untuk temuan yang meragukan pakai `superpowers:receiving-code-review`.
-9. **Catat dan laporkan** — tambah entri di `LAPORAN.md` (berkas dibuat/diubah, tes dan butir yang dicakup, perintah untuk pemilik, paket baru, asumsi, pernyataan "Belum dijalankan/diuji" bila berlaku, usulan pesan komit), blok "Langkah" di `JOURNEY.md` (prompt verbatim dari pemilik; kolom hasil uji `(diisi pemilik)`), dan baris keputusan di `KEPUTUSAN.md` bila ada. Perubahan spesifikasi dicatat dengan berkas dan bagiannya.
+9. **Laporkan** — isi tabel "Laporan tahap" di akhir `tasks.md` (berkas dibuat/diubah, tes dan butir yang dicakup, perintah untuk pemilik, paket baru, asumsi, "Belum dijalankan/diuji" bila berlaku, usulan pesan komit). Celah atau keputusan baru ditambahkan ke tabel "Celah dan asumsi" di `spec.md`; perubahan spesifikasi dilakukan langsung di `spec.md`.
 10. **Titik henti** — sesuai `TITIK_HENTI`. Pada `tiap-tahap`: berhenti, ringkas hasil dalam bahasa Indonesia, dan tunggu pemilik. Pemilik menjalankan perintah, mengisi "Bukti selesai" di `acceptance_criteria.md`, lalu berkata "lanjut".
 11. **Penutupan seluruh rangkaian** — setelah tahap terakhir, pakai `superpowers:finishing-a-development-branch`: sajikan opsi (merge/PR/tahan) dan **jangan** merge sendiri.
 
 ## 5. Urutan tahap dan prompt
 
-Kerjakan dari atas ke bawah; mulai tahap berikutnya hanya bila "Bukti selesai" tahap sebelumnya terisi pemilik (atau pemilik berkata "lanjut"). Folder format baru ditandai ✅.
+Kerjakan dari atas ke bawah; mulai tahap berikutnya hanya bila "Bukti selesai" tahap sebelumnya terisi pemilik (atau pemilik berkata "lanjut").
 
-| Tahap | Folder | Format | Prasyarat | Catatan |
-|---|---|---|---|---|
-| T0 | `T0-fondasi/` | ✅ 4 berkas | — | Kerangka dan konfigurasi dasar. |
-| T1 | `T1-model-data/` | lama | T0 | Migrasi, model, enum. |
-| T2 | `T2-autentikasi/` | lama | T1 | Login, peran, izin, pengguna. |
-| T3 | `T3-ai-provider/` | lama | T1 | Lapisan provider AI. |
-| T4 | `T4-kerangka-antarmuka/` | lama | T0, T2 | Layout, sidebar, navbar, responsif. |
-| T5 | `T5-ghl/` | lama | T1 | Integrasi GHL. |
-| T6 | `T6-inbox-antarmuka/` | lama | T2–T5 | Halaman Conversations. Tahap 2 (composer) menunggu T7. |
-| T7 | `T7-konfigurasi-ai/` | lama | T0, T3 | AI via `.env`, `ai:check`, ringkasan percakapan. |
-| T8 | `T8-eskalasi/` | lama | T3 | Kasus eskalasi; AI hanya meringkas. |
-| Akhir | (bagian 6 di bawah) | — | T8 | Verifikasi akhir. |
+| Tahap | Folder | Prasyarat | Catatan khusus |
+|---|---|---|---|
+| T0 | `T0-fondasi/` | — | Kerangka, config GHL/AI, tes dasar. Tanpa topik container/penerapan. |
+| T1 | `T1-model-data/` | T0 | Migrasi, model, enum. Skema akhir yang dinilai. |
+| T2 | `T2-autentikasi/` | T1 | Login, peran, izin, pengguna. D1 reproduksi, D9 dan D10 diperbaiki. |
+| T3 | `T3-ai-provider/` | T1 | Lapisan provider AI; enam `AI_*`, satu `AI_API_KEY`. |
+| T4 | `T4-kerangka-antarmuka/` | T0, T2 | Layout, sidebar, navbar, responsif; Bootstrap CDN. |
+| T5 | `T5-ghl/` | T1 | Integrasi GHL, live, tanpa cermin DB. |
+| T6 | `T6-inbox-antarmuka/` | T2–T5 | Halaman Conversations tahap 1; tahap 2 hanya atas permintaan pemilik. |
+| T7 | `T7-konfigurasi-ai/` | T0, T3 | AI via `.env`, `ai:check`, ringkasan eskalasi. |
+| T8 | `T8-eskalasi/` | T3, T5–T7 | Kasus eskalasi manual; AI hanya meringkas. |
+| Akhir | (bagian 6) | T8 | Verifikasi akhir. |
 
-T3, T4, T5 tidak berbagi state dan boleh paralel setelah T1 (`superpowers:dispatching-parallel-agents`). T9 dan T10 tidak ada (dihapus, V76; V69).
+T3, T4, T5 tidak berbagi state dan boleh paralel setelah T1 (`superpowers:dispatching-parallel-agents`). Tidak ada T9 dan T10.
 
 ### Prompt tiap tahap
 
-Setiap prompt di bawah berarti: jalankan prosedur bagian 4 untuk folder itu, dengan aturan bagian 1–3. Agen **tidak perlu menunggu pemilik menempelkannya**; agen membacanya dari sini dan memakainya sebagai instruksi tahap.
+Prompt berikut dipakai agen sebagai instruksi tahap (agen membacanya dari sini; pemilik tidak perlu menempelkannya). Semuanya berarti: jalankan prosedur bagian 4 untuk folder itu dengan aturan bagian 1–3.
 
 **T0**
 ```
 Kerjakan tahap T0 sesuai docs/0.1/execution_with_superpowers.md bagian 4.
 Folder: docs/0.1/T0-fondasi/ (spec.md, implementation_plan.md, tasks.md, acceptance_criteria.md).
-Proyek Laravel sudah ada; audit lalu tutup celahnya, jangan buat ulang. Kerjakan tasks.md 1–8 berurutan.
-Topik container, server, dan penerapan tidak ada di tahap pengembangan ini.
-Berhenti setelah laporan dan tunggu pemilik.
+Kerangka Laravel sudah ada; audit lalu tutup celahnya, jangan buat ulang. Kerjakan tasks.md berurutan. Topik container, server, dan penerapan tidak ada di tahap ini.
+Berhenti setelah laporan tahap dan tunggu pemilik.
 ```
 
 **T1 — Model data**
 ```
-Kerjakan tahap T1 sesuai bagian 4. Folder: docs/0.1/T1-model-data/ (SDD.md + 01-model-data.md).
-Prasyarat: T0 terisi bukti selesai. Migrasi, model, enum, factory sesuai 01; tanpa tabel Gmail dan tanpa tabel konfigurasi AI.
-Cocokkan indeks unik dan kriteria 01 lewat tes; skema akhir harus sama dengan 01, bukan jumlah migrasinya.
-Buat implementation_plan.md di folder itu dulu (format sama dengan T0). Berhenti setelah laporan.
+Kerjakan tahap T1 sesuai bagian 4. Folder: docs/0.1/T1-model-data/. Prasyarat: bukti selesai T0 terisi.
+Audit migrasi, model, enum terhadap spec.md; skema akhir yang dinilai, bukan jumlah migrasi. Tanpa tabel Gmail dan tanpa tabel konfigurasi AI. Jangan menghapus tabel fitur yang dibatalkan tanpa keputusan pemilik; jangan vendor:publish migrasi Spatie.
+Berhenti setelah laporan tahap.
 ```
 
 **T2 — Autentikasi, peran, izin**
 ```
-Kerjakan tahap T2 sesuai bagian 4. Folder: docs/0.1/T2-autentikasi/ (SDD.md + 09-autentikasi-dan-izin.md).
-Prasyarat: T1. Keputusan D1, D9, D10 mengikuti KEPUTUSAN.md. Seeder hanya dua akun yang tertulis di SDD.md; jangan menulis password asli selain yang tertulis di sana.
-Kriteria 09.6 menjadi tes. Berhenti setelah laporan.
+Kerjakan tahap T2 sesuai bagian 4. Folder: docs/0.1/T2-autentikasi/. Prasyarat: T1.
+Ikuti keputusan di implementation_plan.md (D1 reproduksi, D9/D10 diperbaiki). Seeder hanya dua akun yang tertulis di spec.md; jangan menulis password lain dan jangan menjalankan seeder pada DB berisi data.
+Berhenti setelah laporan tahap.
 ```
 
 **T3 — Lapisan provider AI**
 ```
-Kerjakan tahap T3 sesuai bagian 4. Folder: docs/0.1/T3-ai-provider/ (SDD.md + 04-ai-provider-layer.md).
-Prasyarat: T1. Konfigurasi AI hanya dari config/ai.php (.env); jangan membuat tabel/halaman pengaturan AI. Uji dengan Http::fake; jangan kunci nyata.
-Kriteria 04.10 menjadi tes. Berhenti setelah laporan.
+Kerjakan tahap T3 sesuai bagian 4. Folder: docs/0.1/T3-ai-provider/. Prasyarat: T1.
+Konfigurasi AI hanya dari config/ai.php (.env); jangan membuat tabel atau halaman pengaturan AI. Uji dengan Http::fake dan key palsu; kode embedding/biaya yang tak terpakai dibiarkan.
+Berhenti setelah laporan tahap.
 ```
 
 **T4 — Kerangka antarmuka**
 ```
-Kerjakan tahap T4 sesuai bagian 4. Folder: docs/0.1/T4-kerangka-antarmuka/ (SDD.md + 02-kerangka-antarmuka.md).
-Prasyarat: T0, T2. Bootstrap 5.3 CDN saja, tanpa Sneat; UI berbahasa Indonesia; item sidebar muncul hanya bila izin terpenuhi dan rutenya ada.
-Kriteria 02.9 menjadi tes; pemeriksaan responsif 320/375/1024/1280 px dikerjakan pemilik. Berhenti setelah laporan.
+Kerjakan tahap T4 sesuai bagian 4. Folder: docs/0.1/T4-kerangka-antarmuka/. Prasyarat: T0, T2.
+Bootstrap 5.3 CDN saja, tanpa Sneat; UI berbahasa Indonesia; item sidebar hanya bila izin terpenuhi dan rutenya ada. Pemeriksaan responsif 320/375/1024/1280 px dikerjakan pemilik.
+Berhenti setelah laporan tahap.
 ```
 
 **T5 — Integrasi GHL**
 ```
-Kerjakan tahap T5 sesuai bagian 4. Folder: docs/0.1/T5-ghl/ (SDD.md + 03-ghl-integration.md).
-Prasyarat: T1. GHL dibaca live; jangan mencerminkan pesan ke database. Semua panggilan di tes memakai Http::fake. Jangan menulis GHL_API_KEY ke berkas mana pun.
-Kriteria 03.9 menjadi tes. Berhenti setelah laporan.
+Kerjakan tahap T5 sesuai bagian 4. Folder: docs/0.1/T5-ghl/. Prasyarat: T1.
+GHL dibaca live, tidak dicerminkan ke database. Semua panggilan di tes memakai Http::fake. Jangan menulis GHL_API_KEY ke berkas mana pun. Perilaku GHL yang belum terbukti (PUT read/star) dilaporkan, bukan ditebak.
+Berhenti setelah laporan tahap.
 ```
 
 **T6 — Inbox dan antarmuka**
 ```
-Kerjakan tahap T6 sesuai bagian 4. Folder: docs/0.1/T6-inbox-antarmuka/ (SDD.md + 08-antarmuka-dan-operasional.md).
-Prasyarat: T2, T3, T4, T5. Kerjakan tahap 1 (daftar, thread, panel profil, pembaruan langsung, star/read); tahap 2 (composer) hanya setelah T7 selesai.
-Kriteria 08.12 yang berlaku (lihat SDD.md) menjadi tes. Berhenti setelah laporan.
+Kerjakan tahap T6 sesuai bagian 4. Folder: docs/0.1/T6-inbox-antarmuka/. Prasyarat: T2–T5.
+Hanya tahap 1 (daftar, thread, panel profil, pembaruan langsung, star/read, modal eskalasi). Tahap 2 (composer) hanya bila pemilik memintanya. Tanpa cron job; pembaruan lewat SSE dengan cadangan polling.
+Berhenti setelah laporan tahap.
 ```
 
 **T7 — Konfigurasi AI dan ringkasan**
 ```
-Kerjakan tahap T7 sesuai bagian 4. Folder: docs/0.1/T7-konfigurasi-ai/SDD.md.
-Prasyarat: T0, T3. AI dihubungkan lewat .env seperti GHL dan dipakai meringkas seluruh percakapan menjadi alasan + detail masalah. php artisan ai:check tidak pernah mencetak key. Uji dengan Http::fake.
-Berhenti setelah laporan.
+Kerjakan tahap T7 sesuai bagian 4. Folder: docs/0.1/T7-konfigurasi-ai/. Prasyarat: T0, T3.
+AI dihubungkan lewat .env (enam variabel AI_*) dan dipakai hanya untuk meringkas seluruh percakapan menjadi alasan + detail masalah eskalasi. ai:check tidak pernah mencetak key. Klien AI di-mock; jaringan di-fake.
+Berhenti setelah laporan tahap.
 ```
 
 **T8 — Eskalasi**
 ```
-Kerjakan tahap T8 sesuai bagian 4. Folder: docs/0.1/T8-eskalasi/ (SDD.md + 07-escalation.md).
-Prasyarat: T3 (dan T7 bila memakai ringkasan AI). Kasus dibuat manual oleh agen; tidak ada jalur AI yang membuat kasus. Hanya tahap 1 yang dibangun; butir yang ditunda tetap ditunda sesuai SDD.md.
-Konfirmasi dua kasus bersamaan ke tim yang sama harus ditolak (uji). Berhenti setelah laporan.
+Kerjakan tahap T8 sesuai bagian 4. Folder: docs/0.1/T8-eskalasi/. Prasyarat: T3, T5–T7.
+Kasus dibuat manual oleh agen; tidak ada jalur AI yang membuat kasus. Hanya tahap 1 dan revisi V71–V75; butir "Ditunda" tetap ditunda. Konfirmasi dua kasus bersamaan ke tim yang sama harus ditolak (uji; pembuktian konkurensi pada MySQL oleh pemilik).
+Berhenti setelah laporan tahap.
 ```
 
 ## 6. Verifikasi akhir
 
-Pemilik menjalankan; agen menyusun daftar centang dan tabel lulus/gagal dari semua `acceptance_criteria.md` dan `SDD.md`:
-1. `php artisan test` hijau (sqlite), `vendor/bin/pint --test` bersih, `npm run build` sukses.
+Pemilik menjalankan; agen menyusun tabel lulus/gagal dari semua `acceptance_criteria.md`:
+1. `php artisan test` hijau (sqlite), `vendor/bin/pint --test` bersih, `npm run build` sukses bila aset berubah.
 2. `migrate:fresh` + `db:seed` berhasil.
 3. Uji ujung-ke-ujung dengan akun admin dan agent: login → Conversations (data GHL) → ringkas percakapan dengan AI → buat kasus eskalasi manual → kelola kasus; `php artisan ai:check` OK.
 4. Periksa batasan global (bagian 2) satu per satu; `grep -rni sneat resources public` kosong.
 
 Setelah itu jalankan langkah 11 pada bagian 4 (penutupan).
-
-## 7. Berkas pendamping (bukan titik masuk)
-
-`KEPUTUSAN.md` (keputusan dan celah SDD, wajib dibaca per tahap), `LAPORAN.md`, `JOURNEY.md` (diisi per tahap), `REVISI.md` (butir lama yang menunggu informasi pemilik). `00-pendahuluan.md`, `11-rencana-implementasi.md`, `ATURAN-EKSEKUSI.md`, dan `cara-menjalankan-sdd-0.1.md` isinya sudah digabung ke berkas ini; akan dihapus setelah semua folder tahap memakai format baru, supaya tidak ada rujukan yang putus.
